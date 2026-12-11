@@ -1084,3 +1084,41 @@ a.sntw-card:focus {
 .sntw-status-views .count {
 	color: var(--sntw-muted);
 }
+
+/* Plugins and themes: verdict badges always carry an icon and text. */
+.sntw-verdict {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 600;
+}
+.sntw-verdict .sntw-icon {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+.sntw-verdict-official {
+	color: #00663a;
+}
+.sntw-verdict-modified,
+.sntw-verdict-hidden {
+	color: #8a4b00;
+}
+.sntw-verdict-cluster {
+	color: #a00;
+}
+.sntw-verdict-unverifiable {
+	color: #3c434a;
+}
+.sntw-table-components td {
+	vertical-align: top;
+}
+.sntw-advice ol {
+	margin: 0 0 0 18px;
+}
+.sntw-advice code {
+	word-break: break-all;
+}
+.sntw-inline-form {
+	margin: 0 0 6px;
+}

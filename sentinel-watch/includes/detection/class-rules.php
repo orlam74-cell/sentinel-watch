@@ -20,7 +20,7 @@ final class Rules {
 	/**
 	 * Bump when detection logic changes, so unchanged files are analyzed again.
 	 */
-	public const VERSION = '0.3.0';
+	public const VERSION = '0.4.0';
 
 	/**
 	 * Cached catalog.
@@ -622,6 +622,13 @@ final class Rules {
 				__( 'Check the setting "Fetch checksums from WordPress.org" and the server\'s internet access.', 'sentinel-watch' ),
 				__( 'Turn the setting on, or accept that only the baseline is used.', 'sentinel-watch' ),
 				Severity::KIND_INFO
+			),
+			'component.cluster'           => self::r(
+				__( 'Several warning signs in one plugin or theme', 'sentinel-watch' ),
+				__( 'Several signals point to the same plugin or theme: more than one file with suspicious code, PHP files added to a plugin that otherwise matches the official version, or PHP files that changed together while the version stayed the same.', 'sentinel-watch' ),
+				__( 'One suspicious file can be a false alarm. Several together in one component is a typical sign that the component was tampered with, for example by a backdoor that was placed in more than one file.', 'sentinel-watch' ),
+				__( 'Open Plugins and themes in Sentinel Watch and look at this component: which files differ from the official version and which findings belong to it.', 'sentinel-watch' ),
+				__( 'Do not clean file by file. Reinstall a clean copy of the same version (for WordPress.org plugins: delete and install again, or run wp plugin install <slug> --version=<version> --force). For premium plugins and themes, download a fresh copy from the vendor. Then change all passwords and run a new scan.', 'sentinel-watch' )
 			),
 			'plugin.hidden_by_filter'     => self::r(
 				__( 'Plugin hidden from the plugin list', 'sentinel-watch' ),

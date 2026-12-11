@@ -801,7 +801,12 @@ final class Scan_Runner {
 				continue;
 			}
 			$this->store_findings( $findings );
-			$this->resolve_if_needed( $file->rel, $module, 'check' );
+			// Findings about the content of a file are resolved by the content analysis (or kept
+			// alive by carry_forward() when the file did not change); resolving them here would close
+			// every content finding of an unchanged file on the next scan.
+			if ( ! $scanner->wants_content( $file ) ) {
+				$this->resolve_if_needed( $file->rel, $module, 'check' );
+			}
 		}
 	}
 

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T14:20:51+00:00\n"
-"Project-Id-Version: Sentinel Watch 0.3.1\n"
+"POT-Creation-Date: 2026-12-11T14:42:43+00:00\n"
+"Project-Id-Version: Sentinel Watch 0.4.0\n"
 "Report-Msgid-Bugs-To: \n"
 "X-Domain: sentinel-watch\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -36,6 +36,202 @@ msgstr ""
 msgid "NalO"
 msgstr ""
 
+#: admin/views/components.php:20
+#: includes/admin/class-components.php:116
+msgid "Plugin"
+msgstr ""
+
+#: admin/views/components.php:21
+#: includes/admin/class-components.php:117
+msgid "Theme"
+msgstr ""
+
+#: admin/views/components.php:22
+#: includes/admin/class-components.php:118
+#: includes/storage/class-component-report.php:165
+msgid "Must-use plugins"
+msgstr ""
+
+#: admin/views/components.php:44
+msgid "No publisher in the header"
+msgstr ""
+
+#: admin/views/components.php:82
+msgid "None"
+msgstr ""
+
+#: admin/views/components.php:85
+#: admin/views/components.php:157
+#: admin/views/finding-detail.php:165
+#: includes/admin/class-admin.php:68
+#: includes/scanners/class-components-scanner.php:54
+msgid "Plugins and themes"
+msgstr ""
+
+#: admin/views/components.php:85
+msgid "One verdict per plugin and theme: does it match the official version, where does it differ, and what is the best next step."
+msgstr ""
+
+#: admin/views/components.php:89
+msgid "Run a scan to see the verdict per plugin and theme."
+msgstr ""
+
+#: admin/views/components.php:95
+msgid "Filter by verdict"
+msgstr ""
+
+#: admin/views/components.php:99
+msgid "All"
+msgstr ""
+
+#: admin/views/components.php:100
+msgid "Several warning signs"
+msgstr ""
+
+#: admin/views/components.php:101
+msgid "Hidden or not listed"
+msgstr ""
+
+#: admin/views/components.php:102
+#: includes/storage/class-component-report.php:116
+msgid "Differs from the official version"
+msgstr ""
+
+#: admin/views/components.php:103
+msgid "Cannot be checked"
+msgstr ""
+
+#: admin/views/components.php:104
+#: includes/storage/class-component-report.php:115
+msgid "Matches the official version"
+msgstr ""
+
+#: admin/views/components.php:116
+msgid "Show as one list"
+msgstr ""
+
+#: admin/views/components.php:118
+msgid "Group by publisher"
+msgstr ""
+
+#: admin/views/components.php:121
+msgid "The publisher name comes from the plugin header and can be made up. The verdict is based only on the official checksums and the baseline, never on the name."
+msgstr ""
+
+#: admin/views/components.php:125
+msgid "No plugins or themes match this filter."
+msgstr ""
+
+#. translators: 1: publisher, 2: number of components, 3: number that do not match the official version.
+#: admin/views/components.php:146
+#, php-format
+msgid "%1$s: %2$d component, %3$d not confirmed as official"
+msgid_plural "%1$s: %2$d components, %3$d not confirmed as official"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/components.php:160
+#: admin/views/findings.php:117
+msgid "Plugin or theme"
+msgstr ""
+
+#: admin/views/components.php:161
+msgid "Verdict"
+msgstr ""
+
+#: admin/views/components.php:162
+msgid "Open findings"
+msgstr ""
+
+#: admin/views/components.php:163
+msgid "Advice"
+msgstr ""
+
+#. translators: %s: folder of another WordPress installation.
+#: admin/views/components.php:180
+#: includes/admin/class-components.php:126
+#, php-format
+msgid "copy in %s"
+msgstr ""
+
+#: admin/views/components.php:188
+msgid "Several warning signs together"
+msgstr ""
+
+#: admin/views/components.php:191
+msgid "Hidden or not in the plugin list"
+msgstr ""
+
+#. translators: 1: modified files, 2: added files, 3: missing files.
+#: admin/views/components.php:199
+#, php-format
+msgid "%1$d modified, %2$d added, %3$d missing"
+msgstr ""
+
+#. translators: %d: number of files.
+#: admin/views/components.php:213
+#, php-format
+msgid "%d file compared"
+msgid_plural "%d files compared"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/components.php:218
+msgid "Uses the publisher name of a plugin that was verified with WordPress.org, but this one could not be checked. Make sure it really comes from that publisher."
+msgstr ""
+
+#: admin/views/components.php:224
+msgid "Show findings"
+msgstr ""
+
+#: admin/views/components.php:229
+msgid "Treat this component as compromised until you have checked it."
+msgstr ""
+
+#: admin/views/components.php:232
+msgid "If you do not know this plugin, move its files to quarantine and change all passwords."
+msgstr ""
+
+#. translators: %d: number of files.
+#: admin/views/components.php:245
+#, php-format
+msgid "Move the %d added file to quarantine…"
+msgid_plural "Move the %d added files to quarantine…"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: version.
+#: admin/views/components.php:256
+#, php-format
+msgid "Reinstall a clean copy of version %s: delete the plugin under Plugins and install it again, or run the command below."
+msgstr ""
+
+#: admin/views/components.php:263
+msgid "Run a new scan. The verdict should then be \"Matches the official version\"."
+msgstr ""
+
+#: admin/views/components.php:266
+msgid "Download a fresh copy of the same version from the vendor and replace the folder. Compare first with File history to see which files changed."
+msgstr ""
+
+#: admin/views/components.php:268
+msgid "No action needed."
+msgstr ""
+
+#: admin/views/components.php:270
+msgid "Must-use plugins run on every page. Check that you know every file in this folder."
+msgstr ""
+
+#: admin/views/components.php:272
+msgid "No open findings. Changes are tracked with the baseline."
+msgstr ""
+
+#. translators: %s: date and time.
+#: admin/views/components.php:287
+#, php-format
+msgid "Based on the scan of %s."
+msgstr ""
+
 #: admin/views/dashboard.php:28
 msgid "Scan running…"
 msgstr ""
@@ -53,7 +249,7 @@ msgid "Read-only checks of files, configuration and the REST API. Scans never ch
 msgstr ""
 
 #: admin/views/dashboard.php:41
-#: includes/admin/class-admin.php:127
+#: includes/admin/class-admin.php:130
 msgid "files"
 msgstr ""
 
@@ -236,8 +432,8 @@ msgid "Trigger"
 msgstr ""
 
 #: admin/views/dashboard.php:267
-#: admin/views/findings.php:72
-#: admin/views/findings.php:241
+#: admin/views/findings.php:84
+#: admin/views/findings.php:253
 #: admin/views/quarantine.php:53
 #: admin/views/repair.php:107
 #: includes/admin/class-export.php:40
@@ -387,7 +583,7 @@ msgid "Reason: %s"
 msgstr ""
 
 #: admin/views/finding-detail.php:138
-#: admin/views/findings.php:191
+#: admin/views/findings.php:203
 msgid "Applies to"
 msgstr ""
 
@@ -405,22 +601,22 @@ msgstr ""
 
 #: admin/views/finding-detail.php:153
 #: admin/views/findings.php:41
-#: admin/views/findings.php:75
-#: admin/views/findings.php:187
+#: admin/views/findings.php:87
+#: admin/views/findings.php:199
 #: includes/admin/class-ui.php:93
 msgid "Trusted"
 msgstr ""
 
 #: admin/views/finding-detail.php:154
 #: admin/views/findings.php:42
-#: admin/views/findings.php:76
-#: admin/views/findings.php:188
+#: admin/views/findings.php:88
+#: admin/views/findings.php:200
 #: includes/admin/class-ui.php:94
 msgid "Ignored"
 msgstr ""
 
 #: admin/views/finding-detail.php:155
-#: admin/views/findings.php:189
+#: admin/views/findings.php:201
 msgid "Review again"
 msgstr ""
 
@@ -428,107 +624,115 @@ msgstr ""
 msgid "Trust applies to this exact file version. If the file changes later, it is reported again."
 msgstr ""
 
-#: admin/views/finding-detail.php:168
+#: admin/views/finding-detail.php:166
+msgid "See the verdict of this component, which files differ from the official version and the advice for a clean reinstall."
+msgstr ""
+
+#: admin/views/finding-detail.php:167
+msgid "Open Plugins and themes"
+msgstr ""
+
+#: admin/views/finding-detail.php:176
 #: admin/views/quarantine.php:21
-#: includes/admin/class-admin.php:67
+#: includes/admin/class-admin.php:70
 msgid "Quarantine"
 msgstr ""
 
-#: admin/views/finding-detail.php:170
+#: admin/views/finding-detail.php:178
 msgid "Move this file to a protected folder. A checked copy is made first, and you can restore it with one click."
 msgstr ""
 
-#: admin/views/finding-detail.php:171
+#: admin/views/finding-detail.php:179
 msgid "Move to quarantine…"
 msgstr ""
 
-#: admin/views/finding-detail.php:195
+#: admin/views/finding-detail.php:203
 #: admin/views/repair.php:26
 #: admin/views/repair.php:106
-#: includes/admin/class-admin.php:68
+#: includes/admin/class-admin.php:71
 msgid "Repair"
 msgstr ""
 
-#: admin/views/finding-detail.php:197
+#: admin/views/finding-detail.php:205
 msgid "After a break-in, new salts make every stolen login cookie worthless. A checked backup is made first."
 msgstr ""
 
-#: admin/views/finding-detail.php:210
+#: admin/views/finding-detail.php:218
 #: admin/views/repair.php:65
 msgid "New salts…"
 msgstr ""
 
-#: admin/views/finding-detail.php:212
+#: admin/views/finding-detail.php:220
 msgid "Put back only the standard WordPress rules. You see every line that goes before you confirm, and a checked backup is made first."
 msgstr ""
 
-#: admin/views/finding-detail.php:225
+#: admin/views/finding-detail.php:233
 #: admin/views/repair.php:85
 msgid "Clean .htaccess…"
 msgstr ""
 
-#: admin/views/finding-detail.php:231
+#: admin/views/finding-detail.php:239
 #: admin/views/history-detail.php:91
 msgid "Facts"
 msgstr ""
 
-#: admin/views/finding-detail.php:233
+#: admin/views/finding-detail.php:241
 #: admin/views/history-detail.php:102
 msgid "First seen"
 msgstr ""
 
-#: admin/views/finding-detail.php:235
+#: admin/views/finding-detail.php:243
 msgid "Last confirmed"
 msgstr ""
 
-#: admin/views/finding-detail.php:237
+#: admin/views/finding-detail.php:245
 #: includes/admin/class-export.php:35
 msgid "Rule"
 msgstr ""
 
-#: admin/views/finding-detail.php:240
+#: admin/views/finding-detail.php:248
 #: admin/views/quarantine-confirm.php:39
 #: admin/views/repair-confirm.php:63
 msgid "File SHA-256"
 msgstr ""
 
-#: admin/views/finding-detail.php:244
+#: admin/views/finding-detail.php:252
 #: admin/views/findings.php:43
-#: admin/views/findings.php:78
+#: admin/views/findings.php:90
 #: includes/admin/class-ui.php:95
 msgid "Resolved"
 msgstr ""
 
-#: admin/views/finding-detail.php:245
+#: admin/views/finding-detail.php:253
 msgid "No longer detected in a later scan."
 msgstr ""
 
-#: admin/views/finding-detail.php:251
+#: admin/views/finding-detail.php:259
 msgid "Review log"
 msgstr ""
 
-#: admin/views/finding-detail.php:256
+#: admin/views/finding-detail.php:264
 msgid "No decisions yet."
 msgstr ""
 
-#: admin/views/finding-detail.php:261
+#: admin/views/finding-detail.php:269
 msgid "Marked as trusted"
 msgstr ""
 
-#: admin/views/finding-detail.php:262
+#: admin/views/finding-detail.php:270
 msgid "Marked as ignored"
 msgstr ""
 
-#: admin/views/finding-detail.php:263
+#: admin/views/finding-detail.php:271
 msgid "Set to review again"
 msgstr ""
 
-#: admin/views/finding-detail.php:270
+#: admin/views/finding-detail.php:278
 msgid "unknown user"
 msgstr ""
 
 #: admin/views/findings.php:35
-#: includes/admin/class-admin.php:65
+#: includes/admin/class-admin.php:67
 msgid "Findings"
 msgstr ""
 
@@ -537,13 +741,13 @@ msgid "Everything the scanner reported. Open a finding to see the exact code, wh
 msgstr ""
 
 #: admin/views/findings.php:39
-#: admin/views/findings.php:74
+#: admin/views/findings.php:86
 #: includes/admin/class-ui.php:92
 msgid "Needs review"
 msgstr ""
 
 #: admin/views/findings.php:40
-#: admin/views/findings.php:77
+#: admin/views/findings.php:89
 #: admin/views/quarantine.php:16
 #: includes/admin/class-ui.php:96
 msgid "In quarantine"
@@ -553,216 +757,212 @@ msgstr ""
 msgid "Findings by status"
 msgstr ""
 
-#: admin/views/findings.php:57
+#: admin/views/findings.php:69
 msgid "These findings belong to files that you moved to quarantine. They are not counted in the score. Restore or delete the files on the Quarantine page."
 msgstr ""
 
-#: admin/views/findings.php:57
+#: admin/views/findings.php:69
 msgid "Open Quarantine"
 msgstr ""
 
-#: admin/views/findings.php:60
+#: admin/views/findings.php:72
 msgid "Filter findings"
 msgstr ""
 
-#: admin/views/findings.php:63
-#: admin/views/findings.php:237
+#: admin/views/findings.php:75
+#: admin/views/findings.php:249
 #: includes/admin/class-export.php:32
 msgid "Risk"
 msgstr ""
 
-#: admin/views/findings.php:65
+#: admin/views/findings.php:77
 msgid "All risks"
 msgstr ""
 
-#: admin/views/findings.php:79
+#: admin/views/findings.php:91
 msgid "All statuses"
 msgstr ""
 
-#: admin/views/findings.php:83
+#: admin/views/findings.php:95
 #: includes/admin/class-export.php:34
 msgid "Module"
 msgstr ""
 
-#: admin/views/findings.php:85
+#: admin/views/findings.php:97
 msgid "All modules"
 msgstr ""
 
-#: admin/views/findings.php:93
+#: admin/views/findings.php:105
 #: admin/views/repair-confirm.php:59
 #: admin/views/repair.php:41
 msgid "Installation"
 msgstr ""
 
-#: admin/views/findings.php:95
+#: admin/views/findings.php:107
 msgid "All installations"
 msgstr ""
 
-#: admin/views/findings.php:96
+#: admin/views/findings.php:108
 msgid "Main installation"
 msgstr ""
 
-#: admin/views/findings.php:105
-msgid "Plugin or theme"
-msgstr ""
-
-#: admin/views/findings.php:107
+#: admin/views/findings.php:119
 msgid "All plugins and themes"
 msgstr ""
 
-#: admin/views/findings.php:116
+#: admin/views/findings.php:128
 msgid "Publisher"
 msgstr ""
 
-#: admin/views/findings.php:118
+#: admin/views/findings.php:130
 msgid "All publishers"
 msgstr ""
 
-#: admin/views/findings.php:126
+#: admin/views/findings.php:138
 msgid "File type"
 msgstr ""
 
-#: admin/views/findings.php:128
+#: admin/views/findings.php:140
 msgid "All types"
 msgstr ""
 
-#: admin/views/findings.php:137
+#: admin/views/findings.php:149
 msgid "REST endpoint"
 msgstr ""
 
-#: admin/views/findings.php:146
+#: admin/views/findings.php:158
 msgid "Found from"
 msgstr ""
 
-#: admin/views/findings.php:150
+#: admin/views/findings.php:162
 msgid "Found until"
 msgstr ""
 
-#: admin/views/findings.php:154
+#: admin/views/findings.php:166
 #: admin/views/history.php:47
 msgid "Path contains"
 msgstr ""
 
-#: admin/views/findings.php:158
+#: admin/views/findings.php:170
 #: admin/views/history.php:51
 msgid "Filter"
 msgstr ""
 
-#: admin/views/findings.php:159
+#: admin/views/findings.php:171
 #: admin/views/history.php:52
 msgid "Reset"
 msgstr ""
 
 #. translators: %s: number of findings.
-#: admin/views/findings.php:170
+#: admin/views/findings.php:182
 #, php-format
 msgid "%s finding"
 msgid_plural "%s findings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/findings.php:173
+#: admin/views/findings.php:185
 msgid "Export CSV"
 msgstr ""
 
-#: admin/views/findings.php:179
+#: admin/views/findings.php:191
 msgid "No findings match these filters."
 msgstr ""
 
-#: admin/views/findings.php:183
+#: admin/views/findings.php:195
 msgid "Review the selected findings"
 msgstr ""
 
-#: admin/views/findings.php:184
+#: admin/views/findings.php:196
 msgid "Decision"
 msgstr ""
 
-#: admin/views/findings.php:186
+#: admin/views/findings.php:198
 msgid "Choose a decision…"
 msgstr ""
 
-#: admin/views/findings.php:193
+#: admin/views/findings.php:205
 msgid "Only the selected findings"
 msgstr ""
 
-#: admin/views/findings.php:194
+#: admin/views/findings.php:206
 msgid "All findings in the same files"
 msgstr ""
 
-#: admin/views/findings.php:196
-#: admin/views/findings.php:197
+#: admin/views/findings.php:208
+#: admin/views/findings.php:209
 msgid "Reason (optional)"
 msgstr ""
 
-#: admin/views/findings.php:198
+#: admin/views/findings.php:210
 #: admin/views/quarantine.php:44
 msgid "Apply"
 msgstr ""
 
-#: admin/views/findings.php:199
+#: admin/views/findings.php:211
 msgid "Move files to quarantine…"
 msgstr ""
 
 #. translators: %d: number of findings on this page.
-#: admin/views/findings.php:210
+#: admin/views/findings.php:222
 #, php-format
 msgid "All %d findings on this page are selected."
 msgstr ""
 
 #. translators: %s: number of findings that match the filters.
-#: admin/views/findings.php:215
+#: admin/views/findings.php:227
 #, php-format
 msgid "Select all %s findings that match these filters"
 msgstr ""
 
 #. translators: %s: number of findings.
-#: admin/views/findings.php:222
+#: admin/views/findings.php:234
 #, php-format
 msgid "All %s findings that match these filters are selected."
 msgstr ""
 
-#: admin/views/findings.php:224
+#: admin/views/findings.php:236
 msgid "Clear selection"
 msgstr ""
 
-#: admin/views/findings.php:228
+#: admin/views/findings.php:240
 msgid "Tip: hold Shift while clicking a checkbox to select a range."
 msgstr ""
 
-#: admin/views/findings.php:234
+#: admin/views/findings.php:246
 #: admin/views/quarantine.php:51
 msgid "Select all"
 msgstr ""
 
-#: admin/views/findings.php:238
+#: admin/views/findings.php:250
 msgid "Type of finding"
 msgstr ""
 
-#: admin/views/findings.php:239
+#: admin/views/findings.php:251
 #: includes/admin/class-export.php:37
 msgid "File or endpoint"
 msgstr ""
 
-#: admin/views/findings.php:240
+#: admin/views/findings.php:252
 #: admin/views/repair.php:108
 msgid "Date"
 msgstr ""
 
-#: admin/views/findings.php:267
-#: admin/views/findings.php:293
+#: admin/views/findings.php:279
+#: admin/views/findings.php:305
 #: admin/views/history.php:77
 #: admin/views/history.php:93
 msgid "Details"
 msgstr ""
 
 #. translators: %s: folder of another WordPress installation.
-#: admin/views/findings.php:287
+#: admin/views/findings.php:299
 #, php-format
 msgid "Copy in %s"
 msgstr ""
 
 #. translators: %d: line number.
-#: admin/views/findings.php:290
+#: admin/views/findings.php:302
 #, php-format
 msgid "line %d"
 msgstr ""
@@ -873,7 +1073,7 @@ msgid "Earlier changes"
 msgstr ""
 
 #: admin/views/history.php:24
-#: includes/admin/class-admin.php:66
+#: includes/admin/class-admin.php:69
 msgid "File history"
 msgstr ""
 
@@ -940,7 +1140,7 @@ msgid "← Back to the findings"
 msgstr ""
 
 #: admin/views/quarantine-bulk.php:23
-#: includes/admin/class-admin.php:474
+#: includes/admin/class-admin.php:520
 msgid "This selection has expired. Select the findings again."
 msgstr ""
 
@@ -1309,7 +1509,7 @@ msgid "Put old version back"
 msgstr ""
 
 #: admin/views/settings.php:20
-#: includes/admin/class-admin.php:69
+#: includes/admin/class-admin.php:72
 msgid "Settings"
 msgstr ""
 
@@ -1441,112 +1641,101 @@ msgstr ""
 msgid "Save settings"
 msgstr ""
 
-#: includes/admin/class-admin.php:64
-#: includes/admin/class-admin.php:79
+#: includes/admin/class-admin.php:66
+#: includes/admin/class-admin.php:82
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin/class-admin.php:123
+#: includes/admin/class-admin.php:126
 msgid "Starting scan…"
 msgstr ""
 
-#: includes/admin/class-admin.php:124
+#: includes/admin/class-admin.php:127
 msgid "Scan running"
 msgstr ""
 
-#: includes/admin/class-admin.php:125
+#: includes/admin/class-admin.php:128
 msgid "Scan finished. Reloading the results…"
 msgstr ""
 
-#: includes/admin/class-admin.php:126
+#: includes/admin/class-admin.php:129
 msgid "The scan could not continue. It will resume automatically via WP-Cron, or start it again."
 msgstr ""
 
-#: includes/admin/class-admin.php:128
+#: includes/admin/class-admin.php:131
 msgid "Select at least one finding."
 msgstr ""
 
-#: includes/admin/class-admin.php:149
+#: includes/admin/class-admin.php:152
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/admin/class-admin.php:288
+#: includes/admin/class-admin.php:291
 msgid "The scan has started. It continues in the background; reload this page to see progress."
 msgstr ""
 
-#: includes/admin/class-admin.php:333
+#: includes/admin/class-admin.php:336
 msgid "Tick the confirmation box to lock the baseline."
 msgstr ""
 
-#: includes/admin/class-admin.php:358
-#: includes/admin/class-admin.php:836
+#: includes/admin/class-admin.php:361
+#: includes/admin/class-admin.php:903
 msgid "Finding not found."
 msgstr ""
 
-#: includes/admin/class-admin.php:363
+#: includes/admin/class-admin.php:366
 msgid "Tick the confirmation box to move the file to quarantine."
 msgstr ""
 
-#: includes/admin/class-admin.php:369
+#: includes/admin/class-admin.php:372
 #: includes/admin/class-rest-controller.php:265
 msgid "The file changed after you opened the confirmation. Nothing was changed; check it again."
 msgstr ""
 
-#: includes/admin/class-admin.php:394
+#: includes/admin/class-admin.php:393
+msgid "This plugin has no files that differ from its official version (any more). Run a new scan."
+msgstr ""
+
+#: includes/admin/class-admin.php:399
+msgid "This plugin has no added files. Modified files are best fixed with a clean reinstall."
+msgstr ""
+
+#: includes/admin/class-admin.php:440
 msgid "None of the selected findings belongs to a file."
 msgstr ""
 
-#: includes/admin/class-admin.php:479
+#: includes/admin/class-admin.php:525
 msgid "Tick the confirmation box to move the files to quarantine."
 msgstr ""
 
 #. translators: 1: files moved, 2: files skipped, 3: files that failed.
-#: includes/admin/class-admin.php:500
+#: includes/admin/class-admin.php:546
 #, php-format
 msgid "%1$d files moved to quarantine, %2$d skipped, %3$d failed."
 msgstr ""
 
-#: includes/admin/class-admin.php:521
+#: includes/admin/class-admin.php:567
 msgid "Tick the confirmation box to delete the copies permanently."
 msgstr ""
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:537
+#: includes/admin/class-admin.php:583
 #, php-format
 msgid "%1$d copies deleted permanently, %2$d failed."
 msgstr ""
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:540
+#: includes/admin/class-admin.php:586
 #, php-format
 msgid "%1$d files restored, %2$d failed."
 msgstr ""
 
-#: includes/admin/class-admin.php:575
+#: includes/admin/class-admin.php:621
 msgid "Tick the confirmation box to delete the copy permanently."
 msgstr ""
 
-#: includes/admin/class-admin.php:642
+#: includes/admin/class-admin.php:688
 msgid "Tick the confirmation box first."
-msgstr ""
-
-#: includes/admin/class-components.php:115
-msgid "Plugin"
-msgstr ""
-
-#: includes/admin/class-components.php:116
-msgid "Theme"
-msgstr ""
-
-#: includes/admin/class-components.php:117
-#: includes/admin/class-components.php:169
-msgid "Must-use plugins"
-msgstr ""
-
-#. translators: %s: folder of another WordPress installation.
-#: includes/admin/class-components.php:125
-#, php-format
-msgid "copy in %s"
 msgstr ""
 
 #: includes/admin/class-export.php:31
@@ -2110,16 +2299,17 @@ msgstr ""
 msgid "Finished"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:1165
+#: includes/core/class-scan-runner.php:1171
+#: includes/storage/class-component-report.php:133
 msgid "Official checksums are switched off in the settings."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:1167
+#: includes/core/class-scan-runner.php:1173
 msgid "The WordPress.org checksum service could not be reached; files were only compared with the baseline."
 msgstr ""
 
 #. translators: %d: number of plugins.
-#: includes/core/class-scan-runner.php:1170
+#: includes/core/class-scan-runner.php:1176
 #, php-format
 msgid "Checksums for %d plugin could not be fetched."
 msgid_plural "Checksums for %d plugins could not be fetched."
@@ -2127,7 +2317,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files.
-#: includes/core/class-scan-runner.php:1173
+#: includes/core/class-scan-runner.php:1179
 #, php-format
 msgid "%d file was skipped because it is larger than the size limit."
 msgid_plural "%d files were skipped because they are larger than the size limit."
@@ -2135,19 +2325,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files or folders.
-#: includes/core/class-scan-runner.php:1176
+#: includes/core/class-scan-runner.php:1182
 #, php-format
 msgid "%d file or folder could not be read."
 msgid_plural "%d files or folders could not be read."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/core/class-scan-runner.php:1178
+#: includes/core/class-scan-runner.php:1184
 msgid "Sentinel Watch was updated while this scan was running, so it was stopped. A new scan uses the new version from the start."
 msgstr ""
 
 #. translators: %s: module name.
-#: includes/core/class-scan-runner.php:1181
+#: includes/core/class-scan-runner.php:1187
 #, php-format
 msgid "The module \"%s\" failed during this scan."
 msgstr ""
@@ -2313,7 +2503,7 @@ msgid "The code runs a fixed operating system command. This is usually harmless 
 msgstr ""
 
 #: includes/detection/class-rules.php:164
-#: includes/detection/class-rules.php:734
+#: includes/detection/class-rules.php:741
 msgid "Low."
 msgstr ""
 
@@ -3325,291 +3515,335 @@ msgid "Turn the setting on, or accept that only the baseline is used."
 msgstr ""
 
 #: includes/detection/class-rules.php:627
-msgid "Plugin hidden from the plugin list"
+msgid "Several warning signs in one plugin or theme"
 msgstr ""
 
 #: includes/detection/class-rules.php:628
-msgid "This plugin is installed, but code on the site removes it from the list under Plugins. You cannot see, deactivate or delete it there."
+msgid "Several signals point to the same plugin or theme: more than one file with suspicious code, PHP files added to a plugin that otherwise matches the official version, or PHP files that changed together while the version stayed the same."
 msgstr ""
 
 #: includes/detection/class-rules.php:629
-msgid "Malware often hides itself this way. A few legitimate tools (for example white-label or agency plugins) also hide plugins."
+msgid "One suspicious file can be a false alarm. Several together in one component is a typical sign that the component was tampered with, for example by a backdoor that was placed in more than one file."
 msgstr ""
 
 #: includes/detection/class-rules.php:630
-msgid "Check whether you know this plugin and who hides it (look for findings \"Code that hides plugins\")."
+msgid "Open Plugins and themes in Sentinel Watch and look at this component: which files differ from the official version and which findings belong to it."
 msgstr ""
 
 #: includes/detection/class-rules.php:631
-msgid "If you do not know it: move its files to quarantine or delete the folder, then change all passwords."
+msgid "Do not clean file by file. Reinstall a clean copy of the same version (for WordPress.org plugins: delete and install again, or run wp plugin install <slug> --version=<version> --force). For premium plugins and themes, download a fresh copy from the vendor. Then change all passwords and run a new scan."
 msgstr ""
 
 #: includes/detection/class-rules.php:634
-msgid "Active plugin that is not in the plugin list"
+msgid "Plugin hidden from the plugin list"
 msgstr ""
 
 #: includes/detection/class-rules.php:635
-msgid "The database marks this file as an active plugin, but WordPress does not show it under Plugins, because the file has no valid plugin header or no longer exists."
+msgid "This plugin is installed, but code on the site removes it from the list under Plugins. You cannot see, deactivate or delete it there."
 msgstr ""
 
 #: includes/detection/class-rules.php:636
-msgid "An attacker can activate a file this way so that it runs on every page without being visible."
+msgid "Malware often hides itself this way. A few legitimate tools (for example white-label or agency plugins) also hide plugins."
 msgstr ""
 
 #: includes/detection/class-rules.php:637
-msgid "Open the file and check whether you know it."
+msgid "Check whether you know this plugin and who hides it (look for findings \"Code that hides plugins\")."
 msgstr ""
 
 #: includes/detection/class-rules.php:638
-msgid "If you do not know it: move it to quarantine. A missing file is removed from the list the next time you open Plugins."
+msgid "If you do not know it: move its files to quarantine or delete the folder, then change all passwords."
 msgstr ""
 
 #: includes/detection/class-rules.php:641
-msgid "Must-use plugin (always active)"
+msgid "Active plugin that is not in the plugin list"
 msgstr ""
 
 #: includes/detection/class-rules.php:642
-msgid "Files in the mu-plugins folder run on every page and cannot be switched off in the dashboard. They only appear under Plugins > Must-Use, not in the normal list."
+msgid "The database marks this file as an active plugin, but WordPress does not show it under Plugins, because the file has no valid plugin header or no longer exists."
 msgstr ""
 
 #: includes/detection/class-rules.php:643
-msgid "Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious."
+msgid "An attacker can activate a file this way so that it runs on every page without being visible."
 msgstr ""
 
 #: includes/detection/class-rules.php:644
-msgid "Check whether you, your host or a plugin you use placed this file."
+msgid "Open the file and check whether you know it."
 msgstr ""
 
 #: includes/detection/class-rules.php:645
-msgid "Mark it as trusted when you know it. If you do not: move it to quarantine."
+msgid "If you do not know it: move it to quarantine. A missing file is removed from the list the next time you open Plugins."
+msgstr ""
+
+#: includes/detection/class-rules.php:648
+msgid "Must-use plugin (always active)"
 msgstr ""
 
 #: includes/detection/class-rules.php:649
-msgid "Drop-in file in wp-content"
+msgid "Files in the mu-plugins folder run on every page and cannot be switched off in the dashboard. They only appear under Plugins > Must-Use, not in the normal list."
 msgstr ""
 
 #: includes/detection/class-rules.php:650
-msgid "WordPress loads this file by its name, before normal plugins (for example for caching). Drop-ins only appear under Plugins > Drop-ins."
+msgid "Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious."
 msgstr ""
 
 #: includes/detection/class-rules.php:651
-msgid "Usually placed by a cache or database plugin. Because it runs early on every page, a changed drop-in is a strong hiding place."
+msgid "Check whether you, your host or a plugin you use placed this file."
 msgstr ""
 
 #: includes/detection/class-rules.php:652
-msgid "Check which plugin placed it (often a cache plugin)."
+msgid "Mark it as trusted when you know it. If you do not: move it to quarantine."
 msgstr ""
 
-#: includes/detection/class-rules.php:653
-msgid "Mark it as trusted when you know it. If you do not use such a plugin: move it to quarantine."
+#: includes/detection/class-rules.php:656
+msgid "Drop-in file in wp-content"
 msgstr ""
 
 #: includes/detection/class-rules.php:657
-msgid "Plugin file differs from the official version"
+msgid "WordPress loads this file by its name, before normal plugins (for example for caching). Drop-ins only appear under Plugins > Drop-ins."
 msgstr ""
 
 #: includes/detection/class-rules.php:658
-msgid "This file differs from the version published on WordPress.org for the installed plugin version."
+msgid "Usually placed by a cache or database plugin. Because it runs early on every page, a changed drop-in is a strong hiding place."
+msgstr ""
+
+#: includes/detection/class-rules.php:659
+msgid "Check which plugin placed it (often a cache plugin)."
 msgstr ""
 
 #: includes/detection/class-rules.php:660
-msgid "Check whether someone edited the plugin on purpose."
-msgstr ""
-
-#: includes/detection/class-rules.php:661
-msgid "Reinstall the plugin from WordPress.org (delete and install again, or update) and run a new scan."
+msgid "Mark it as trusted when you know it. If you do not use such a plugin: move it to quarantine."
 msgstr ""
 
 #: includes/detection/class-rules.php:664
-msgid "Unknown file inside a WordPress.org plugin"
+msgid "Plugin file differs from the official version"
 msgstr ""
 
 #: includes/detection/class-rules.php:665
-msgid "This file is not part of the official release of the plugin. Malware is often dropped into existing plugin folders."
+msgid "This file differs from the version published on WordPress.org for the installed plugin version."
 msgstr ""
 
 #: includes/detection/class-rules.php:667
-msgid "Check whether the plugin creates this file itself (for example a cache or log file)."
+msgid "Check whether someone edited the plugin on purpose."
+msgstr ""
+
+#: includes/detection/class-rules.php:668
+msgid "Reinstall the plugin from WordPress.org (delete and install again, or update) and run a new scan."
 msgstr ""
 
 #: includes/detection/class-rules.php:671
-msgid "WordPress update available"
+msgid "Unknown file inside a WordPress.org plugin"
 msgstr ""
 
 #: includes/detection/class-rules.php:672
-msgid "A newer WordPress version is available. Updates often fix security problems."
-msgstr ""
-
-#: includes/detection/class-rules.php:673
-#: includes/detection/class-rules.php:681
-#: includes/detection/class-rules.php:689
-msgid "Known vulnerabilities in older versions can be abused."
+msgid "This file is not part of the official release of the plugin. Malware is often dropped into existing plugin folders."
 msgstr ""
 
 #: includes/detection/class-rules.php:674
-msgid "Go to Dashboard > Updates."
+msgid "Check whether the plugin creates this file itself (for example a cache or log file)."
 msgstr ""
 
-#: includes/detection/class-rules.php:675
-msgid "Make a backup and update WordPress."
+#: includes/detection/class-rules.php:678
+msgid "WordPress update available"
 msgstr ""
 
 #: includes/detection/class-rules.php:679
-msgid "Plugin update available"
+msgid "A newer WordPress version is available. Updates often fix security problems."
 msgstr ""
 
 #: includes/detection/class-rules.php:680
-msgid "A newer version of this plugin is available. Plugin updates often fix security problems."
+#: includes/detection/class-rules.php:688
+#: includes/detection/class-rules.php:696
+msgid "Known vulnerabilities in older versions can be abused."
+msgstr ""
+
+#: includes/detection/class-rules.php:681
+msgid "Go to Dashboard > Updates."
 msgstr ""
 
 #: includes/detection/class-rules.php:682
-msgid "Go to Plugins and look for the update notice."
+msgid "Make a backup and update WordPress."
 msgstr ""
 
-#: includes/detection/class-rules.php:683
-msgid "Update the plugin."
+#: includes/detection/class-rules.php:686
+msgid "Plugin update available"
 msgstr ""
 
 #: includes/detection/class-rules.php:687
-msgid "Theme update available"
+msgid "A newer version of this plugin is available. Plugin updates often fix security problems."
 msgstr ""
 
-#: includes/detection/class-rules.php:688
-msgid "A newer version of this theme is available."
+#: includes/detection/class-rules.php:689
+msgid "Go to Plugins and look for the update notice."
 msgstr ""
 
 #: includes/detection/class-rules.php:690
-msgid "Go to Appearance > Themes."
+msgid "Update the plugin."
 msgstr ""
 
-#: includes/detection/class-rules.php:691
-msgid "Update the theme."
+#: includes/detection/class-rules.php:694
+msgid "Theme update available"
+msgstr ""
+
+#: includes/detection/class-rules.php:695
+msgid "A newer version of this theme is available."
 msgstr ""
 
 #: includes/detection/class-rules.php:697
-msgid "Critical file changed since the baseline"
+msgid "Go to Appearance > Themes."
 msgstr ""
 
 #: includes/detection/class-rules.php:698
-msgid "A sensitive file (such as wp-config.php, .htaccess or the theme's functions.php) changed after you approved the baseline."
-msgstr ""
-
-#: includes/detection/class-rules.php:699
-msgid "Changes to these files affect the whole site; attackers target them first."
-msgstr ""
-
-#: includes/detection/class-rules.php:700
-msgid "Open File history to see exactly which lines changed."
-msgstr ""
-
-#: includes/detection/class-rules.php:701
-msgid "Mark the change as trusted if you made it; otherwise restore the previous version."
+msgid "Update the theme."
 msgstr ""
 
 #: includes/detection/class-rules.php:704
-msgid "PHP file changed since the baseline"
+msgid "Critical file changed since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:705
-msgid "This PHP file changed after you approved the baseline and there is no official checksum that confirms the change."
+msgid "A sensitive file (such as wp-config.php, .htaccess or the theme's functions.php) changed after you approved the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:706
-msgid "Unexpected code changes can be malware."
+msgid "Changes to these files affect the whole site; attackers target them first."
 msgstr ""
 
 #: includes/detection/class-rules.php:707
-msgid "Check whether you recently updated or edited the plugin or theme it belongs to."
+msgid "Open File history to see exactly which lines changed."
 msgstr ""
 
 #: includes/detection/class-rules.php:708
-msgid "Mark as trusted if the change is expected; otherwise restore the file."
+msgid "Mark the change as trusted if you made it; otherwise restore the previous version."
 msgstr ""
 
 #: includes/detection/class-rules.php:711
-msgid "File changed since the baseline"
+msgid "PHP file changed since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:712
-msgid "This file changed after you approved the baseline."
+msgid "This PHP file changed after you approved the baseline and there is no official checksum that confirms the change."
 msgstr ""
 
 #: includes/detection/class-rules.php:713
-msgid "Low; JavaScript or HTML changes can still inject content."
+msgid "Unexpected code changes can be malware."
 msgstr ""
 
 #: includes/detection/class-rules.php:714
-msgid "Check whether the change is expected."
+msgid "Check whether you recently updated or edited the plugin or theme it belongs to."
 msgstr ""
 
 #: includes/detection/class-rules.php:715
-#: includes/detection/class-rules.php:736
-#: includes/detection/class-rules.php:744
-msgid "Mark as trusted if expected."
+msgid "Mark as trusted if the change is expected; otherwise restore the file."
 msgstr ""
 
 #: includes/detection/class-rules.php:718
-msgid "Changed during an update (not verified)"
+msgid "File changed since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:719
-msgid "This file changed around the time its plugin or theme was updated, but there is no official checksum to confirm the new content (for example a premium plugin)."
+msgid "This file changed after you approved the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:720
-msgid "Probably the update itself; it cannot be verified automatically."
+msgid "Low; JavaScript or HTML changes can still inject content."
 msgstr ""
 
 #: includes/detection/class-rules.php:721
-msgid "Check that you installed the update from a trusted source."
+msgid "Check whether the change is expected."
 msgstr ""
 
 #: includes/detection/class-rules.php:722
-msgid "Mark as trusted to accept the new version into the baseline."
+#: includes/detection/class-rules.php:743
+#: includes/detection/class-rules.php:751
+msgid "Mark as trusted if expected."
 msgstr ""
 
 #: includes/detection/class-rules.php:725
-msgid "New PHP file since the baseline"
+msgid "Changed during an update (not verified)"
 msgstr ""
 
 #: includes/detection/class-rules.php:726
-msgid "A PHP file appeared after you approved the baseline and no official checksum confirms it."
+msgid "This file changed around the time its plugin or theme was updated, but there is no official checksum to confirm the new content (for example a premium plugin)."
+msgstr ""
+
+#: includes/detection/class-rules.php:727
+msgid "Probably the update itself; it cannot be verified automatically."
 msgstr ""
 
 #: includes/detection/class-rules.php:728
-msgid "Check whether a plugin or theme update or a new plugin explains the file."
+msgid "Check that you installed the update from a trusted source."
 msgstr ""
 
 #: includes/detection/class-rules.php:729
-msgid "Mark as trusted if expected; otherwise remove it."
+msgid "Mark as trusted to accept the new version into the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:732
-msgid "New file since the baseline"
+msgid "New PHP file since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:733
-msgid "A file appeared after you approved the baseline."
+msgid "A PHP file appeared after you approved the baseline and no official checksum confirms it."
 msgstr ""
 
 #: includes/detection/class-rules.php:735
-msgid "Check whether it is expected."
+msgid "Check whether a plugin or theme update or a new plugin explains the file."
+msgstr ""
+
+#: includes/detection/class-rules.php:736
+msgid "Mark as trusted if expected; otherwise remove it."
+msgstr ""
+
+#: includes/detection/class-rules.php:739
+msgid "New file since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:740
-msgid "File removed since the baseline"
-msgstr ""
-
-#: includes/detection/class-rules.php:741
-msgid "A file that was in the baseline no longer exists."
+msgid "A file appeared after you approved the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:742
+msgid "Check whether it is expected."
+msgstr ""
+
+#: includes/detection/class-rules.php:747
+msgid "File removed since the baseline"
+msgstr ""
+
+#: includes/detection/class-rules.php:748
+msgid "A file that was in the baseline no longer exists."
+msgstr ""
+
+#: includes/detection/class-rules.php:749
 msgid "Usually an update or cleanup; occasionally an attacker removing security files."
 msgstr ""
 
-#: includes/detection/class-rules.php:743
+#: includes/detection/class-rules.php:750
 msgid "Check whether you removed it or updated the component."
+msgstr ""
+
+#: includes/scanners/class-components-scanner.php:61
+msgid "One verdict per plugin and theme, and a higher risk when several suspicious files appear together in one of them."
+msgstr ""
+
+#. translators: %d: number of files.
+#: includes/scanners/class-components-scanner.php:248
+#, php-format
+msgid "%d files in this component have suspicious code."
+msgstr ""
+
+#. translators: %d: number of PHP files.
+#: includes/scanners/class-components-scanner.php:253
+#, php-format
+msgid "The plugin matches the official version, except for %d added PHP file. Added code in an otherwise clean plugin is a common sign of a backdoor."
+msgid_plural "The plugin matches the official version, except for %d added PHP files. Added code in an otherwise clean plugin is a common sign of a backdoor."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of PHP files, 2: number of minutes.
+#: includes/scanners/class-components-scanner.php:260
+#, php-format
+msgid "%1$d PHP files were added or changed within %2$d minutes of each other, while the version of this component stayed the same."
 msgstr ""
 
 #: includes/scanners/class-config-scanner.php:50
@@ -3724,6 +3958,30 @@ msgstr ""
 
 #: includes/scanners/class-rest-api-scanner.php:44
 msgid "Public user lists and endpoints that anyone can call without logging in."
+msgstr ""
+
+#: includes/storage/class-component-report.php:117
+msgid "Cannot be checked against an official version"
+msgstr ""
+
+#: includes/storage/class-component-report.php:128
+msgid "WordPress.org publishes no checksums for themes. Changes are tracked with the baseline and the content checks."
+msgstr ""
+
+#: includes/storage/class-component-report.php:129
+msgid "Must-use plugins have no official version to compare with. Check that you know every file."
+msgstr ""
+
+#: includes/storage/class-component-report.php:130
+msgid "This plugin does not come from WordPress.org (for example a premium or custom plugin), so there are no official checksums. Changes are tracked with the baseline and the content checks."
+msgstr ""
+
+#: includes/storage/class-component-report.php:131
+msgid "WordPress.org has no checksums for this version of the plugin."
+msgstr ""
+
+#: includes/storage/class-component-report.php:132
+msgid "The official checksums could not be fetched during this scan."
 msgstr ""
 
 #: includes/storage/class-findings-repo.php:85

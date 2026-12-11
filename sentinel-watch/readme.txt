@@ -4,7 +4,7 @@ Tags: security, malware, scanner, file integrity, checksums
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.3.1
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,10 @@ From a finding you can move a suspicious file to quarantine, after a confirmatio
 * Several files can be selected at once (Shift-click selects a range, or select every finding that matches the filters) and moved together, also per plugin, theme or publisher. Files that match the official WordPress.org checksum are skipped unless you include them explicitly.
 * Quarantine is switched off when DISALLOW_FILE_MODS is set or when WordPress cannot write files directly. The plugin never asks for FTP details.
 * Every action is logged. The quarantine folder is never deleted, also not on uninstall.
+
+= Plugins and themes =
+
+The screen Plugins and themes gives one verdict per plugin and theme: it matches the official WordPress.org version, it differs (with the number of modified, added and missing files), or it cannot be checked (themes, premium and custom plugins). Components with several warning signs together get the finding "Several warning signs in one plugin or theme": more than one file with suspicious code, PHP added to a plugin that otherwise matches the official version, or PHP files that changed together while the version stayed the same. Each component gets advice; for a modified WordPress.org plugin you can move only the added files to quarantine and are pointed to a clean reinstall. The list can be grouped by publisher. The publisher name comes from the header and is never used for the verdict.
 
 = Repairs =
 
@@ -94,12 +98,19 @@ Yes, with WP-CLI:
 * `wp sentinel-watch quarantine list|add <finding-id>... --yes|restore <id>...|delete <id>... --yes`
 * `wp sentinel-watch repair salts|htaccess [--install=<folder>] [--keep=<blocks>] [--dry-run] --yes`
 * `wp sentinel-watch repair backups|restore <id> --yes`
+* `wp sentinel-watch components [list] [--verdict=modified]` and `wp sentinel-watch components quarantine-added <folder> --yes`
 
 = What happens when I uninstall? =
 
 By default the scan history, baseline and review log are kept, so nothing is lost if you reinstall. Enable "Delete all data" in the settings before uninstalling to remove all tables, options and scheduled tasks. The quarantine folder (with the repair backups) is always kept, with a manifest.json that lists the stored files. Deactivating never deletes data.
 
 == Changelog ==
+
+= 0.4.0 =
+* New screen Plugins and themes: one verdict per plugin and theme, counts of modified, added and missing files, open findings, advice, and grouping by publisher.
+* New finding "Several warning signs in one plugin or theme" (component.cluster).
+* Move only the files that are not part of the official version of a plugin to quarantine (screen and WP-CLI).
+* Fix: findings about the content of a file (PHP and malware checks) were closed on the next scan when the file did not change. The first scan after updating analyses all files again, so findings that were closed this way come back.
 
 = 0.3.1 =
 * Findings of files you move to quarantine get their own status "In quarantine" and leave the list that needs review. Status views above the findings list show how many findings each status has.

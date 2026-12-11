@@ -20,6 +20,8 @@ use NalO\SentinelWatch\Core\Scan_Runner;
 use NalO\SentinelWatch\Core\Score;
 use NalO\SentinelWatch\Core\Severity;
 use NalO\SentinelWatch\Detection\Rules;
+use NalO\SentinelWatch\Storage\Component_Report;
+use NalO\SentinelWatch\Storage\Files_Repo;
 use NalO\SentinelWatch\Storage\Findings_Repo;
 use NalO\SentinelWatch\Storage\Scans_Repo;
 
@@ -460,6 +462,119 @@ final class Cli {
 		if ( $failed ) {
 			\WP_CLI::error( sprintf( '%1$d of %2$d failed.', $failed, count( $targets ) ) );
 		}
+	}
+
+	/**
+	 * Plugins and themes: one verdict per component from the latest scan, or move the files
+	 * that are not part of the official version of a plugin to quarantine.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<action>]
+	 * : What to do.
+	 * ---
+	 * default: list
+	 * options:
+	 *   - list
+	 *   - quarantine-added
+	 * ---
+	 *
+	 * [<folder>]
+	 * : Plugin folder for quarantine-added, as shown by list (for example wp-content/plugins/akismet).
+	 *
+	 * [--verdict=<verdict>]
+	 * : Only official, modified, unverifiable, cluster or hidden (list).
+	 *
+	 * [--reason=<reason>]
+	 * : Reason stored in the review log (quarantine-added).
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * [--format=<format>]
+	 * : Output format for list.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - json
+	 *   - csv
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp sentinel-watch components
+	 *     wp sentinel-watch components list --verdict=modified
+	 *     wp sentinel-watch components quarantine-added wp-content/plugins/akismet --yes
+	 *
+	 * @param array<int,string>    $args       Positional args.
+	 * @param array<string,string> $assoc_args Options.
+	 */
+	public function components( array $args, array $assoc_args ): void {
+		$action = $args[0] ?? 'list';
+		$report = Component_Report::get();
+		if ( ! $report['scan_id'] ) {
+			\WP_CLI::error( 'Run a scan first.' );
+		}
+		if ( 'quarantine-added' === $action ) {
+			$prefix = rtrim( (string) ( $args[1] ?? '' ), '/' );
+			$item   = $report['items'][ $prefix ] ?? null;
+			if ( ! $item || Component_Report::MODIFIED !== $item['verdict'] ) {
+				\WP_CLI::error( 'This folder is not a plugin that differs from its official version in the latest scan.' );
+			}
+			$paths = Files_Repo::paths_with_checksum_under( $prefix, 'extra' );
+			$paths = array_values(
+				array_filter(
+					$paths,
+					static function ( $path ) {
+						return '' === Quarantine::refusal( $path );
+					}
+				)
+			);
+			if ( ! $paths ) {
+				\WP_CLI::error( 'No added files that can be moved to quarantine.' );
+			}
+			\WP_CLI::confirm( sprintf( 'Move %1$d added file(s) of %2$s to quarantine? %3$s', count( $paths ), $prefix, implode( ', ', array_slice( $paths, 0, 10 ) ) ), $assoc_args );
+			$reason = sanitize_textarea_field( (string) ( $assoc_args['reason'] ?? '' ) );
+			$failed = 0;
+			foreach ( $paths as $path ) {
+				$result = Quarantine::place( $path, $reason );
+				if ( $result['ok'] ) {
+					\WP_CLI::success( $result['message'] );
+				} else {
+					++$failed;
+					\WP_CLI::warning( $path . ': ' . $result['message'] );
+				}
+			}
+			if ( $failed ) {
+				\WP_CLI::error( sprintf( '%1$d of %2$d failed.', $failed, count( $paths ) ) );
+			}
+			return;
+		}
+		$filter = (string) ( $assoc_args['verdict'] ?? '' );
+		$labels = Component_Report::verdict_labels();
+		$rows   = array();
+		foreach ( $report['items'] as $item ) {
+			if ( '' !== $filter && ! ( in_array( $filter, array( 'cluster', 'hidden' ), true ) ? ! empty( $item[ $filter ] ) : $item['verdict'] === $filter ) ) {
+				continue;
+			}
+			$rows[] = array(
+				'folder'   => (string) $item['prefix'],
+				'kind'     => (string) $item['kind'],
+				'name'     => (string) $item['name'],
+				'version'  => (string) $item['version'],
+				'author'   => (string) $item['author'],
+				'verdict'  => (string) $item['verdict'],
+				'label'    => $labels[ $item['verdict'] ] ?? '',
+				'modified' => (int) $item['mismatch'],
+				'added'    => (int) $item['extra'],
+				'missing'  => (int) $item['missing'],
+				'cluster'  => ! empty( $item['cluster'] ) ? 'yes' : 'no',
+				'hidden'   => ! empty( $item['hidden'] ) ? 'yes' : 'no',
+				'open'     => array_sum( (array) $item['open'] ),
+			);
+		}
+		\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'folder', 'kind', 'name', 'version', 'author', 'verdict', 'modified', 'added', 'missing', 'cluster', 'hidden', 'open' ) );
 	}
 
 	/**

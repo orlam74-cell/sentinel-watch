@@ -464,6 +464,31 @@ final class Findings_Repo {
 	}
 
 	/**
+	 * Unresolved findings inside plugin, theme and must-use folders (for the component report).
+	 *
+	 * @return object[]
+	 */
+	public static function open_rows_for_components(): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		return (array) $wpdb->get_results( "SELECT id, module, rule_id, severity, kind, path, status FROM {$table} WHERE resolved_scan_id IS NULL AND status = 'open' AND path LIKE '%/%' AND path NOT LIKE '/%'" );
+	}
+
+	/**
+	 * Paths under a folder that have an unresolved finding of one rule.
+	 *
+	 * @param string $prefix Folder (relative).
+	 * @param string $rule   Rule id.
+	 * @return string[]
+	 */
+	public static function paths_with_rule_under( string $prefix, string $rule ): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		$like  = $wpdb->esc_like( rtrim( $prefix, '/' ) . '/' ) . '%';
+		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT path FROM {$table} WHERE resolved_scan_id IS NULL AND status = 'open' AND rule_id = %s AND path LIKE %s", $rule, $like ) ) );
+	}
+
+	/**
 	 * Build a WHERE clause from filters.
 	 *
 	 * @param array<string,mixed> $args Filters.

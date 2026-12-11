@@ -3,7 +3,7 @@
  * Plugin Name:       Sentinel Watch
  * Plugin URI:        https://www.linkedin.com/in/olanbottenheft/
  * Description:       Security and malware scanner: file integrity monitoring, official checksum comparison, detection of suspicious code, hidden plugins, .htaccess and wp-config changes and REST API exposure, with manual quarantine and repairs.
- * Version:           0.3.1
+ * Version:           0.4.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            NalO
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * Product identity lives in this block only. Renaming the product means changing
  * these constants, the plugin header above and the text domain.
  */
-define( 'SNTW_VERSION', '0.3.1' );
+define( 'SNTW_VERSION', '0.4.0' );
 define( 'SNTW_PRODUCT_NAME', 'Sentinel Watch' );
 define( 'SNTW_SLUG', 'sentinel-watch' );
 define( 'SNTW_BRAND_LINE', 'Crafted by NalO · Design, Development & AI' );

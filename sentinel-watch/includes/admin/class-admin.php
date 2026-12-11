@@ -33,6 +33,7 @@ final class Admin {
 	public const PAGE_SETTINGS = 'sentinel-watch-settings';
 	public const PAGE_QUAR     = 'sentinel-watch-quarantine';
 	public const PAGE_REPAIR   = 'sentinel-watch-repair';
+	public const PAGE_COMPS    = 'sentinel-watch-components';
 
 	/**
 	 * Hooks.
@@ -52,6 +53,7 @@ final class Admin {
 		add_action( 'admin_post_sntw_quarantine_list_bulk', array( self::class, 'handle_quarantine_list_bulk' ) );
 		add_action( 'admin_post_sntw_repair', array( self::class, 'handle_repair' ) );
 		add_action( 'admin_post_sntw_repair_restore', array( self::class, 'handle_repair_restore' ) );
+		add_action( 'admin_post_sntw_component_added', array( self::class, 'handle_component_added' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( SNTW_FILE ), array( self::class, 'action_links' ) );
 	}
 
@@ -63,6 +65,7 @@ final class Admin {
 		add_menu_page( SNTW_PRODUCT_NAME, SNTW_PRODUCT_NAME, self::CAP, self::PAGE_DASH, array( self::class, 'render_dashboard' ), $icon, 81 );
 		add_submenu_page( self::PAGE_DASH, __( 'Dashboard', 'sentinel-watch' ), __( 'Dashboard', 'sentinel-watch' ), self::CAP, self::PAGE_DASH, array( self::class, 'render_dashboard' ) );
 		add_submenu_page( self::PAGE_DASH, __( 'Findings', 'sentinel-watch' ), __( 'Findings', 'sentinel-watch' ), self::CAP, self::PAGE_FINDINGS, array( self::class, 'render_findings' ) );
+		add_submenu_page( self::PAGE_DASH, __( 'Plugins and themes', 'sentinel-watch' ), __( 'Plugins and themes', 'sentinel-watch' ), self::CAP, self::PAGE_COMPS, array( self::class, 'render_components' ) );
 		add_submenu_page( self::PAGE_DASH, __( 'File history', 'sentinel-watch' ), __( 'File history', 'sentinel-watch' ), self::CAP, self::PAGE_HISTORY, array( self::class, 'render_history' ) );
 		add_submenu_page( self::PAGE_DASH, __( 'Quarantine', 'sentinel-watch' ), __( 'Quarantine', 'sentinel-watch' ), self::CAP, self::PAGE_QUAR, array( self::class, 'render_quarantine' ) );
 		add_submenu_page( self::PAGE_DASH, __( 'Repair', 'sentinel-watch' ), __( 'Repair', 'sentinel-watch' ), self::CAP, self::PAGE_REPAIR, array( self::class, 'render_repair' ) );
@@ -101,7 +104,7 @@ final class Admin {
 	 */
 	public static function is_our_screen(): bool {
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only selects which screen to show.
-		return in_array( $page, array( self::PAGE_DASH, self::PAGE_FINDINGS, self::PAGE_HISTORY, self::PAGE_SETTINGS, self::PAGE_QUAR, self::PAGE_REPAIR ), true );
+		return in_array( $page, array( self::PAGE_DASH, self::PAGE_FINDINGS, self::PAGE_HISTORY, self::PAGE_SETTINGS, self::PAGE_QUAR, self::PAGE_REPAIR, self::PAGE_COMPS ), true );
 	}
 
 	/**
@@ -373,6 +376,49 @@ final class Admin {
 		$result = Quarantine::place( (string) $row->path, $reason );
 		self::flash( $result['message'], $result['ok'] ? 'success' : 'error' );
 		wp_safe_redirect( $result['ok'] ? self::url( self::PAGE_QUAR ) : $back );
+		exit;
+	}
+
+	/**
+	 * Form: move the files that are not part of the official version of a plugin to quarantine
+	 * (through the normal bulk confirmation screen).
+	 */
+	public static function handle_component_added(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_component_added' );
+		$prefix = isset( $_POST['component'] ) ? sanitize_text_field( wp_unslash( $_POST['component'] ) ) : '';
+		$items  = \NalO\SentinelWatch\Storage\Component_Report::get()['items'];
+		$back   = self::url( self::PAGE_COMPS );
+		if ( '' === $prefix || ! isset( $items[ $prefix ] ) || \NalO\SentinelWatch\Storage\Component_Report::MODIFIED !== $items[ $prefix ]['verdict'] ) {
+			self::flash( __( 'This plugin has no files that differ from its official version (any more). Run a new scan.', 'sentinel-watch' ), 'error' );
+			wp_safe_redirect( $back );
+			exit;
+		}
+		$paths = \NalO\SentinelWatch\Storage\Files_Repo::paths_with_checksum_under( $prefix, 'extra' );
+		if ( ! $paths ) {
+			self::flash( __( 'This plugin has no added files. Modified files are best fixed with a clean reinstall.', 'sentinel-watch' ), 'error' );
+			wp_safe_redirect( $back );
+			exit;
+		}
+		self::start_bulk_paths( $paths );
+	}
+
+	/**
+	 * Remember a list of files for bulk quarantine and open its confirmation screen.
+	 *
+	 * @param string[] $paths Relative paths.
+	 */
+	private static function start_bulk_paths( array $paths ): void {
+		$token = strtolower( wp_generate_password( 12, false ) );
+		set_transient(
+			self::bulk_key( $token ),
+			array(
+				'paths'     => array_values( array_slice( $paths, 0, 5000 ) ),
+				'component' => '',
+			),
+			HOUR_IN_SECONDS
+		);
+		wp_safe_redirect( self::url( self::PAGE_QUAR, array( 'bulk' => $token ) ) );
 		exit;
 	}
 
@@ -740,6 +786,27 @@ final class Admin {
 	 */
 	public static function render_dashboard(): void {
 		self::view( 'dashboard', Dashboard_Data::build() );
+	}
+
+	/**
+	 * Plugins and themes: one verdict per component.
+	 */
+	public static function render_components(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view options.
+		$group  = isset( $_GET['group'] ) && 'publisher' === sanitize_key( wp_unslash( $_GET['group'] ) ) ? 'publisher' : 'component';
+		$filter = isset( $_GET['verdict'] ) ? sanitize_key( wp_unslash( $_GET['verdict'] ) ) : '';
+		// phpcs:enable
+		$report = \NalO\SentinelWatch\Storage\Component_Report::get();
+		self::view(
+			'components',
+			array(
+				'report'   => $report,
+				'group'    => $group,
+				'verdict'  => $filter,
+				'scan'     => $report['scan_id'] ? \NalO\SentinelWatch\Storage\Scans_Repo::get( $report['scan_id'] ) : null,
+				'filtered' => Components::all(),
+			)
+		);
 	}
 
 	/**

@@ -34,7 +34,7 @@ $sntw_rule    = Rules::get( (string) $sntw_row->rule_id );
 $sntw_modules = Registry::labels();
 $sntw_context = json_decode( (string) $sntw_row->context, true );
 $sntw_context = is_array( $sntw_context ) ? $sntw_context : array();
-$sntw_is_file = Review_Service::is_file_path( (string) $sntw_row->path );
+$sntw_is_file = Review_Service::is_file_path( (string) $sntw_row->path ) && 'component.cluster' !== (string) $sntw_row->rule_id;
 $sntw_dir     = $sntw_is_file ? dirname( (string) $sntw_row->path ) : '';
 $sntw_dir     = '.' === $sntw_dir ? '' : $sntw_dir;
 $sntw_kind    = (string) $sntw_row->kind;
@@ -159,6 +159,14 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 				<?php endif; ?>
 			</form>
 		</section>
+
+		<?php if ( 'component.cluster' === (string) $sntw_row->rule_id ) : ?>
+			<section class="sntw-card">
+				<h2 class="sntw-card-title"><?php esc_html_e( 'Plugins and themes', 'sentinel-watch' ); ?></h2>
+				<p><?php esc_html_e( 'See the verdict of this component, which files differ from the official version and the advice for a clean reinstall.', 'sentinel-watch' ); ?></p>
+				<p><a class="button" href="<?php echo esc_url( Admin::url( Admin::PAGE_COMPS, array( 'verdict' => 'cluster' ) ) ); ?>"><?php esc_html_e( 'Open Plugins and themes', 'sentinel-watch' ); ?></a></p>
+			</section>
+		<?php endif; ?>
 
 		<?php
 		$sntw_q_refusal = $sntw_is_file && null === $sntw_row->resolved_scan_id ? Quarantine::refusal( (string) $sntw_row->path ) : '';

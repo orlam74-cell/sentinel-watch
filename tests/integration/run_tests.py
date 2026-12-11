@@ -646,6 +646,85 @@ echo wp_json_encode( array( 'rows' => $out, 'counts' => Findings_Repo::status_vi
                 f'restore exit={res.returncode}; back in review={sorted(back)}')
 
 
+def components():
+    out = wp('sentinel-watch', 'components', '--format=json').stdout.strip()
+    return {c['folder']: c for c in json.loads(out)} if out.startswith('[') else {}
+
+
+def t36_component_verdicts():
+    """Verdict per plugin/theme: official, modified (added/missing), unverifiable; quarantine of added files."""
+    ak = 'wp-content/plugins/akismet'
+    wp('plugin', 'install', 'akismet', '--force', '--quiet')
+    wp('eval', 'wp_update_plugins();', check=False)
+    scan()
+    c1 = components()
+    dexec(f"printf '<?php\\nreturn; // Inert test fixture: added to an official plugin.\\n' > {WEB}/{ak}/sntw-added.php")
+    scan()
+    c2 = components()
+    cluster2 = [f for f in findings('active') if f['rule'] == 'component.cluster' and f['path'] == ak]
+    q = wp('sentinel-watch', 'components', 'quarantine-added', ak, '--yes', '--reason=component test', check=False)
+    gone = dexec(f'ls {WEB}/{ak}/sntw-added.php 2>/dev/null | wc -l').stdout.strip()
+    scan()
+    c3 = components()
+    cluster3 = [f for f in findings('active') if f['rule'] == 'component.cluster' and f['path'] == ak]
+    # A missing official file.
+    dexec(f'mv {WEB}/{ak}/readme.txt /tmp/sntw-readme.txt')
+    scan()
+    c4 = components()
+    dexec(f'mv /tmp/sntw-readme.txt {WEB}/{ak}/readme.txt')
+    scan()
+    c5 = components()
+    v = lambda c, k: (c.get(k) or {}).get('verdict')
+    theme = [k for k, x in c1.items() if x['kind'] == 'theme']
+    demo = c1.get('wp-content/plugins/demo-hidden', {})
+    ok = (v(c1, ak) == 'official' and v(c2, ak) == 'modified' and int(c2[ak]['added']) == 1 and c2[ak]['cluster'] == 'yes'
+          and len(cluster2) == 1 and q.returncode == 0 and gone == '0' and v(c3, ak) == 'official' and not cluster3
+          and v(c4, ak) == 'modified' and int(c4[ak]['missing']) == 1 and v(c5, ak) == 'official'
+          and theme and all(c1[k]['verdict'] == 'unverifiable' for k in theme)
+          and demo.get('verdict') == 'unverifiable' and demo.get('hidden') == 'yes')
+    return ok, (f'akismet: clean={v(c1, ak)}, +php={v(c2, ak)} added={c2.get(ak, {}).get("added")} cluster={c2.get(ak, {}).get("cluster")} '
+                f'cluster findings={[(f["severity"], f["path"]) for f in cluster2]}; quarantine-added exit={q.returncode} file left={gone}; '
+                f'after={v(c3, ak)} cluster after={len(cluster3)}; missing readme={v(c4, ak)} missing={c4.get(ak, {}).get("missing")}; back={v(c5, ak)}; '
+                f'themes={[(k, c1[k]["verdict"]) for k in theme]}; demo-hidden={demo.get("verdict")} hidden={demo.get("hidden")}')
+
+
+def t37_component_cluster():
+    """Several signals in one component raise one cluster finding; a real update does not."""
+    pl = 'wp-content/plugins'
+    hdr = lambda name, ver: f"printf '<?php\\n/**\\n * Plugin Name: {name}\\n * Version: {ver}\\n * Author: Demo Vendor\\n */\\nreturn; // Inert test fixture.\\n'"
+    clean = "printf '<?php\\nreturn; // Inert test fixture.\\n'"
+    dexec(f'mkdir -p {WEB}/{pl}/demo-cluster/inc {WEB}/{pl}/demo-burst {WEB}/{pl}/demo-update && '
+          f'{hdr("Demo Cluster", "1.0")} > {WEB}/{pl}/demo-cluster/demo-cluster.php && '
+          f'{hdr("Demo Burst", "1.0")} > {WEB}/{pl}/demo-burst/demo-burst.php && '
+          f'{hdr("Demo Update", "1.0")} > {WEB}/{pl}/demo-update/demo-update.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-decoded.php'), f'{pl}/demo-cluster/inc/a.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'decode-chain.php'), f'{pl}/demo-cluster/inc/b.php')
+    scan()
+    c1 = components()
+    # Two new PHP files at once in an existing plugin, same version: a burst.
+    dexec(f'{clean} > {WEB}/{pl}/demo-burst/x1.php && {clean} > {WEB}/{pl}/demo-burst/x2.php')
+    # A real update: new version and new files.
+    dexec(f'{hdr("Demo Update", "1.1")} > {WEB}/{pl}/demo-update/demo-update.php && {clean} > {WEB}/{pl}/demo-update/n1.php && {clean} > {WEB}/{pl}/demo-update/n2.php')
+    scan()
+    c2 = components()
+    active2 = findings('active')
+    clusters = {f['path']: f for f in active2 if f['rule'] == 'component.cluster'}
+    # Content findings of unchanged files stay open on the next scan (regression check).
+    content_kept = sorted(f['rule'] for f in active2 if f['path'].startswith(f'{pl}/demo-cluster/inc/') and f['module'] == 'php')
+    detail = wp('db', 'query', f"SELECT evidence FROM wp_sntw_findings WHERE rule_id='component.cluster' AND path='{pl}/demo-burst' AND resolved_scan_id IS NULL", '--skip-column-names').stdout
+    dexec(f'rm -rf {WEB}/{pl}/demo-cluster {WEB}/{pl}/demo-burst {WEB}/{pl}/demo-update')
+    scan()
+    left = [f['path'] for f in findings('active') if f['rule'] == 'component.cluster' and 'demo-' in f['path']]
+    g = lambda c, k: (c.get(f'{pl}/{k}') or {}).get('cluster')
+    ok = (g(c1, 'demo-cluster') == 'yes' and g(c1, 'demo-burst') == 'no' and g(c1, 'demo-update') == 'no'
+          and g(c2, 'demo-burst') == 'yes' and g(c2, 'demo-update') == 'no' and f'{pl}/demo-cluster' in clusters
+          and f'{pl}/demo-burst' in clusters and f'{pl}/demo-update' not in clusters and 'x1.php' in detail and 'x2.php' in detail and not left
+          and len(content_kept) >= 2)
+    return ok, (f'first scan: cluster={g(c1, "demo-cluster")} new plugin burst={g(c1, "demo-burst")} update={g(c1, "demo-update")}; '
+                f'second scan: burst={g(c2, "demo-burst")} real update={g(c2, "demo-update")}; cluster findings={sorted(clusters)}; '
+                f'severity demo-cluster={clusters.get(pl + "/demo-cluster", {}).get("severity")}; content findings kept on 2nd scan={content_kept}; left after removal={left}')
+
+
 def t30_updater_fake_github():
     sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'updater-check.php'), f'{CT}:/tmp/updater-check.php'])
     out = wp('eval-file', '/tmp/updater-check.php').stdout
@@ -856,6 +935,8 @@ def main():
         (33, 'Repair: clean .htaccess (main and nested), put back', t33_repair_htaccess),
         (34, 'Repair: automatic roll-back after a server error', t34_repair_rollback),
         (35, 'Quarantine: own status, not reported again, delete resolves, restore reopens', t35_quarantine_status),
+        (36, 'Plugins and themes: verdict per component, added and missing files, quarantine of added files', t36_component_verdicts),
+        (37, 'Plugins and themes: several warning signs raise one cluster finding, a real update does not', t37_component_cluster),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

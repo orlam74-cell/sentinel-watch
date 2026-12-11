@@ -9,6 +9,7 @@
 namespace NalO\SentinelWatch\Admin;
 
 use NalO\SentinelWatch\Core\Paths;
+use NalO\SentinelWatch\Storage\Component_Report;
 use NalO\SentinelWatch\Storage\Findings_Repo;
 use NalO\SentinelWatch\Storage\Scans_Repo;
 
@@ -144,60 +145,10 @@ final class Components {
 	 * @return array{name:string,author:string}
 	 */
 	private static function headers( string $prefix, string $kind, string $slug ): array {
-		$abs = Paths::absolute( $prefix );
-		$out = array(
-			'name'   => '' !== $slug ? $slug : basename( $prefix ),
-			'author' => '',
-		);
-		if ( ! function_exists( 'get_file_data' ) ) {
-			return $out;
-		}
-		if ( 'theme' === $kind ) {
-			if ( is_file( $abs . '/style.css' ) ) {
-				$data = get_file_data(
-					$abs . '/style.css',
-					array(
-						'name'   => 'Theme Name',
-						'author' => 'Author',
-					)
-				);
-				return self::clean( $data, $out );
-			}
-			return $out;
-		}
-		if ( 'mu-plugin' === $kind ) {
-			$out['name'] = __( 'Must-use plugins', 'sentinel-watch' );
-			return $out;
-		}
-		$files = glob( $abs . '/*.php' );
-		foreach ( array_slice( is_array( $files ) ? $files : array(), 0, 30 ) as $file ) {
-			$data = get_file_data(
-				$file,
-				array(
-					'name'   => 'Plugin Name',
-					'author' => 'Author',
-				)
-			);
-			if ( '' !== trim( (string) $data['name'] ) ) {
-				return self::clean( $data, $out );
-			}
-		}
-		return $out;
-	}
-
-	/**
-	 * Strip tags and limit length.
-	 *
-	 * @param array<string,string> $data     Header values.
-	 * @param array<string,string> $fallback Fallback.
-	 * @return array{name:string,author:string}
-	 */
-	private static function clean( array $data, array $fallback ): array {
-		$name   = trim( wp_strip_all_tags( (string) ( $data['name'] ?? '' ) ) );
-		$author = trim( wp_strip_all_tags( (string) ( $data['author'] ?? '' ) ) );
+		$data = Component_Report::headers( $prefix, $kind, $slug );
 		return array(
-			'name'   => '' !== $name ? mb_substr( $name, 0, 80 ) : $fallback['name'],
-			'author' => mb_substr( $author, 0, 80 ),
+			'name'   => $data['name'],
+			'author' => $data['author'],
 		);
 	}
 }
