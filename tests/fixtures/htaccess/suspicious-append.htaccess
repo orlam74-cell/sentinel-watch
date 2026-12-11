@@ -1,0 +1,6 @@
+
+# Inert test fixture: redirects search engine visitors to a placeholder domain.
+RewriteEngine On
+RewriteCond %{HTTP_REFERER} (google|bing|yahoo) [NC]
+RewriteCond %{HTTP_USER_AGENT} !(googlebot|bingbot) [NC]
+RewriteRule ^(.*)$ https://fixture-redirect.invalid/landing [R=302,L]

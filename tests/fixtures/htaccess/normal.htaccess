@@ -1,0 +1,36 @@
+# BEGIN WP Rocket
+<IfModule mod_mime.c>
+AddType image/avif avif
+AddCharset UTF-8 .css .js
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive on
+ExpiresByType text/css "access plus 1 year"
+</IfModule>
+# END WP Rocket
+
+# Own rules
+Options -Indexes
+<Files xmlrpc.php>
+Require all denied
+</Files>
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+RewriteRule ^old-page/?$ /new-page/ [R=301,L]
+
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress

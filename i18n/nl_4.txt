@@ -1,0 +1,134 @@
+470	wp-config.php bevat een lange gecodeerde tekst buiten de normale sleutels en salts.
+471	Verborgen code of data.
+472	wp-config.php laadt een ander bestand
+473	wp-config.php laadt een ander bestand dan wp-settings.php. Sommige hostingpartijen en ontwikkelaars doen dit bewust (bijvoorbeeld een lokaal configuratiebestand).
+474	Als het geladen bestand kwaadaardig is, draait het bij elk verzoek.
+475	Open het geladen bestand en controleer wat het doet.
+476	Verwijder de include als je die niet herkent.
+477	Extern adres in wp-config.php
+478	wp-config.php noemt een webadres dat niet een van de gebruikelijke instellingen voor het siteadres is.
+479	Code kan data laden van of versturen naar een externe server.
+480	Lees de getoonde regel en controleer het adres.
+481	Verwijder het als het niet van jou is.
+482	Verdacht gebruik van variabelen in wp-config.php
+483	wp-config.php leest gegevens uit het verzoek of bewerkt variabelen op een manier die een normale configuratie nooit doet (bijvoorbeeld $_GET, $_POST, $GLOBALS of variabele variabelen).
+484	Functie gedefinieerd in wp-config.php
+485	wp-config.php definieert een eigen functie. Dat is ongebruikelijk voor een configuratiebestand.
+486	Verborgen logica die draait voordat WordPress laadt.
+487	Lees de functie.
+488	Foutmeldingen worden aan bezoekers getoond
+489	WP_DEBUG staat aan en fouten worden op de pagina getoond.
+490	Foutmeldingen tonen bestandspaden en details van plugins aan iedereen.
+491	Zoek naar WP_DEBUG en WP_DEBUG_DISPLAY in wp-config.php.
+492	Zet WP_DEBUG_DISPLAY op false op een live website.
+493	Code-editor in het dashboard staat aan
+494	Beheerders kunnen plugin- en themabestanden vanuit het dashboard bewerken. Wordt een beheerdersaccount overgenomen, dan kan de aanvaller direct code plaatsen.
+495	Laag; het maakt een gestolen beheerdersaccount gevaarlijker.
+496	Zoek naar DISALLOW_FILE_EDIT in wp-config.php.
+497	Voeg define( 'DISALLOW_FILE_EDIT', true ); toe aan wp-config.php.
+498	Gebruikersnamen zijn openbaar via de REST API
+499	Het endpoint wp-json/wp/v2/users toont gebruikers met hun loginnaam (slug) en ID zonder in te loggen. Dat is standaard WordPress-gedrag voor auteurs met gepubliceerde berichten, maar het geeft aanvallers geldige gebruikersnamen om wachtwoorden op te raden.
+500	Makkelijker brute-force- en phishingaanvallen op je accounts.
+501	Open jouwdomein/wp-json/wp/v2/users in een privévenster van je browser.
+502	Beperk het users-endpoint tot ingelogde gebruikers (veel beveiligingsplugins hebben die optie) en gebruik sterke wachtwoorden met tweestapsverificatie.
+503	REST API kon niet worden gecontroleerd
+504	De scanner kon je eigen website niet bereiken vanaf de server. Een firewall, CDN of de hostingpartij kan zulke verzoeken blokkeren.
+505	Onbekend: de openbare REST API is niet getest.
+506	Open jouwdomein/wp-json/wp/v2/users in een privévenster om het met de hand te controleren.
+507	Vraag je hostingpartij om loopback-verzoeken toe te staan als je deze controle automatisch wilt laten draaien.
+508	REST-endpoint zonder toegangscontrole
+509	Een plugin heeft een REST API-route geregistreerd zonder permission_callback. WordPress laat dan iedereen die aanroepen, en dat was misschien niet de bedoeling van de plugin.
+510	Gegevens of acties achter het endpoint kunnen voor iedereen open staan.
+511	Controleer welke plugin de route registreert (de naam staat in het pad) en of het endpoint openbaar hoort te zijn.
+512	Werk de plugin bij of meld het probleem bij de ontwikkelaar.
+513	Openbare REST-endpoints van plugins
+514	Deze routes zijn toegevoegd door plugins of het thema en staan bewust open voor iedereen. Vaak is dat de bedoeling (formulieren, zoeken).
+515	Laag; wel goed om te weten wat openbaar is.
+516	Loop de lijst na en controleer of elk endpoint openbaar hoort te zijn.
+517	Geen actie nodig als ze verwacht zijn.
+518	WordPress-corebestand is gewijzigd
+519	Dit bestand wijkt af van de officiële WordPress-release voor jouw versie. Corebestanden horen nooit bewerkt te worden.
+520	Vergelijk het bestand met hetzelfde bestand uit de officiële download voor jouw WordPress-versie.
+521	Installeer WordPress opnieuw via Dashboard > Updates ("Versie ... opnieuw installeren") en voer een nieuwe scan uit.
+522	Onbekend bestand in een WordPress-coremap
+523	wp-admin en wp-includes horen alleen officiële WordPress-bestanden te bevatten. Dit bestand hoort niet bij jouw WordPress-versie.
+524	Controleer de naam en de inhoud van het bestand. Ook restanten van oudere WordPress-versies verschijnen hier.
+525	WordPress-corebestand ontbreekt
+526	Een bestand dat bij jouw WordPress-versie hoort, ontbreekt.
+527	Delen van WordPress werken mogelijk niet; soms verwijderen hostingpartijen bewust bestanden.
+528	Controleer of jij of je hostingpartij het heeft verwijderd.
+529	Installeer WordPress zo nodig opnieuw via Dashboard > Updates.
+530	Officiële checksums niet gebruikt
+531	De officiële checksums van WordPress.org waren niet beschikbaar voor deze scan (uitgezet in de instellingen of de dienst was niet bereikbaar). Bestanden zijn alleen met je eigen baseline vergeleken.
+532	Gewijzigde core- of pluginbestanden vallen mogelijk alleen op als wijziging sinds de baseline.
+533	Controleer de instelling "Checksums ophalen bij WordPress.org" en de internettoegang van de server.
+534	Zet de instelling aan, of accepteer dat alleen de baseline wordt gebruikt.
+535	Pluginbestand wijkt af van de officiële versie
+536	Dit bestand wijkt af van de versie die op WordPress.org is gepubliceerd voor de geïnstalleerde pluginversie.
+537	Controleer of iemand de plugin bewust heeft aangepast.
+538	Installeer de plugin opnieuw vanaf WordPress.org (verwijderen en opnieuw installeren, of bijwerken) en voer een nieuwe scan uit.
+539	Onbekend bestand in een plugin van WordPress.org
+540	Dit bestand hoort niet bij de officiële release van de plugin. Malware wordt vaak in bestaande pluginmappen gezet.
+541	Controleer of de plugin dit bestand zelf aanmaakt (bijvoorbeeld een cache- of logbestand).
+542	WordPress-update beschikbaar
+543	Er is een nieuwere WordPress-versie beschikbaar. Updates lossen vaak beveiligingsproblemen op.
+544	Bekende kwetsbaarheden in oudere versies kunnen worden misbruikt.
+545	Ga naar Dashboard > Updates.
+546	Maak een back-up en werk WordPress bij.
+547	Plugin-update beschikbaar
+548	Er is een nieuwere versie van deze plugin beschikbaar. Plugin-updates lossen vaak beveiligingsproblemen op.
+549	Ga naar Plugins en zoek de updatemelding.
+550	Werk de plugin bij.
+551	Thema-update beschikbaar
+552	Er is een nieuwere versie van dit thema beschikbaar.
+553	Ga naar Weergave > Thema's.
+554	Werk het thema bij.
+555	Kritiek bestand gewijzigd sinds de baseline
+556	Een gevoelig bestand (zoals wp-config.php, .htaccess of functions.php van het thema) is gewijzigd nadat je de baseline hebt goedgekeurd.
+557	Wijzigingen in deze bestanden raken de hele website; aanvallers richten zich hier als eerste op.
+558	Open Bestandshistorie om precies te zien welke regels zijn veranderd.
+559	Markeer de wijziging als vertrouwd als je die zelf hebt gedaan; zet anders de vorige versie terug.
+560	PHP-bestand gewijzigd sinds de baseline
+561	Dit PHP-bestand is gewijzigd nadat je de baseline hebt goedgekeurd en er is geen officiële checksum die de wijziging bevestigt.
+562	Onverwachte codewijzigingen kunnen malware zijn.
+563	Controleer of je onlangs de plugin of het thema waar het bij hoort hebt bijgewerkt of aangepast.
+564	Markeer als vertrouwd als de wijziging verwacht is; zet anders het bestand terug.
+565	Bestand gewijzigd sinds de baseline
+566	Dit bestand is gewijzigd nadat je de baseline hebt goedgekeurd.
+567	Laag; wijzigingen in JavaScript of HTML kunnen toch inhoud injecteren.
+568	Controleer of de wijziging verwacht is.
+569	Markeer als vertrouwd als het verwacht is.
+570	Gewijzigd tijdens een update (niet geverifieerd)
+571	Dit bestand is gewijzigd rond het moment dat de plugin of het thema werd bijgewerkt, maar er is geen officiële checksum om de nieuwe inhoud te bevestigen (bijvoorbeeld een premium plugin).
+572	Waarschijnlijk de update zelf; dat is niet automatisch te controleren.
+573	Controleer of je de update uit een betrouwbare bron hebt geïnstalleerd.
+574	Markeer als vertrouwd om de nieuwe versie in de baseline op te nemen.
+575	Nieuw PHP-bestand sinds de baseline
+576	Er is een PHP-bestand verschenen nadat je de baseline hebt goedgekeurd, en geen officiële checksum bevestigt het.
+577	Controleer of een update van een plugin of thema, of een nieuwe plugin, het bestand verklaart.
+578	Markeer als vertrouwd als het verwacht is; verwijder het anders.
+579	Nieuw bestand sinds de baseline
+580	Er is een bestand verschenen nadat je de baseline hebt goedgekeurd.
+581	Controleer of het verwacht is.
+582	Bestand verwijderd sinds de baseline
+583	Een bestand dat in de baseline stond, bestaat niet meer.
+584	Meestal een update of opruimactie; soms verwijdert een aanvaller beveiligingsbestanden.
+585	Controleer of je het zelf hebt verwijderd of het onderdeel hebt bijgewerkt.
+586	wp-config Scanner
+587	Verborgen of gecodeerde code, onverwachte includes en code vóór of na de configuratie. Geheimen worden nooit getoond.
+588	WordPress Core Integrity
+589	Corebestanden en plugins van WordPress.org vergeleken met de officiële checksums, plus beschikbare updates.
+590	Verdachte bestanden
+591	PHP in uploads, verborgen en vermomde bestanden, back-ups en instellingenbestanden in openbare mappen.
+592	.htaccess Scanner
+593	Doorverwijzingen naar andere domeinen, cloaking, gewijzigde PHP-handlers en code die bij elk verzoek wordt geladen.
+594	File Integrity
+595	Nieuwe, gewijzigde en verwijderde bestanden vergeleken met je goedgekeurde baseline.
+596	Malware Scanner
+597	Kenmerken van bekende webshells, code verstopt in afbeeldingen, ingepakte bestanden en geïnjecteerd JavaScript.
+598	PHP Code Scanner
+599	Kijkt hoe risicovolle functies worden gebruikt: verborgen code, commando's en invoer van bezoekers die uiteindelijk wordt uitgevoerd.
+600	REST API Scanner
+601	Openbare gebruikerslijsten en endpoints die iedereen zonder inloggen kan aanroepen.
+602	Toegepast op basis van een eerdere beoordeling voor deze bestandsinhoud.
+603	%1$s vereist PHP %2$s en WordPress %3$s of nieuwer. De plugin is niet actief.

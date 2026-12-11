@@ -1,0 +1,170 @@
+160	Alle wijzigingen
+161	Scan
+162	Alle scans
+163	%s wijziging||%s wijzigingen
+164	Nog geen wijzigingen vastgelegd. Wijzigingen verschijnen vanaf de tweede scan.
+165	Bestand
+166	Instellingen
+167	De scanner leest je website alleen. Met deze instellingen bepaal je wanneer hij draait en wat hij bewaart.
+168	Scannen
+169	Scanfrequentie
+170	Uit (alleen handmatig en via WP-CLI)
+171	Dagelijks
+172	Wekelijks
+173	Gebruikt WP-Cron, dat draait wanneer je website bezoek krijgt.
+174	Officiële checksums
+175	Checksums ophalen bij WordPress.org
+176	Alleen de WordPress-versie, de taal en de namen en versies van plugins van WordPress.org worden verstuurd. Nooit bestandsinhoud of het adres van je website. Staat dit uit, dan worden bestanden alleen met je eigen baseline vergeleken.
+177	Uitgesloten mappen
+178	Eén pad per regel, relatief aan de WordPress-map (bijvoorbeeld wp-content/cache). Jokertekens * zijn toegestaan. Cache- en back-upmappen zijn standaard uitgesloten.
+179	Maximale bestandsgrootte
+180	MB
+181	Grotere bestanden krijgen wel een hash maar worden niet geanalyseerd; de scan meldt hoeveel er zijn overgeslagen.
+182	Meldingen
+183	E-mail bij kritieke bevindingen
+184	Stuur een e-mail wanneer een scan een nieuwe CRITICAL-bevinding vindt
+185	Maximaal één e-mail per scan, met alleen een samenvatting en een link. Geen code of bestandsinhoud.
+186	Ontvanger
+187	Laat leeg om het e-mailadres voor beheer te gebruiken.
+188	Gegevens
+189	Scanhistorie bewaren
+190	dagen
+191	Oudere scans worden automatisch verwijderd. De baseline en het beoordelingslog blijven altijd bewaard.
+192	Bij het verwijderen van de plugin
+193	Alle data wissen (tabellen, instellingen, historie en het beoordelingslog)
+194	Standaard uit, zodat je historie bewaard blijft als je opnieuw installeert. Deactiveren wist nooit data.
+195	Instellingen opslaan
+196	Dashboard
+197	Scan wordt gestart…
+198	Scan loopt
+199	Scan klaar. De resultaten worden geladen…
+200	De scan kon niet verder. Hij wordt automatisch hervat via WP-Cron, of start hem opnieuw.
+201	Selecteer minstens één bevinding.
+202	Je hebt geen toestemming om dit te doen.
+203	De scan is gestart. Hij gaat op de achtergrond verder; vernieuw deze pagina om de voortgang te zien.
+204	Vink het bevestigingsvakje aan om de baseline vast te zetten.
+205	ID
+206	Soort
+207	Bevinding
+208	Regel
+209	Gevonden code
+210	Reden van beoordeling
+211	Eerst gezien (UTC)
+212	Laatst bijgewerkt (UTC)
+213	Aanbevolen oplossing
+214	Toegevoegd
+215	Verwijderd
+216	Gewijzigd door update
+217	Onbekende actie.
+218	Kies een geldige map binnen de WordPress-installatie.
+219	Geen passende bevindingen gevonden.
+220	%d bevinding gemarkeerd als vertrouwd.||%d bevindingen gemarkeerd als vertrouwd.
+221	%d bevinding gemarkeerd als genegeerd.||%d bevindingen gemarkeerd als genegeerd.
+222	%d bevinding moet opnieuw beoordeeld worden.||%d bevindingen moeten opnieuw beoordeeld worden.
+223	%s geleden
+224	%d ms
+225	%d s
+226	%1$d min %2$d s
+227	Goed
+228	Aandacht nodig
+229	Nog geen scan
+230	(opent in een nieuw tabblad)
+231	Vorige
+232	Volgende
+233	Pagina's
+234	%s ondersteunt WordPress Multisite nog niet. Netwerkactivatie is geweigerd.
+235	%s ondersteunt WordPress Multisite nog niet. De plugin is niet geactiveerd.
+236	%s ondersteunt WordPress Multisite nog niet en is niet actief op dit netwerk. Deactiveer de plugin.
+237	Er loopt een scan. Wacht tot die klaar is voordat je de baseline vastzet.
+238	Voer eerst een scan uit. De baseline is gebaseerd op de laatst voltooide scan.
+239	Baseline vastgezet met %1$d bestanden. Er stonden nog %2$d bevindingen open.
+240	[%1$s] %3$d nieuwe kritieke bevinding op %2$s||[%1$s] %3$d nieuwe kritieke bevindingen op %2$s
+241	De laatste scan vond %1$d nieuwe CRITICAL-bevinding op %2$s.||De laatste scan vond %1$d nieuwe CRITICAL-bevindingen op %2$s.
+242	…en nog %d.
+243	Security Score: %d / 100
+244	Bekijk de bevindingen in het dashboard:
+245	Er loopt al een scan.
+246	Er is een onderbroken scan gevonden en hervat.
+247	De scan kon niet in de database worden aangemaakt.
+248	Een andere scan heeft de vergrendeling.
+249	Scan gestart.
+250	Scan niet gevonden.
+251	Er loopt een andere scan.
+252	Starten
+253	Officiële checksums ophalen
+254	Bestanden lezen en hashen
+255	Zoeken naar verwijderde bestanden
+256	Nieuwe en gewijzigde bestanden analyseren
+257	Configuratie en REST API controleren
+258	Score berekenen
+259	Klaar
+260	Officiële checksums staan uit in de instellingen.
+261	De checksumservice van WordPress.org was niet bereikbaar; bestanden zijn alleen met de baseline vergeleken.
+262	Checksums voor %d plugin konden niet worden opgehaald.||Checksums voor %d plugins konden niet worden opgehaald.
+263	%d bestand is overgeslagen omdat het groter is dan de maximale grootte.||%d bestanden zijn overgeslagen omdat ze groter zijn dan de maximale grootte.
+264	%d bestand of map kon niet worden gelezen.||%d bestanden of mappen konden niet worden gelezen.
+265	De module "%s" is mislukt tijdens deze scan.
+266	CRITICAL
+267	HIGH
+268	MEDIUM
+269	LOW
+270	INFORMATIONAL
+271	Bewezen kwetsbaarheid
+272	Verdachte aanwijzing
+273	Informatieve melding
+274	Open het bestand en bekijk de code rond de getoonde regel. Vergelijk die met de originele versie van de plugin, het thema of de WordPress-release waar het bij hoort. Heb je deze code niet zelf toegevoegd, vraag het dan aan je ontwikkelaar of hostingpartij.
+275	Vervang het bestand door een schone kopie uit de officiële bron, of verwijder de code als die niet van jou is. Wijzig daarna alle wachtwoorden (WordPress, database, hosting) en voer een nieuwe scan uit.
+276	Herken je het bestand niet, maak dan een back-up en verwijder het. Hoort het bij een plugin of thema, installeer die dan opnieuw vanuit de officiële bron.
+277	Aanvallers gebruiken dit om hun eigen code op je website uit te voeren: om gegevens te stelen, spam te versturen, bezoekers door te sturen of toegang te houden na een opschoning.
+278	Code die verborgen code decodeert en uitvoert
+279	Het bestand decodeert een verborgen tekst (bijvoorbeeld met base64_decode of gzinflate) en voert die uit met eval. Normale plugins doen dit bijna nooit; het is het meest voorkomende patroon in backdoors.
+280	Invoer van bezoekers wordt als code uitgevoerd
+281	Gegevens uit het webverzoek ($_GET, $_POST, $_COOKIE, $_REQUEST of de body van het verzoek) gaan naar eval, assert of create_function. Iedereen die het adres kent, kan code op je server uitvoeren.
+282	Inhoud van een variabele wordt als code uitgevoerd
+283	eval() voert de inhoud van een variabele uit. Dat is zeldzaam in normale plugins en maakt het onmogelijk om te zien wat er werkelijk draait.
+284	Als een aanvaller de variabele kan beïnvloeden, kan hij zijn eigen code uitvoeren.
+285	Zoek uit waar de variabele vandaan komt. Hoort de code niet bij een bekende plugin of een bekend thema, verwijder haar dan.
+286	eval() met vaste tekst
+287	eval() voert een vast stuk tekst uit als code. Dat is een ongebruikelijke stijl, maar op zichzelf niet gevaarlijk.
+288	Op zichzelf laag; het kan verbergen wat de code echt doet.
+289	Controleer of de code bij een bekende plugin of een bekend thema hoort.
+290	Invoer van bezoekers wordt als servercommando uitgevoerd
+291	Gegevens uit het webverzoek gaan naar een functie die besturingssysteemcommando's uitvoert (zoals system, exec, shell_exec of passthru).
+292	Volledige controle over het serveraccount van de website: bestanden lezen, malware installeren, andere websites aanvallen.
+293	Servercommando opgebouwd uit een variabele
+294	Een functie die besturingssysteemcommando's uitvoert, krijgt een variabele mee. Sommige tools (back-up- of afbeeldingsplugins) doen dit legitiem.
+295	Als de variabele van buitenaf te beïnvloeden is, kunnen er commando's worden ingevoegd.
+296	Controleer of het bestand bij een vertrouwde plugin hoort. Markeer het dan als vertrouwd.
+297	Servercommando met een vaste waarde
+298	De code voert een vast besturingssysteemcommando uit. Dat is meestal onschuldig, maar goed om te weten.
+299	Laag.
+300	Geen actie nodig als het bestand bij een bekende plugin of een bekend thema hoort.
+301	Bestand laden op basis van invoer van bezoekers
+302	include of require laadt een bestand waarvan de naam uit het webverzoek komt.
+303	Een aanvaller kan de website elk bestand laten laden en uitvoeren, ook geüploade malware.
+304	PHP laadt een bestand dat geen PHP is
+305	include of require laadt een bestand met de extensie van een afbeelding, icoon of tekstbestand. Malware verstopt code in zulke bestanden om niet op te vallen.
+306	Open het geladen bestand. Staat er PHP-code in, dan is het vrijwel zeker kwaadaardig.
+307	Invoer van bezoekers bepaalt welke functie draait
+308	Een functienaam of callback komt rechtstreeks uit het webverzoek, bijvoorbeeld $_GET['f']( ... ) of call_user_func( $_POST[...] ).
+309	Meerdere lagen codering
+310	Decodeerfuncties zijn gestapeld (bijvoorbeeld gzinflate(base64_decode(...))). Dat verbergt wat de code doet en is typisch voor versleutelde malware.
+311	Verborgen code kan worden uitgevoerd of naar schijf geschreven.
+312	Hoort het bestand niet bij een bekende plugin of een bekend thema, verwijder het of zet een schone kopie terug.
+313	create_function() wordt gebruikt
+314	create_function() bouwt code uit tekst. De functie bestaat niet meer in PHP 8, dus op een moderne website komt ze alleen voor in verouderde code of in malware voor oude servers.
+315	Verouderde code, of code die verborgen instructies probeert uit te voeren.
+316	Werk de plugin of het thema bij of vervang die. Verwijder het bestand als je het niet herkent.
+317	preg_replace met de modifier /e
+318	De modifier /e voerde de vervanging uit als PHP-code. Hij is uit PHP verwijderd en is een bekende malwaretruc.
+319	Functie aangeroepen via verhulde variabelen
+320	Een functie wordt aangeroepen via $GLOBALS of een variabele variabele waarvan de naam met escapecodes is verborgen. Normale code heeft geen reden om functienamen te verbergen.
+321	Tekst verborgen met escapecodes
+322	Tekst is geschreven als hexadecimale of octale escapecodes (\x65\x76...), zodat je die niet kunt lezen of doorzoeken.
+323	Wordt vaak gebruikt om functienamen als eval of base64_decode te verbergen.
+324	Decodeer de teksten of vraag het je ontwikkelaar. Verwijder de code als die niet van jou is.
+325	Heel lang gecodeerd tekstblok
+326	Het bestand bevat een lang blok base64- of hexadecimale tekst. Lettertypen, afbeeldingen en licenties kunnen er zo uitzien, maar verborgen malware ook.
+327	Als het blok wordt gedecodeerd en uitgevoerd, kan het elke code bevatten.
+328	Controleer of het blok data is (een afbeelding of lettertype) of code. Verwijder het als het niet te verklaren is.
+329	Downloadt code en voert die uit of slaat die op

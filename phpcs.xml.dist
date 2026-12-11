@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<ruleset name="Sentinel Watch">
+	<description>WordPress Coding Standards for Sentinel Watch.</description>
+	<file>./sentinel-watch</file>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+	<arg name="cache"/>
+	<config name="testVersion" value="8.1-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array"><element value="sentinel-watch"/></property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array"><element value="sntw"/><element value="NalO\SentinelWatch"/></property>
+		</properties>
+	</rule>
+	<!-- File names follow the class-*.php convention with a PSR-4 style autoloader; the plugin's custom tables are queried directly by design. -->
+	<rule ref="WordPress.Files.FileName.InvalidClassFileName"><exclude-pattern>*</exclude-pattern></rule>
+</ruleset>

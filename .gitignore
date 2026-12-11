@@ -1,0 +1,7 @@
+dist/
+tests/results/
+docker/cache/
+node_modules/
+vendor/
+*.log
+.DS_Store

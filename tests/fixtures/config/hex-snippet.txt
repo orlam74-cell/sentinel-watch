@@ -1,0 +1,2 @@
+/* Inert test fixture: hexadecimal string, never called. */
+$sntw_fixture_hex = "\x73\x6e\x74\x77\x5f\x66\x69\x78\x74\x75\x72\x65";

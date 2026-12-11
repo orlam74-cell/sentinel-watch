@@ -1,0 +1,227 @@
+<?php
+/**
+ * Finding detail view: the six questions, the exact code and the review actions.
+ *
+ * @package NalO\SentinelWatch
+ *
+ * @var array<string,mixed> $sntw View data.
+ */
+
+use NalO\SentinelWatch\Admin\Admin;
+use NalO\SentinelWatch\Admin\Review_Service;
+use NalO\SentinelWatch\Admin\Ui;
+use NalO\SentinelWatch\Core\Quarantine;
+use NalO\SentinelWatch\Core\Redactor;
+use NalO\SentinelWatch\Core\Severity;
+use NalO\SentinelWatch\Detection\Rules;
+use NalO\SentinelWatch\Scanners\Registry;
+use NalO\SentinelWatch\Storage\Audit_Log;
+use NalO\SentinelWatch\Storage\Findings_Repo;
+
+defined( 'ABSPATH' ) || exit;
+
+$sntw_row  = $sntw['row'];
+$sntw_back = Admin::url( Admin::PAGE_FINDINGS );
+
+if ( ! $sntw_row ) {
+	Ui::out( Ui::header( __( 'Finding not found', 'sentinel-watch' ) ) );
+	echo '<p><a href="' . esc_url( $sntw_back ) . '">' . esc_html__( '← Back to findings', 'sentinel-watch' ) . '</a></p>';
+	return;
+}
+
+$sntw_rule    = Rules::get( (string) $sntw_row->rule_id );
+$sntw_modules = Registry::labels();
+$sntw_context = json_decode( (string) $sntw_row->context, true );
+$sntw_context = is_array( $sntw_context ) ? $sntw_context : array();
+$sntw_is_file = Review_Service::is_file_path( (string) $sntw_row->path );
+$sntw_dir     = $sntw_is_file ? dirname( (string) $sntw_row->path ) : '';
+$sntw_dir     = '.' === $sntw_dir ? '' : $sntw_dir;
+$sntw_kind    = (string) $sntw_row->kind;
+
+Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?? $sntw_row->module ) . ' · ' . Severity::kind_label( $sntw_kind ) ) );
+?>
+<p><a href="<?php echo esc_url( $sntw_back ); ?>"><?php esc_html_e( '← Back to findings', 'sentinel-watch' ); ?></a></p>
+
+<div class="sntw-detail-grid">
+	<div class="sntw-detail-main">
+		<section class="sntw-card">
+			<div class="sntw-detail-badges">
+				<?php Ui::out( Ui::severity_badge( (string) $sntw_row->severity ) ); ?>
+				<?php Ui::out( Ui::status_badge( $sntw_row ) ); ?>
+				<span class="sntw-kind sntw-kind-<?php echo esc_attr( $sntw_kind ); ?>"><?php echo esc_html( Severity::kind_label( $sntw_kind ) ); ?></span>
+			</div>
+
+			<dl class="sntw-qa">
+				<dt><?php esc_html_e( '1. What was found?', 'sentinel-watch' ); ?></dt>
+				<dd>
+					<p><?php echo esc_html( $sntw_rule['title'] ); ?>.
+					<?php
+					if ( ! empty( $sntw_context['count'] ) && (int) $sntw_context['count'] > 1 ) {
+						/* translators: %d: number of occurrences. */
+						echo ' ' . esc_html( sprintf( __( 'Seen %d times in this file.', 'sentinel-watch' ), (int) $sntw_context['count'] ) );
+					}
+					?>
+					</p>
+					<?php if ( '' !== (string) $sntw_row->evidence ) : ?>
+						<p class="sntw-code-label"><?php esc_html_e( 'Exact code or text (shown as plain text, secrets hidden):', 'sentinel-watch' ); ?></p>
+						<pre class="sntw-code" tabindex="0"><code><?php echo esc_html( Redactor::redact( (string) $sntw_row->evidence ) ); ?></code></pre>
+					<?php endif; ?>
+					<?php
+					$sntw_notes = array_values( array_diff( (array) ( $sntw_context['notes'] ?? array() ), array( 'loopback' ) ) );
+					if ( $sntw_notes ) :
+						?>
+						<p class="sntw-muted"><?php echo esc_html( __( 'Details:', 'sentinel-watch' ) . ' ' . implode( '; ', array_map( 'strval', $sntw_notes ) ) ); ?></p>
+					<?php endif; ?>
+				</dd>
+
+				<dt><?php esc_html_e( '2. Where was it found?', 'sentinel-watch' ); ?></dt>
+				<dd>
+					<p><code class="sntw-path-code"><?php echo esc_html( (string) $sntw_row->path ); ?></code></p>
+					<?php if ( $sntw_row->line ) : ?>
+						<p>
+							<?php
+							$sntw_lines = array_slice( array_map( 'intval', (array) ( $sntw_context['lines'] ?? array( (int) $sntw_row->line ) ) ), 0, 20 );
+							/* translators: %s: line numbers. */
+							echo esc_html( sprintf( _n( 'Line %s', 'Lines %s', count( $sntw_lines ), 'sentinel-watch' ), implode( ', ', $sntw_lines ) ) );
+							?>
+						</p>
+					<?php endif; ?>
+				</dd>
+
+				<dt><?php esc_html_e( '3. Why is this suspicious?', 'sentinel-watch' ); ?></dt>
+				<dd><p><?php echo esc_html( $sntw_rule['why'] ); ?></p></dd>
+
+				<dt><?php esc_html_e( '4. What is the possible risk?', 'sentinel-watch' ); ?></dt>
+				<dd><p><?php echo esc_html( $sntw_rule['risk'] ); ?></p></dd>
+
+				<dt><?php esc_html_e( '5. How can you check this?', 'sentinel-watch' ); ?></dt>
+				<dd><p><?php echo esc_html( $sntw_rule['check'] ); ?></p></dd>
+
+				<dt><?php esc_html_e( '6. What is the recommended action?', 'sentinel-watch' ); ?></dt>
+				<dd><p><?php echo esc_html( $sntw_rule['fix'] ); ?></p></dd>
+			</dl>
+
+			<?php if ( 'rest' === $sntw_row->module ) : ?>
+				<p class="sntw-callout sntw-callout-info"><?php Ui::out( Ui::icon( 'info' ) ); ?><span><?php esc_html_e( 'This check was done from your own server. A visitor from outside may see a different result, for example because of a firewall, CDN or a block on requests to the site itself.', 'sentinel-watch' ); ?></span></p>
+			<?php endif; ?>
+			<p class="sntw-muted">
+				<?php
+				if ( Severity::KIND_VULNERABILITY === $sntw_kind ) {
+					esc_html_e( 'This is a confirmed weakness on your site: action is recommended.', 'sentinel-watch' );
+				} elseif ( Severity::KIND_INFO === $sntw_kind ) {
+					esc_html_e( 'This is for your information. No action is needed unless the details surprise you.', 'sentinel-watch' );
+				} else {
+					esc_html_e( 'This is an indicator, not proof. Check it, then mark it as trusted or fix the cause.', 'sentinel-watch' );
+				}
+				?>
+			</p>
+		</section>
+	</div>
+
+	<aside class="sntw-detail-side">
+		<section class="sntw-card">
+			<h2 class="sntw-card-title"><?php esc_html_e( 'Review', 'sentinel-watch' ); ?></h2>
+			<?php if ( Findings_Repo::STATUS_OPEN !== $sntw_row->status && '' !== (string) $sntw_row->status_reason ) : ?>
+				<p class="sntw-muted">
+					<?php
+					/* translators: %s: reason. */
+					echo esc_html( sprintf( __( 'Reason: %s', 'sentinel-watch' ), Redactor::redact( (string) $sntw_row->status_reason ) ) );
+					?>
+				</p>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sntw-review-form">
+				<input type="hidden" name="action" value="sntw_review">
+				<input type="hidden" name="ids[]" value="<?php echo esc_attr( (string) $sntw_row->id ); ?>">
+				<?php wp_nonce_field( 'sntw_review' ); ?>
+				<fieldset>
+					<legend><?php esc_html_e( 'Applies to', 'sentinel-watch' ); ?></legend>
+					<label><input type="radio" name="scope" value="finding" checked> <?php esc_html_e( 'This finding', 'sentinel-watch' ); ?></label>
+					<?php if ( $sntw_is_file ) : ?>
+						<label><input type="radio" name="scope" value="file"> <?php esc_html_e( 'All findings in this file', 'sentinel-watch' ); ?></label>
+						<?php if ( '' !== $sntw_dir ) : ?>
+							<label><input type="radio" name="scope" value="dir"> <?php esc_html_e( 'All findings in this folder:', 'sentinel-watch' ); ?> <code><?php echo esc_html( $sntw_dir ); ?></code></label>
+							<input type="hidden" name="dir" value="<?php echo esc_attr( $sntw_dir ); ?>">
+						<?php endif; ?>
+					<?php endif; ?>
+				</fieldset>
+				<p>
+					<label for="sntw-reason"><?php esc_html_e( 'Reason (optional, stored in the review log)', 'sentinel-watch' ); ?></label>
+					<textarea id="sntw-reason" name="reason" rows="2" class="widefat" maxlength="1000"></textarea>
+				</p>
+				<div class="sntw-review-buttons">
+					<button type="submit" name="review_action" value="trust" class="button button-primary"><?php Ui::out( Ui::icon( 'ok' ) ); ?> <span><?php esc_html_e( 'Trusted', 'sentinel-watch' ); ?></span></button>
+					<button type="submit" name="review_action" value="ignore" class="button"><?php esc_html_e( 'Ignored', 'sentinel-watch' ); ?></button>
+					<button type="submit" name="review_action" value="reassess" class="button"><?php esc_html_e( 'Review again', 'sentinel-watch' ); ?></button>
+				</div>
+				<?php if ( $sntw_is_file ) : ?>
+					<p class="sntw-muted"><?php esc_html_e( 'Trust applies to this exact file version. If the file changes later, it is reported again.', 'sentinel-watch' ); ?></p>
+				<?php endif; ?>
+			</form>
+		</section>
+
+		<?php
+		$sntw_q_refusal = $sntw_is_file && null === $sntw_row->resolved_scan_id ? Quarantine::refusal( (string) $sntw_row->path ) : '';
+		if ( $sntw_is_file && null === $sntw_row->resolved_scan_id ) :
+			?>
+			<section class="sntw-card">
+				<h2 class="sntw-card-title"><?php esc_html_e( 'Quarantine', 'sentinel-watch' ); ?></h2>
+				<?php if ( '' === $sntw_q_refusal ) : ?>
+					<p><?php esc_html_e( 'Move this file to a protected folder. A checked copy is made first, and you can restore it with one click.', 'sentinel-watch' ); ?></p>
+					<p><a class="button" href="<?php echo esc_url( Admin::url( Admin::PAGE_QUAR, array( 'confirm' => (int) $sntw_row->id ) ) ); ?>"><?php esc_html_e( 'Move to quarantine…', 'sentinel-watch' ); ?></a></p>
+				<?php else : ?>
+					<p class="sntw-muted"><?php echo esc_html( $sntw_q_refusal ); ?></p>
+				<?php endif; ?>
+			</section>
+		<?php endif; ?>
+
+		<section class="sntw-card">
+			<h2 class="sntw-card-title"><?php esc_html_e( 'Facts', 'sentinel-watch' ); ?></h2>
+			<dl class="sntw-facts">
+				<dt><?php esc_html_e( 'First seen', 'sentinel-watch' ); ?></dt>
+				<dd><?php echo esc_html( Ui::date( (string) $sntw_row->created_at ) ); ?></dd>
+				<dt><?php esc_html_e( 'Last confirmed', 'sentinel-watch' ); ?></dt>
+				<dd><?php echo esc_html( Ui::date( (string) $sntw_row->updated_at ) ); ?></dd>
+				<dt><?php esc_html_e( 'Rule', 'sentinel-watch' ); ?></dt>
+				<dd><code><?php echo esc_html( (string) $sntw_row->rule_id ); ?></code></dd>
+				<?php if ( '' !== (string) $sntw_row->file_sha256 ) : ?>
+					<dt><?php esc_html_e( 'File SHA-256', 'sentinel-watch' ); ?></dt>
+					<dd><code class="sntw-hash"><?php echo esc_html( (string) $sntw_row->file_sha256 ); ?></code></dd>
+				<?php endif; ?>
+				<?php if ( null !== $sntw_row->resolved_scan_id ) : ?>
+					<dt><?php esc_html_e( 'Resolved', 'sentinel-watch' ); ?></dt>
+					<dd><?php esc_html_e( 'No longer detected in a later scan.', 'sentinel-watch' ); ?></dd>
+				<?php endif; ?>
+			</dl>
+		</section>
+
+		<section class="sntw-card">
+			<h2 class="sntw-card-title"><?php esc_html_e( 'Review log', 'sentinel-watch' ); ?></h2>
+			<?php
+			$sntw_log = Audit_Log::for_object( 'finding', (string) $sntw_row->id );
+			if ( ! $sntw_log ) :
+				?>
+				<p class="sntw-muted"><?php esc_html_e( 'No decisions yet.', 'sentinel-watch' ); ?></p>
+			<?php else : ?>
+				<ul class="sntw-log">
+					<?php
+					$sntw_actions = array(
+						'finding_trusted' => __( 'Marked as trusted', 'sentinel-watch' ),
+						'finding_ignored' => __( 'Marked as ignored', 'sentinel-watch' ),
+						'finding_open'    => __( 'Set to review again', 'sentinel-watch' ),
+					);
+					foreach ( $sntw_log as $sntw_entry ) :
+						$sntw_user = get_userdata( (int) $sntw_entry->user_id );
+						?>
+						<li>
+							<strong><?php echo esc_html( $sntw_actions[ $sntw_entry->action ] ?? $sntw_entry->action ); ?></strong>
+							<span class="sntw-muted"><?php echo esc_html( Ui::date( (string) $sntw_entry->created_at ) . ' · ' . ( $sntw_user ? $sntw_user->display_name : __( 'unknown user', 'sentinel-watch' ) ) ); ?></span>
+							<?php if ( '' !== (string) $sntw_entry->reason ) : ?>
+								<span><?php echo esc_html( Redactor::redact( (string) $sntw_entry->reason ) ); ?></span>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+		</section>
+	</aside>
+</div>

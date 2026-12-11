@@ -1,0 +1,160 @@
+0	Sentinel Watch
+1	https://www.linkedin.com/in/olanbottenheft/
+2	Read-only beveiligings- en malwarescanner: bewaking van bestandsintegriteit, vergelijking met officiële checksums en detectie van verdachte code, wijzigingen in .htaccess en wp-config en blootstelling via de REST API.
+3	NalO
+4	Scan loopt…
+5	Scan starten
+6	Beveiligingsdashboard
+7	Controles van bestanden, configuratie en de REST API die alleen lezen. Er wordt niets aan je website veranderd.
+8	bestanden
+9	Voortgang van de scan
+10	Je kunt deze pagina verlaten; de scan gaat op de achtergrond verder via WP-Cron.
+11	Overzicht
+12	Security Score
+13	Onvolledige scan
+14	Hoe wordt de score berekend?
+15	Start op 100. Elke open bevinding trekt punten af: CRITICAL %1$d, HIGH %2$d, MEDIUM %3$d, LOW %4$d, INFORMATIONAL 0. Bevindingen die als vertrouwd of genegeerd zijn gemarkeerd tellen niet mee. Zolang er een CRITICAL-bevinding open staat, is de score maximaal 49. De score komt nooit onder 0.
+16	Kritiek
+17	Hoog risico
+18	Waarschuwingen
+19	Gewijzigd sinds baseline
+20	Gewijzigde bestanden (laatste scan)
+21	Historie bekijken
+22	Niets open
+23	Beoordeling nodig
+24	Laatste scan
+25	%1$s · %2$s bestanden · %3$s
+26	Nooit
+27	Start je eerste scan om resultaten te zien.
+28	Baseline
+29	Vastgezet op %1$s met %2$s bestanden. Wijzigingen na dit moment worden gemeld als nieuwe of gewijzigde bestanden.
+30	Nog niet vastgezet. De eerste scan wordt niet automatisch als schoon beschouwd: beoordeel de bevindingen, markeer wat je vertrouwt en zet daarna de baseline vast.
+31	Baseline opnieuw vastzetten op de huidige stand
+32	Baseline vastzetten
+33	%s bevinding heeft nog beoordeling nodig. Vastzetten markeert die niet als vertrouwd; ze blijft open.||%s bevindingen hebben nog beoordeling nodig. Vastzetten markeert ze niet als vertrouwd; ze blijven open.
+34	Alle bevindingen zijn beoordeeld.
+35	Reden (optioneel, wordt bewaard in het beoordelingslog)
+36	Ik heb de bestanden beoordeeld en wil de huidige stand gebruiken als vertrouwde baseline.
+37	Baseline vastzetten
+38	Scanmodules
+39	Mislukt tijdens de laatste scan
+40	Nog niet gescand
+41	%1$d te beoordelen (hoogste: %2$s)||%1$d te beoordelen (hoogste: %2$s)
+42	In orde · %d melding||In orde · %d meldingen
+43	In orde
+44	Recente scans
+45	Nog geen scans.
+46	Gestart
+47	Aanleiding
+48	Status
+49	Bestanden
+50	Gewijzigd
+51	Nieuwe bevindingen
+52	Score
+53	Duur
+54	Bezig
+55	Voltooid
+56	Onvolledig
+57	Mislukt
+58	Handmatig
+59	Gepland
+60	WP-CLI
+61	Geplande scans staan uit.
+62	Volgende geplande scan: %s (WP-Cron draait wanneer je website bezoek krijgt).
+63	Bevinding niet gevonden
+64	← Terug naar bevindingen
+65	1. Wat is er gevonden?
+66	%d keer gezien in dit bestand.
+67	Exacte code of tekst (getoond als platte tekst, geheimen verborgen):
+68	Details:
+69	2. Waar is het gevonden?
+70	Regel %s||Regels %s
+71	3. Waarom is dit verdacht?
+72	4. Wat is het mogelijke risico?
+73	5. Hoe kun je dit controleren?
+74	6. Wat is de aanbevolen oplossing?
+75	Deze controle is gedaan vanaf je eigen server. Een bezoeker van buiten kan een ander resultaat zien, bijvoorbeeld door een firewall, CDN of een blokkade op verzoeken van de site naar zichzelf.
+76	Dit is een bevestigde zwakke plek op je website: actie wordt aanbevolen.
+77	Dit is ter informatie. Actie is niet nodig, tenzij de details je verbazen.
+78	Dit is een aanwijzing, geen bewijs. Controleer het en markeer het daarna als vertrouwd of los de oorzaak op.
+79	Beoordeling
+80	Reden: %s
+81	Geldt voor
+82	Deze bevinding
+83	Alle bevindingen in dit bestand
+84	Alle bevindingen in deze map:
+85	Vertrouwd
+86	Genegeerd
+87	Opnieuw beoordelen
+88	Vertrouwen geldt voor precies deze versie van het bestand. Verandert het bestand later, dan wordt het opnieuw gemeld.
+89	Gegevens
+90	Eerst gezien
+91	Laatst bevestigd
+92	Regel
+93	SHA-256 van het bestand
+94	Opgelost
+95	Niet meer gevonden in een latere scan.
+96	Beoordelingslog
+97	Nog geen beslissingen.
+98	Gemarkeerd als vertrouwd
+99	Gemarkeerd als genegeerd
+100	Teruggezet naar opnieuw beoordelen
+101	onbekende gebruiker
+102	Bevindingen
+103	Alles wat de scanner heeft gemeld. Open een bevinding om de exacte code te zien, waar die staat en wat je kunt doen.
+104	Bevindingen filteren
+105	Risico
+106	Alle risico's
+107	Beoordeling nodig
+108	Alle statussen
+109	Module
+110	Alle modules
+111	Bestandstype
+112	Alle typen
+113	REST-endpoint
+114	Gevonden vanaf
+115	Gevonden tot en met
+116	Pad bevat
+117	Filteren
+118	Wissen
+119	%s bevinding||%s bevindingen
+120	CSV exporteren
+121	Geen bevindingen voor deze filters.
+122	Geselecteerde bevindingen beoordelen
+123	Beslissing
+124	Kies een beslissing…
+125	Alleen de geselecteerde bevindingen
+126	Alle bevindingen in dezelfde bestanden
+127	Reden (optioneel)
+128	Toepassen
+129	Alles selecteren
+130	Type bevinding
+131	Bestand of endpoint
+132	Datum
+133	Details
+134	regel %d
+135	Wijziging niet gevonden
+136	← Terug naar bestandshistorie
+137	Gewijzigde regels
+138	%d regel toegevoegd||%d regels toegevoegd
+139	%d regel verwijderd||%d regels verwijderd
+140	%d regel gewijzigd||%d regels gewijzigd
+141	De bewaarde versies hebben dezelfde tekst (geheimen verborgen), dus er verschillen geen regels.
+142	Verschillen per regel
+143	toegevoegd
+144	verwijderd
+145	ongewijzigd
+146	Dit is een kritiek bestand, maar een van de twee versies is niet bewaard (bijvoorbeeld omdat die groter was dan 512 KB, of omdat de wijziging vóór de eerste scan plaatsvond). Alleen de metadata wordt getoond.
+147	De inhoud wordt alleen bewaard voor kritieke bestanden (.htaccess, wp-config.php, .user.ini, php.ini, index.php in de root en functions.php van het actieve thema). Voor dit bestand wordt alleen de metadata getoond.
+148	Gevonden op
+149	Oude SHA-256
+150	Nieuwe SHA-256
+151	Grootte
+152	Laatst gecontroleerd
+153	Laatst gewijzigd (bestandsdatum)
+154	Bevindingen voor dit bestand
+155	Eerdere wijzigingen
+156	Bestandshistorie
+157	Bestanden die tussen scans zijn toegevoegd, gewijzigd of verwijderd. Voor kritieke bestanden zie je precies welke regels zijn veranderd.
+158	Bestandshistorie filteren
+159	Wijziging

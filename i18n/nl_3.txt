@@ -1,0 +1,140 @@
+330	Het bestand haalt inhoud van internet en voert die uit of schrijft die naar een PHP-bestand.
+331	De aanvaller kan op elk moment vanaf zijn eigen server veranderen wat er op je website draait.
+332	Invoer van bezoekers wordt naar een bestand geschreven
+333	Gegevens uit het webverzoek worden naar een bestand op de server geschreven. Zo werken de uploadfuncties in backdoors.
+334	Een aanvaller kan nieuwe kwaadaardige bestanden op je website plaatsen.
+335	Extreem lange regel PHP-code
+336	Eén regel bevat duizenden tekens. Met de hand geschreven code ziet er niet zo uit, versleutelde malware vaak wel.
+337	Verborgen code.
+338	Controleer of het bestand bij een bekende plugin of een bekend thema hoort.
+339	Kenmerk van een bekende webshell of backdoor
+340	Het bestand bevat tekst die kenmerkend is voor bekende webshells en backdoors (bedieningspanelen op afstand voor hackers).
+341	PHP-code in een bestand dat geen PHP is
+342	Een bestand met de extensie van een afbeelding, tekst of ander niet-PHP-bestand bevat een PHP-openingstag. Aanvallers verstoppen zo code en laden die elders met een include.
+343	Open het bestand in een teksteditor. Een echte afbeelding bevat geen leesbare PHP-code.
+344	Bestand lijkt versleuteld of ingepakt
+345	Het PHP-bestand bestaat vooral uit willekeurig ogende tekens. Sommige commerciële plugins leveren ook gecodeerde bestanden die er zo uitzien.
+346	Verborgen code die niet te controleren is.
+347	Controleer of het bestand hoort bij een plugin met licentie die gecodeerde bestanden levert.
+348	Vertrouw het als het bij een plugin hoort die je hebt gekocht; verwijder het anders.
+349	Verhulde JavaScript-injectie
+350	Het bestand schrijft verborgen JavaScript in de pagina (bijvoorbeeld document.write met unescape, of eval met atob of String.fromCharCode).
+351	Bezoekers kunnen worden doorgestuurd naar oplichtingssites, spam te zien krijgen of besmet raken.
+352	Verborgen iframe
+353	Een onzichtbaar iframe (grootte nul of verborgen met CSS) laadt een andere website.
+354	Bezoekers laden ongemerkt inhoud van een derde partij, vaak voor malware of advertentiefraude.
+355	Verwijder het iframe als je het niet zelf hebt geplaatst.
+356	PHP-bestand in de uploadsmap
+357	De uploadsmap is bedoeld voor media. WordPress zelf zet daar nooit PHP-bestanden; geüploade webshells komen hier vaak terecht.
+358	Controleer de bestandsnaam, de datum en de inhoud. Sommige plugins bewaren hier cachebestanden; de meeste niet.
+359	Bestand met een dubbele extensie
+360	De naam lijkt op een afbeelding of document, maar eindigt op .php (of andersom), bijvoorbeeld foto.jpg.php. Daarmee worden uploadfilters en mensen misleid.
+361	Open het bestand. Controleer of jij of een plugin het heeft gemaakt.
+362	Verborgen PHP-bestand
+363	De bestandsnaam begint met een punt, waardoor het in veel bestandsbeheerders verborgen is, en het bevat PHP.
+364	Laat verborgen bestanden zien in je bestandsbeheer en open het bestand.
+365	Back-upkopie van wp-config.php
+366	Een kopie van wp-config.php met een andere extensie (zoals .bak, .old of ~) wordt niet als PHP uitgevoerd, dus de webserver kan de inhoud aan iedereen tonen.
+367	Je databasewachtwoord en geheime sleutels kunnen worden gedownload.
+368	Probeer het bestand via je domein in de browser te openen. Zie je de inhoud, dan is het openbaar.
+369	Verwijder de back-upkopie en wijzig je databasewachtwoord en WordPress-sleutels.
+370	Back-upkopie van een PHP-bestand
+371	Bestanden zoals script.php.bak of script.php.old worden als platte tekst getoond en kunnen broncode prijsgeven.
+372	Informatielek; broncode kan een aanvaller helpen.
+373	Controleer of het bestand nog nodig is.
+374	Verwijder back-upkopieën uit de websitemappen.
+375	Onbekend PHP-bestand in de WordPress-root
+376	De WordPress-root bevat normaal alleen WordPress-corebestanden en wp-config.php. Extra PHP-bestanden daar zijn een veelgebruikte schuilplaats.
+377	Controleer of jij, je hostingpartij of een plugin het heeft geplaatst (bijvoorbeeld een verificatiebestand).
+378	Onbekend PHP-bestand direct in wp-content
+379	Direct in wp-content worden alleen een paar bekende drop-in-bestanden verwacht. Andere PHP-bestanden daar zijn ongebruikelijk.
+380	Controleer of een cache- of beveiligingsplugin het heeft gemaakt.
+381	PHP-bestand met een willekeurig ogende naam
+382	De naam lijkt gegenereerd (willekeurige letters en cijfers). Malware gebruikt vaak zulke namen.
+383	Controleer de inhoud en de datum waarop het bestand verscheen.
+384	PHP-instellingenbestand laadt extra code
+385	Een .user.ini- of php.ini-bestand stelt auto_prepend_file of auto_append_file in. Daardoor voert de server vóór of na elke pagina een gekozen bestand uit.
+386	Open het .ini-bestand en het bestand waar het naar verwijst. Beveiligingsplugins zoals Wordfence gebruiken dit voor hun firewall.
+387	Verwijder de instelling als die niet bij een beveiligingsplugin hoort die je gebruikt.
+388	PHP-instellingenbestand gevonden
+389	Een .user.ini- of php.ini-bestand verandert PHP-instellingen voor deze map. Dat is vaak legitiem (hosting of plugins).
+390	Laag; instellingen kunnen de beveiliging verzwakken.
+391	Lees de instellingen en controleer of je ze herkent.
+392	Geen actie nodig als je de instellingen herkent.
+393	Link naar een locatie buiten WordPress
+394	Een symbolische link wijst naar een plek buiten de WordPress-map. De scanner volgt die niet, dus het doel wordt niet gecontroleerd.
+395	Bestanden buiten de website kunnen zichtbaar zijn of aan de scan ontsnappen.
+396	Vraag je hostingpartij of ontwikkelaar waarom de link bestaat.
+397	Verwijder de link als die niet nodig is.
+398	Openbaar debuglog
+399	wp-content/debug.log bestaat. Standaard kan iedereen het via je domein downloaden.
+400	Foutmeldingen kunnen bestandspaden, pluginnamen en soms persoonsgegevens prijsgeven.
+401	Open jouwdomein/wp-content/debug.log in een browser.
+402	Verwijder het bestand en zet WP_DEBUG_LOG op false of op een pad buiten de website.
+403	Uitvoerbaar script buiten plugins en thema's
+404	Een shell-, Perl-, Python- of CGI-script staat in een websitemap waar het niet hoort.
+405	Als de server het uitvoert, kan een aanvaller de server overnemen.
+406	Controleer wie het bestand heeft geplaatst.
+407	Back-up of databasedump in een openbare map
+408	Een archief of SQL-bestand in een openbare map kan worden gedownload door iedereen die de naam raadt.
+409	Lek van de complete website, gebruikersgegevens en wachtwoordhashes.
+410	Controleer de bestandsnaam en de datum.
+411	Zet back-ups buiten de websitemap of verwijder ze.
+412	.htaccess stuurt door naar een ander domein
+413	Een rewrite- of redirectregel stuurt bezoekers naar een externe website.
+414	Bezoekers kunnen op spam- of phishingsites belanden en zoekmachines kunnen je website lager waarderen.
+415	Controleer of je deze doorverwijzing zelf hebt ingesteld (bijvoorbeeld na een verhuizing van domein).
+416	Verwijder de regel als die niet van jou is en wijzig daarna je hosting- en FTP-wachtwoorden.
+417	.htaccess-doorverwijzing alleen voor sommige bezoekers (cloaking)
+418	De doorverwijzing gebeurt alleen voor bepaalde browsers, zoekmachinebots of bezoekers vanuit zoekresultaten. Je ziet het dus niet als je de site rechtstreeks bezoekt, en precies daarom gebruiken aanvallers het.
+419	Zoekmachinespam, bezoekers die naar oplichtingssites worden gestuurd, verlies van posities in zoekresultaten.
+420	Lees de RewriteCond-regels boven de regel.
+421	Verwijder de regels, zet een schone .htaccess terug en wijzig je hostingwachtwoorden.
+422	.htaccess voert andere bestandstypen uit als PHP
+423	AddHandler, AddType of SetHandler laat de server bestanden zoals .jpg, .png of .txt uitvoeren als PHP.
+424	Geüploade afbeeldingen kunnen dan als backdoor werken.
+425	Lees de regels met AddHandler, AddType en SetHandler.
+426	Verwijder de regels, tenzij je hostingpartij ze uitdrukkelijk vereist.
+427	PHP-uitvoering aan in uploads
+428	Een .htaccess-bestand in de uploadsmap zet PHP-verwerking aan. Uploads mogen nooit code uitvoeren.
+429	Open de .htaccess in de uploadsmap.
+430	Verwijder de handlerregels.
+431	.htaccess laadt een bestand vóór of na elke pagina
+432	php_value auto_prepend_file of auto_append_file laat PHP bij elk verzoek een gekozen bestand uitvoeren.
+433	Controleer welk bestand wordt geladen. Wordfence gebruikt dit voor zijn firewall (wordfence-waf.php).
+434	Verwijder de regel als die niet bij een beveiligingsplugin hoort die je gebruikt.
+435	Foutpagina verwijst naar een ander domein
+436	ErrorDocument stuurt bezoekers naar een externe URL als een pagina niet bestaat of er een fout optreedt.
+437	Bezoekers kunnen naar kwaadaardige websites worden gestuurd.
+438	Controleer de regels met ErrorDocument.
+439	Laat foutpagina's naar je eigen website wijzen of verwijder de regel.
+440	Regels die afhangen van de browser van de bezoeker
+441	Regels controleren de User-Agent of Referer. Beveiligings- en cacheplugins doen dit om slechte bots te blokkeren; aanvallers doen het om zich te verbergen.
+442	Op zichzelf laag.
+443	Controleer wat er gebeurt met de bezoekers die aan de regel voldoen.
+444	Geen actie nodig als een plugin die je gebruikt dit heeft toegevoegd.
+445	Gecodeerde tekst in .htaccess
+446	.htaccess bevat een lange gecodeerde tekst. Configuratiebestanden hebben dat zelden nodig.
+447	Verborgen doorverwijzingen of instellingen.
+448	Lees de regel en decodeer de tekst als dat kan.
+449	Verwijder het als je het niet herkent.
+450	CGI-scripts ingeschakeld
+451	Options +ExecCGI of een cgi-script-handler laat de server scripts in deze map uitvoeren.
+452	Door een aanvaller geüploade scripts zouden kunnen draaien.
+453	Controleer of je CGI nodig hebt.
+454	Verwijder de regel als die niet nodig is.
+455	Onverwachte code vóór de WordPress-configuratie
+456	Er staat code of uitvoer vóór het begin van de normale configuratie. Malware wordt vaak helemaal bovenaan wp-config.php toegevoegd, zodat die als eerste draait.
+457	Vergelijk het begin van wp-config.php met wp-config-sample.php.
+458	Verwijder de extra code en wijzig je databasewachtwoord en WordPress-sleutels.
+459	Onverwachte code na de WordPress-configuratie
+460	Er staat code na de regel die wp-settings.php laadt. Normaal volgt er niets meer na die regel.
+461	Lees de regels na require_once ABSPATH . 'wp-settings.php'.
+462	Verwijder de code als je die niet zelf hebt toegevoegd.
+463	Risicovolle functie in wp-config.php
+464	wp-config.php roept een functie aan die wordt gebruikt om verborgen code uit te voeren of te decoderen (zoals eval, assert, base64_decode, gzinflate of str_rot13). Het configuratiebestand heeft die niet nodig.
+465	Lees de getoonde regel.
+466	Verwijder de code en wijzig je databasewachtwoord en WordPress-sleutels.
+467	Hexadecimale code in wp-config.php
+468	wp-config.php bevat tekst die is geschreven als hexadecimale escapecodes, een veelgebruikte manier om kwaadaardige code te verbergen.
+469	Gecodeerde tekst in wp-config.php

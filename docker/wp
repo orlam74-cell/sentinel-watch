@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run WP-CLI inside a test container: docker/wp <name> <args...>
+NAME="$1"; shift
+exec docker exec -u www-data -e HOME=/tmp "sntw-$NAME" wp --path=/var/www/html "$@"

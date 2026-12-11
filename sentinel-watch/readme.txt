@@ -1,0 +1,96 @@
+=== Sentinel Watch ===
+Contributors: nalo
+Tags: security, malware, scanner, file integrity, checksums
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 8.1
+Stable tag: 0.2.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Security and malware scanner: file integrity, official checksums, suspicious code, .htaccess, wp-config and REST API checks, with manual quarantine.
+
+== Description ==
+
+Sentinel Watch scans your WordPress installation and reports what it finds. Scans only read files and settings and write to the plugin's own database tables and options. Files on your site change only when an administrator explicitly moves a file to quarantine, restores it or deletes the quarantine copy.
+
+What it checks:
+
+* File integrity against a baseline you approve (new, changed and removed files, with a line diff for critical files).
+* WordPress core files and plugins from WordPress.org against the official checksums.
+* PHP code patterns that are typical for web shells and backdoors (obfuscated code, execution of visitor input, encoded payloads).
+* Code hidden in images, PHP files in the uploads folder, hidden or backup files in public folders.
+* .htaccess redirects, cloaking and changed PHP handlers.
+* wp-config.php: unexpected includes, encoded code, debug and file-editing settings. Secret values are never shown or stored; they are replaced with [VERBORGEN].
+* REST API: public user listings and routes without a permission check.
+* Other WordPress installations inside the site folder (for example a staging copy): their core files and WordPress.org plugins are checked against the official checksums for their own version, and their findings can be filtered per installation.
+
+= Manual quarantine =
+
+From a finding you can move a suspicious file to quarantine, after a confirmation screen. The file is first stored as a compressed copy named after its SHA-256 hash, checked, and only then removed from the site. You can restore it byte for byte with one click, or delete the copy permanently from the Quarantine screen. Nothing happens automatically.
+
+* The quarantine folder is placed outside the website folder when possible, otherwise in a protected folder in wp-content. The plugin checks that the folder cannot be opened from the web and switches quarantine off if it can.
+* wp-config.php, .htaccess, WordPress core files and the plugin's own files cannot be quarantined.
+* Quarantine is switched off when DISALLOW_FILE_MODS is set or when WordPress cannot write files directly. The plugin never asks for FTP details.
+* Every action is logged. The quarantine folder is never deleted, also not on uninstall.
+
+Each finding explains what was found, where, why it matters, how sure the scanner is, and what you can do. You can mark findings as trusted, ignored or reassess them, per finding, file or folder, with a reason that is logged. Trust is tied to the file's hash, so a trusted file that changes again is reported again.
+
+The Security Score starts at 100 and deducts 25 per critical, 10 per high, 4 per medium and 1 per low finding that is still open. With an open critical finding the score is at most 49.
+
+Scans run in small batches, so they work on shared hosting and resume after an interruption. Scheduled scans use WP-Cron.
+
+= External connections =
+
+When "Fetch checksums from WordPress.org" is enabled (default), the plugin requests official checksums from api.wordpress.org (core) and downloads.wordpress.org (plugins). It sends only the WordPress version, the locale and the slug and version of plugins that come from WordPress.org. It never sends file contents, your site address or other site data. The user agent is "SentinelWatch/<version>". Turn the setting off to compare files only with your own baseline.
+
+No other external services, fonts, scripts or CDNs are used.
+
+= Limitations =
+
+* A scanner cannot prove that a site is clean. It finds known patterns and changes; new or well-hidden malware can be missed.
+* Multisite is not supported in this version; network activation is refused.
+* Files larger than the size limit (default 5 MB) are hashed but not analysed, unless an official checksum confirms them.
+
+== Installation ==
+
+1. Upload the ZIP via Plugins > Add New > Upload Plugin, or extract it to wp-content/plugins/sentinel-watch.
+2. Activate the plugin.
+3. Go to Sentinel Watch > Dashboard and click "Start scan".
+4. Review the findings. When the current state is correct, lock the baseline on the dashboard.
+
+== Frequently Asked Questions ==
+
+= Does the plugin change my site? =
+
+Scans never change anything. Only the manual quarantine actions change files, and only after you confirm them.
+
+= Does it remove malware? =
+
+No. It reports what it finds and what you can do. You can move a suspicious file to quarantine yourself, but cleaning a hacked site (and finding how it was hacked) is up to you or your host.
+
+= Is there a command line interface? =
+
+Yes, with WP-CLI:
+
+* `wp sentinel-watch scan [--resume]`
+* `wp sentinel-watch status [--format=json]`
+* `wp sentinel-watch findings [--severity=critical] [--module=php] [--format=csv]`
+* `wp sentinel-watch baseline approve --reason="..." --yes`
+* `wp sentinel-watch review <id> --action=trust --reason="..."`
+* `wp sentinel-watch quarantine list|add <finding-id> --yes|restore <id>|delete <id> --yes`
+
+= What happens when I uninstall? =
+
+By default the scan history, baseline and review log are kept, so nothing is lost if you reinstall. Enable "Delete all data" in the settings before uninstalling to remove all tables, options and scheduled tasks. The quarantine folder is always kept, with a manifest.json that lists the stored files. Deactivating never deletes data.
+
+== Changelog ==
+
+= 0.2.0 =
+* Manual quarantine with restore and permanent delete (admin screen, WP-CLI and REST).
+* Detects other WordPress installations inside the site and checks them with the official checksums for their version.
+* Far fewer false alarms: library and vendor folders, developer dotfiles, build scripts and backups inside plugins and themes, inert index.php files in uploads.
+* Plain define() lines after wp-settings.php are reported as information instead of as code after the settings.
+
+= 0.1.0 =
+* First internal version.

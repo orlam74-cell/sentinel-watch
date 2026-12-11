@@ -1,0 +1,3 @@
+<?php
+return; // Inert fixture: stops before any code below could run.
+$f = "\x62\x61\x73\x65\x36\x34\x5f\x64\x65\x63\x6f\x64\x65";

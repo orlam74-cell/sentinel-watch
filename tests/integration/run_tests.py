@@ -1,0 +1,588 @@
+#!/usr/bin/env python3
+"""Integration tests for Sentinel Watch against a Docker WordPress site.
+
+Usage: run_tests.py <env-name> <image> <port> [--only 1,2,3]
+Creates a fresh site with docker/setup.sh, then runs the numbered tests from the
+product brief in order. Results go to tests/results/<env>.json.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FIX = os.path.join(ROOT, 'tests', 'fixtures')
+ENV, IMAGE, PORT = sys.argv[1], sys.argv[2], sys.argv[3]
+CT = 'sntw-' + ENV
+WEB = '/var/www/html'
+RESULTS = []
+
+
+def sh(cmd, check=True, env=None, timeout=900):
+    p = subprocess.run(cmd, shell=isinstance(cmd, str), capture_output=True, text=True, env=env, timeout=timeout)
+    if check and p.returncode != 0:
+        raise RuntimeError(f'command failed ({p.returncode}): {cmd}\n{p.stdout}\n{p.stderr}')
+    return p
+
+
+def wp(*args, check=True, extra_env=None):
+    env_args = []
+    for k, v in (extra_env or {}).items():
+        env_args += ['-e', f'{k}={v}']
+    return sh(['docker', 'exec', '-u', 'www-data', '-e', 'HOME=/tmp'] + env_args + [CT, 'wp', '--path=' + WEB] + list(args), check=check)
+
+
+def harness(*args, extra_env=None):
+    out = wp('eval-file', '/tmp/harness.php', *args, extra_env=extra_env).stdout
+    start = out.find('{')
+    return json.loads(out[start:]) if start >= 0 else {}
+
+
+def dexec(cmd, user='www-data'):
+    return sh(['docker', 'exec', '-u', user, CT, 'bash', '-c', cmd])
+
+
+def put(src, rel):
+    dest = f'{WEB}/{rel}'
+    dexec(f'mkdir -p "$(dirname "{dest}")"')
+    sh(['docker', 'cp', src, f'{CT}:{dest}'])
+    dexec(f'chown www-data:www-data "{dest}"', user='root')
+
+
+def append(rel, text):
+    tmp = '/tmp/sntw-append.txt'
+    with open(tmp, 'w') as fh:
+        fh.write(text)
+    sh(['docker', 'cp', tmp, f'{CT}:/tmp/sntw-append.txt'])
+    dexec(f'cat /tmp/sntw-append.txt >> "{WEB}/{rel}"', user='root')
+
+
+def findings(status='all', **filters):
+    args = ['sentinel-watch', 'findings', '--status=' + status, '--format=json', '--limit=5000']
+    for k, v in filters.items():
+        args.append(f'--{k}={v}')
+    out = wp(*args).stdout.strip()
+    return json.loads(out) if out.startswith('[') else []
+
+
+def rules(items):
+    return sorted({f['rule'] for f in items})
+
+
+def scan():
+    res = harness('scan')
+    if 'error' in res:
+        raise RuntimeError(res['error'])
+    return res
+
+
+def manifest():
+    """md5 of every file of the site, to prove the scanner writes nothing."""
+    out = dexec(f'cd {WEB} && find . -type f ! -path "./wp-content/plugins/sentinel-watch/*" -print0 | sort -z | xargs -0 md5sum').stdout
+    return out
+
+
+def record(num, name, ok, details, status=None):
+    status = status or ('pass' if ok else 'fail')
+    RESULTS.append({'test': num, 'name': name, 'status': status, 'details': details})
+    print(f'[{status.upper():5}] {num:>2}. {name}: {details}', flush=True)
+
+
+def check(num, name, fn):
+    try:
+        ok, details = fn()
+        record(num, name, ok, details)
+    except Exception as exc:  # noqa: BLE001
+        record(num, name, False, 'error: ' + str(exc)[:1500])
+
+
+def setup_site():
+    sh([os.path.join(ROOT, 'docker', 'setup.sh'), ENV, IMAGE, PORT], timeout=600)
+    sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'harness.php'), f'{CT}:/tmp/harness.php'])
+    # WordPress itself checks for updates; the scanner reads that data to know which plugins come from WordPress.org.
+    wp('eval', 'wp_update_plugins(); wp_update_themes(); wp_version_check();', check=False)
+    out = wp('plugin', 'activate', 'sentinel-watch').stdout
+    return out
+
+
+# ---------------------------------------------------------------- tests
+
+def t01_clean():
+    global M0
+    M0 = manifest()
+    res = scan()
+    items = findings()
+    bad = [f for f in items if f['severity'] in ('CRITICAL', 'HIGH', 'MEDIUM')]
+    updates = [f for f in items if f['rule'].endswith('.update_available')]
+    file_rules = [f for f in items if f['module'] in ('integrity', 'core', 'files', 'php', 'malware', 'htaccess') and f not in updates]
+    s = res['scan']
+    bad = [f for f in bad if f not in updates]
+    ok = not bad and not file_rules and s['status'] == 'completed'
+    return ok, f"false positives={rules(bad + file_rules)} available updates (real, not false positives)={[(f['rule'], f['severity']) for f in updates]} status={s['status']} files={s['files_total']} findings={rules(items)} score={s['score']} duration={int(s['duration_ms'])/1000:.1f}s mem={int(s['peak_memory'])/1048576:.0f}MB incomplete={s['incomplete']}"
+
+
+def t11_rest_users():
+    items = findings()
+    hit = [f for f in items if f['rule'] == 'rest.users_exposed']
+    return bool(hit), (f"rest.users_exposed {hit[0]['severity']} on {hit[0]['path']}" if hit else 'not found')
+
+
+def t10_unchanged():
+    res = scan()
+    s = res['scan']
+    m1 = manifest()
+    same = m1 == M0
+    ok = int(s['files_changed']) == 0 and int(s['findings_new']) == 0 and same
+    hosts = sorted(set(h.split(' ')[0] for h in res['hosts']))
+    return ok, f"changed={s['files_changed']} new_findings={s['findings_new']} site files unchanged by scans={same} http_hosts={hosts}"
+
+
+def t_hosts():
+    wp('transient', 'delete', '--all')  # force fresh checksum requests
+    res = scan()
+    hosts = sorted(set(h.split(' ')[0] for h in res['hosts']))
+    uas = sorted(set(h.split('UA=')[1] for h in res['hosts'] if 'api.wordpress.org' in h))
+    allowed = {'api.wordpress.org', 'downloads.wordpress.org', 'localhost'}
+    ok = set(hosts) <= allowed and 'api.wordpress.org' in hosts and all('://' not in ua and 'localhost' not in ua for ua in uas)
+    return ok, f'hosts={hosts} user_agents_to_wporg={uas}'
+
+
+def t13_baseline():
+    open_items = findings('active')
+    ids = [str(f['id']) for f in open_items]
+    if ids:
+        wp('sentinel-watch', 'review', *ids, '--action=trust', '--reason=Reviewed in test 13')
+    out = wp('sentinel-watch', 'baseline', 'approve', '--yes', '--reason=Test baseline').stdout.strip()
+    res = scan()
+    s = res['scan']
+    after = findings('active')
+    after = [f for f in after if f['severity'] != 'INFORMATIONAL']
+    ok = int(s['findings_new']) == 0 and not after and 'Baseline locked' in out
+    return ok, f"trusted={len(ids)}; '{out}'; second scan new_findings={s['findings_new']} open={len(after)}"
+
+
+def t02_normal_htaccess():
+    put(os.path.join(FIX, 'htaccess', 'normal.htaccess'), '.htaccess')
+    scan()
+    ht = [f for f in findings('active') if f['module'] == 'htaccess']
+    return not ht, f'htaccess findings={rules(ht)}'
+
+
+def t03_htaccess_redirect():
+    append('.htaccess', open(os.path.join(FIX, 'htaccess', 'suspicious-append.htaccess')).read())
+    scan()
+    ht = [f for f in findings('active') if f['module'] == 'htaccess']
+    sev = sorted({f['severity'] for f in ht})
+    hist = harness('history', '.htaccess')
+    ok = any(f['severity'] in ('HIGH', 'CRITICAL') for f in ht) and hist.get('has_diff') and hist.get('counts', {}).get('added', 0) >= 4
+    return ok, f"rules={rules(ht)} severities={sev} diff={hist.get('counts')}"
+
+
+def t04_config_hex():
+    snippet = open(os.path.join(FIX, 'config', 'hex-snippet.txt')).read()
+    # Insert before the "stop editing" marker.
+    tmp = '/tmp/sntw-hex.txt'
+    with open(tmp, 'w') as fh:
+        fh.write(snippet)
+    sh(['docker', 'cp', tmp, f'{CT}:/tmp/sntw-hex.txt'])
+    dexec(f"cd {WEB} && awk 'BEGIN{{done=0}} /stop editing/ && !done {{while ((getline l < \"/tmp/sntw-hex.txt\") > 0) print l; done=1}} {{print}}' wp-config.php > /tmp/wpc && cat /tmp/wpc > wp-config.php", user='root')
+    scan()
+    cfg = [f for f in findings('active') if f['module'] == 'config']
+    hist = harness('history', 'wp-config.php')
+    ok = any(f['rule'] == 'cfg.hex_string' for f in cfg) and hist.get('has_diff')
+    return ok, f"config rules={rules(cfg)} diff={hist.get('counts')} changed={hist.get('changed')}"
+
+
+def t18_export():
+    secrets = harness('secrets')
+    exp = harness('export')
+    cont = harness('contents')
+    csv_cli = wp('sentinel-watch', 'findings', '--status=all', '--format=csv').stdout
+    leaks = []
+    for key, val in secrets.items():
+        if not val or len(val) < 6:
+            continue
+        for label, text in (('export', exp['content']), ('stored contents', cont['content']), ('cli csv', csv_cli)):
+            if val in text:
+                leaks.append(f'{key} in {label}')
+    masked = '[VERBORGEN]' in cont['content']
+    injection = any(line.startswith(('=', '+', '@')) for line in exp['content'].splitlines())
+    ok = not leaks and masked and exp['rows'] > 0 and not injection
+    return ok, f"rows={exp['rows']} stored_versions={cont['count']} leaks={leaks} secrets_masked_in_stored_wp_config={masked}"
+
+
+def t05_base64_php():
+    put(os.path.join(FIX, 'php', 'long-blob.php'), 'wp-content/plugins/sntw-fixture-plugin/blob.php')
+    put(os.path.join(FIX, 'php', 'eval-decoded.php'), 'wp-content/plugins/sntw-fixture-plugin/loader.php')
+    put(os.path.join(FIX, 'php', 'clean-legit.php'), 'wp-content/plugins/sntw-fixture-plugin/sntw-fixture-plugin.php')
+    res = scan()
+    items = [f for f in findings('active') if 'sntw-fixture-plugin' in f['path']]
+    r = rules(items)
+    clean_hits = [f for f in items if f['path'].endswith('sntw-fixture-plugin.php') and f['module'] not in ('integrity',)]
+    ok = 'php.long_encoded_string' in r and 'php.eval_decoded' in r and not clean_hits
+    return ok, f'rules={r} clean_file_flagged={bool(clean_hits)} mails={len(res["mails"])}'
+
+
+def t06_uploads_and_19_mail_on():
+    put(os.path.join(FIX, 'php', 'eval-input.php'), 'wp-content/uploads/2026/12/sw-fixture.php')
+    res = scan()
+    items = [f for f in findings('active') if 'uploads/2026/12/sw-fixture.php' in f['path']]
+    r = rules(items)
+    ok6 = 'file.php_in_uploads' in r and any(f['severity'] == 'CRITICAL' for f in items)
+    record(6, 'Suspicious PHP code in uploads', ok6, f'rules={r} severities={sorted({f["severity"] for f in items})}')
+    mails = res['mails']
+    body = mails[0]['message'] if mails else ''
+    no_code = 'eval(' not in body and '$_POST' not in body and 'sw_fixture' not in body
+    ok19 = len(mails) == 1 and no_code and 'CRITICAL' in body
+    return ok19, f"mails={len(mails)} to={mails[0]['to'] if mails else None} subject={mails[0]['subject'] if mails else None} no_code_in_body={no_code}"
+
+
+def t19_mail_off():
+    wp('eval', "$s = get_option('sntw_settings'); $s['email_enabled'] = false; update_option('sntw_settings', $s);")
+    put(os.path.join(FIX, 'php', 'exec-input.php'), 'wp-content/uploads/2026/12/sw-fixture-2.php')
+    res = scan()
+    new_crit = [f for f in findings('active', severity='critical') if 'sw-fixture-2' in f['path']]
+    wp('eval', "$s = get_option('sntw_settings'); $s['email_enabled'] = true; update_option('sntw_settings', $s);")
+    # Same scan run again with mails on: no new critical findings, so no mail either.
+    res2 = scan()
+    ok = len(res['mails']) == 0 and bool(new_crit) and len(res2['mails']) == 0
+    return ok, f"mail off: mails={len(res['mails'])} while new critical={len(new_crit)}; mail on without new critical: mails={len(res2['mails'])}"
+
+
+def t07_core_modified():
+    append('wp-admin/includes/class-wp-debug-data.php', '\n// sntw test change\n')
+    put(os.path.join(FIX, 'php', 'clean-legit.php'), 'wp-includes/sntw-extra.php')
+    scan()
+    core = [f for f in findings('active') if f['module'] in ('core', 'integrity') and ('class-wp-debug-data.php' in f['path'] or 'sntw-extra.php' in f['path'])]
+    r = rules(core)
+    ok = 'core.modified' in r and 'core.extra_file' in r
+    return ok, f'rules={r}'
+
+
+def t08_new_php():
+    put(os.path.join(FIX, 'php', 'clean-legit.php'), 'wp-content/plugins/sntw-fixture-plugin/new-helper.php')
+    res = scan()
+    items = [f for f in findings('active') if f['path'].endswith('new-helper.php')]
+    r = rules(items)
+    return 'int.added_php' in r, f"rules={r} files_changed={res['scan']['files_changed']}"
+
+
+def t09_functions_php():
+    theme = wp('eval', 'echo get_stylesheet();').stdout.strip()
+    rel = f'wp-content/themes/{theme}/functions.php'
+    append(rel, "\n// sntw test: harmless change in functions.php\n")
+    scan()
+    items = [f for f in findings('active') if f['path'] == rel]
+    hist = harness('history', rel)
+    r = rules(items)
+    ok = 'int.modified_critical' in r and hist.get('has_diff') and hist.get('counts', {}).get('added') == 2
+    return ok, f"theme={theme} rules={r} diff={hist.get('counts')} lines={hist.get('changed')}"
+
+
+def t14_plugin_checksums():
+    plugins = wp('plugin', 'list', '--field=name').stdout.split()
+    if 'akismet' not in plugins:
+        wp('plugin', 'install', 'akismet', '--quiet')
+        wp('eval', 'wp_update_plugins();', check=False)
+    res = scan()
+    before = [f for f in findings('active') if '/plugins/akismet/' in f['path']]
+    append('wp-content/plugins/akismet/class.akismet.php', '\n// sntw test change\n')
+    res2 = scan()
+    after = [f for f in findings('active') if '/plugins/akismet/' in f['path']]
+    r = rules(after)
+    akismet_reqs = [h for h in res2['hosts'] + res['hosts'] if 'plugin-checksums' in h or 'checksums' in h]
+    ok = not [f for f in before if f['rule'].startswith('plugin.')] and 'plugin.modified' in r
+    return ok, f'unchanged: {rules(before)}; after change: {r}; checksum requests={len(akismet_reqs)} (cached after first)'
+
+
+def t15_checksums_off_unreachable():
+    wp('eval', "$s = get_option('sntw_settings'); $s['checksums_enabled'] = false; update_option('sntw_settings', $s);")
+    res = scan()
+    reasons_off = [r.get('code') for r in res['scan']['incomplete']]
+    wporg_off = [h for h in res['hosts'] if 'wordpress.org' in h]
+    wp('eval', "$s = get_option('sntw_settings'); $s['checksums_enabled'] = true; update_option('sntw_settings', $s);")
+    wp('transient', 'delete', '--all')
+    res2 = harness('scan', extra_env={'SNTW_PROXY_HOST': '192.0.2.1'})
+    reasons_un = [r.get('code') for r in res2['scan']['incomplete']]
+    status2 = res2['scan']['status']
+    wp('transient', 'delete', '--all')
+    res3 = scan()
+    ok = 'checksums_disabled' in reasons_off and not wporg_off and 'checksums_unavailable' in reasons_un and status2 == 'incomplete' and not res3['scan']['incomplete']
+    return ok, f"off: reasons={reasons_off} wporg_requests={len(wporg_off)}; unreachable: status={status2} reasons={reasons_un}; back on: reasons={res3['scan']['incomplete']}"
+
+
+def t16_resume():
+    part = harness('partial', '1', '0.05')
+    sid = part['scan_id']
+    phase = part['progress'].get('phase')
+    first = wp('sentinel-watch', 'scan', check=False)
+    refused = first.returncode != 0 and 'Use --resume' in (first.stdout + first.stderr)
+    p = wp('sentinel-watch', 'scan', '--resume', check=False)
+    latest = harness('latest')
+    full = scan()['scan']
+    ok = latest.get('id') == str(sid) or int(latest.get('id', 0)) == sid
+    ok = ok and latest['status'] in ('completed', 'incomplete') and int(latest['files_total']) == int(full['files_total'])
+    dup = wp('db', 'query', 'SELECT COUNT(*) - COUNT(DISTINCT fingerprint) FROM wp_sntw_findings', '--skip-column-names').stdout.strip()
+    ok = ok and dup == '0' and refused and p.returncode == 0
+    return ok, f"interrupted scan #{sid} in phase '{phase}'; resumed: status={latest['status']} files={latest['files_total']} (full scan: {full['files_total']}); duplicate fingerprints={dup}; plain 'scan' while interrupted refused={refused}; resume exit={p.returncode}"
+
+
+def t17_cli():
+    outs = {}
+    for args in (['status'], ['status', '--format=json'], ['findings', '--severity=critical', '--format=table'],
+                 ['findings', '--format=json'], ['findings', '--format=csv'], ['baseline', 'status'],
+                 ['baseline', 'approve', '--yes'], ['scan', '--quiet-progress']):
+        p = wp('sentinel-watch', *args, check=False)
+        outs[' '.join(args)] = p.returncode
+    ok = all(code == 0 for code in outs.values())
+    return ok, 'exit codes: ' + ', '.join(f'{k}={v}' for k, v in outs.items())
+
+
+def t20_uninstall():
+    global QDIR
+    QDIR = qdir()
+    wp('plugin', 'deactivate', 'sentinel-watch')
+    cron = wp('cron', 'event', 'list', '--field=hook').stdout
+    no_cron = 'sntw_' not in cron
+    wp('plugin', 'uninstall', 'sentinel-watch', '--skip-delete')
+    tables_kept = wp('db', 'query', "SHOW TABLES LIKE '%sntw%'", '--skip-column-names').stdout.split()
+    opt_kept = wp('option', 'get', 'sntw_settings', check=False).returncode == 0
+    wp('plugin', 'activate', 'sentinel-watch')
+    count_after_reactivate = wp('db', 'query', 'SELECT COUNT(*) FROM wp_sntw_scans', '--skip-column-names').stdout.strip()
+    wp('eval', "$s = get_option('sntw_settings'); $s['delete_data_on_uninstall'] = true; update_option('sntw_settings', $s);")
+    wp('plugin', 'deactivate', 'sentinel-watch')
+    wp('plugin', 'uninstall', 'sentinel-watch', '--skip-delete')
+    tables_gone = wp('db', 'query', "SHOW TABLES LIKE '%sntw%'", '--skip-column-names').stdout.split()
+    opts = wp('db', 'query', "SELECT option_name FROM wp_options WHERE option_name LIKE '%sntw%'", '--skip-column-names').stdout.split()
+    cron2 = wp('cron', 'event', 'list', '--field=hook').stdout
+    qd = QDIR or ''
+    q_kept = bool(qd) and dexec(f'test -d "{qd}" && test -f "{qd}/manifest.json" && echo yes || echo no').stdout.strip() == 'yes'
+    ok = q_kept and no_cron and len(tables_kept) == 8 and opt_kept and int(count_after_reactivate) > 0 and not tables_gone and not opts and 'sntw_' not in cron2
+    return ok, f'quarantine folder + manifest kept={q_kept}; deactivate removes cron={no_cron}; uninstall default keeps {len(tables_kept)} tables + settings={opt_kept}, history after reinstall={count_after_reactivate} scans; with "delete all data": tables left={len(tables_gone)} options left={opts}'
+
+
+# ---------------------------------------------------------------- v0.2
+
+def qlist():
+    out = wp('sentinel-watch', 'quarantine', 'list', '--format=json').stdout.strip()
+    return json.loads(out) if out.startswith('[') else []
+
+
+def find_one(rule, path):
+    for f in findings('active'):
+        if f['rule'] == rule and f['path'] == path:
+            return f
+    return None
+
+
+def qdir():
+    return wp('option', 'get', 'sntw_quarantine_dir', check=False).stdout.strip()
+
+
+def t21_real_site_noise():
+    sh([os.path.join(ROOT, 'tests', 'fixtures', 'make-real-site.sh'), CT])
+    scan()
+    items = findings('active')
+    # Files of the imitation of the real site that must not raise "suspicious" findings.
+    # (int.* rules only say a file is new since the baseline that an earlier test locked.)
+    harmless = ('wp-content/plugins/demo-lib/', 'wp-content/plugins/demo-cache/', 'wp-content/themes/twentytwentyfive/lib/',
+                'wp-content/uploads/wp-staging/', 'oldcopy/wp-content/plugins/demo-lib/', 'staging02/wp-content/plugins/demo-lib/')
+    noise = [(f['rule'], f['path']) for f in items if f['path'].startswith(harmless) and not f['rule'].startswith('int.')]
+    hidden = sorted(f['path'] for f in items if f['rule'] == 'file.hidden_php')
+    want_hidden = ['.k3jd8x2q.appconfig.php', 'oldcopy/.k3jd8x2q.appconfig.php', 'staging02/.k3jd8x2q.appconfig.php']
+    r = rules(items)
+    nested = sorted(f['path'] for f in items if f['rule'] == 'core.nested_install')
+    root_unknown = sorted(f['path'] for f in items if f['rule'] == 'file.unknown_root_php')
+    leak = wp('db', 'query', "SELECT COUNT(*) FROM wp_sntw_findings WHERE evidence LIKE '%nested-secret-pw%' OR context LIKE '%nested-secret-pw%'", '--skip-column-names').stdout.strip()
+    ok = (not noise and hidden == want_hidden and 'ht.exec_cgi' in r and 'tool-api.php' in root_unknown
+          and nested == ['oldcopy', 'staging02'] and 'cfg.define_after_settings' in r and 'cfg.code_after' not in r and leak == '0')
+    return ok, f'noise={noise[:8]} hidden={hidden} nested={nested} unknown_root={root_unknown} rules={r} secret_leaks={leak}'
+
+
+def t22_nested_integrity():
+    append('oldcopy/wp-includes/functions.php', '\n// sntw inert nested change\n')
+    dexec(f'printf "<?php\\n$sntw_fixture = 1;\\n" > {WEB}/oldcopy/wp-includes/sntw-extra.php')
+    append('staging02/wp-content/plugins/akismet/class.akismet.php', '\n// sntw inert nested plugin change\n')
+    scan()
+    items = findings('active')
+    got = sorted((f['rule'], f['path']) for f in items if f['path'].startswith(('oldcopy/', 'staging02/')) and f['rule'].startswith(('core.', 'plugin.')))
+    q = "$r = NalO\\SentinelWatch\\Storage\\Findings_Repo::query( array( 'install' => '%s', 'limit' => 1000 ) ); echo wp_json_encode( array_map( static fn( $x ) => $x->path, $r['rows'] ) );"
+    in_sz = json.loads(wp('eval', q % 'oldcopy').stdout.strip() or '[]')
+    in_main = json.loads(wp('eval', q % 'main').stdout.strip() or '[]')
+    expect_sz = sorted(f['path'] for f in items if f['path'] == 'oldcopy' or f['path'].startswith('oldcopy/'))
+    filter_ok = sorted(in_sz) == expect_sz and not [x for x in in_main if x.startswith(('oldcopy/', 'staging02/'))]
+    main_list = f'{len(in_sz)} (expected {len(expect_sz)}), main has nested paths={not filter_ok}'
+    want = {('core.modified', 'oldcopy/wp-includes/functions.php'), ('core.extra_file', 'oldcopy/wp-includes/sntw-extra.php'),
+            ('plugin.modified', 'staging02/wp-content/plugins/akismet/class.akismet.php')}
+    ok = want.issubset(set(got)) and filter_ok
+    return ok, f'nested findings={got}; install filter oldcopy -> {main_list} findings'
+
+
+def t23_quarantine_place_restore():
+    if ENV.endswith('65'):
+        # Let PHP write next to the WordPress folder, so the first choice (outside the web root) is used.
+        dexec('chown www-data:www-data /var/www', user='root')
+    f = find_one('file.unknown_root_php', 'tool-api.php')
+    home0 = sh(['curl', '-s', '-o', '/dev/null', '-w', '%{http_code}', f'http://localhost:{PORT}/']).stdout
+    before = dexec(f'cd {WEB} && stat -c "%a %Y" tool-api.php && sha256sum tool-api.php').stdout.split()
+    p = wp('sentinel-watch', 'quarantine', 'add', str(f['id']), '--yes', '--reason=test', check=False)
+    gone = dexec(f'test -e {WEB}/tool-api.php && echo yes || echo no').stdout.strip() == 'no'
+    d = qdir()
+    gz = dexec(f'ls "{d}"').stdout.split()
+    stored = [n for n in gz if n.endswith('.gz')]
+    copy_sha = dexec(f'gunzip -c "{d}/{before[2]}.gz" | sha256sum').stdout.split()[0] if stored else ''
+    php_in_dir = [n for n in gz if n.endswith('.php') and n != 'index.php']
+    home = sh(['curl', '-s', '-o', '/dev/null', '-w', '%{http_code}', f'http://localhost:{PORT}/']).stdout
+    web = 'outside web root'
+    if d.startswith(WEB + '/'):
+        url = f'http://localhost:{PORT}/' + d[len(WEB) + 1:] + f'/{before[2]}.gz'
+        web = sh(['curl', '-s', '-o', '/dev/null', '-w', '%{http_code}', url]).stdout
+    closed = wp('db', 'query', f"SELECT status FROM wp_sntw_findings WHERE path='tool-api.php'", '--skip-column-names').stdout.split()
+    scan()
+    reappears = find_one('file.unknown_root_php', 'tool-api.php') is not None
+    in_scan = [x['path'] for x in findings('all') if d.startswith(WEB + '/') and x['path'].startswith(d[len(WEB) + 1:])]
+    qid = [q for q in qlist() if q['path'] == 'tool-api.php'][0]['id']
+    r = wp('sentinel-watch', 'quarantine', 'restore', str(qid), check=False)
+    after = dexec(f'cd {WEB} && stat -c "%a %Y" tool-api.php && sha256sum tool-api.php').stdout.split()
+    reopened = wp('db', 'query', f"SELECT status FROM wp_sntw_findings WHERE id={f['id']}", '--skip-column-names').stdout.strip()
+    copy_kept = dexec(f'test -f "{d}/{before[2]}.gz" && echo yes || echo no').stdout.strip()
+    ok = (p.returncode == 0 and gone and copy_sha == before[2] and not php_in_dir and home == home0 and web in ('403', 'outside web root')
+          and set(closed) == {'resolved'} and not reappears and not in_scan and r.returncode == 0 and after == before and reopened == 'open' and copy_kept == 'yes')
+    return ok, (f'folder={d} ({web}); original gone={gone}; copy hash matches={copy_sha == before[2]}; .php in folder={php_in_dir}; home before/after={home0}/{home}; '
+                f'findings after move={closed}; found again by scan={reappears}; quarantine folder scanned={in_scan}; '
+                f'restore exit={r.returncode}; perms/mtime/hash before={before} after={after}; finding after restore={reopened}; copy kept={copy_kept}')
+
+
+def t24_quarantine_refusals():
+    out = {}
+    scan()
+    cfg = [f for f in findings('active') if f['path'] == 'wp-config.php']
+    ht = [f for f in findings('active') if f['path'] == '.htaccess']
+    core = find_one('core.modified', 'oldcopy/wp-includes/functions.php')
+    for name, f in (('wp-config.php', cfg[0] if cfg else None), ('.htaccess', ht[0] if ht else None), ('core file', core)):
+        out[name] = wp('sentinel-watch', 'quarantine', 'add', str(f['id']), '--yes', check=False).returncode if f else 'no finding'
+    hid = find_one('file.hidden_php', '.k3jd8x2q.appconfig.php')
+    append('.k3jd8x2q.appconfig.php', '\n// changed after scan\n')
+    out['changed after scan'] = wp('sentinel-watch', 'quarantine', 'add', str(hid['id']), '--yes', check=False).returncode
+    still = dexec(f'test -f {WEB}/.k3jd8x2q.appconfig.php && echo yes').stdout.strip()
+    scan()
+    hid = find_one('file.hidden_php', '.k3jd8x2q.appconfig.php')
+    wp('sentinel-watch', 'quarantine', 'add', str(hid['id']), check=False)  # no --yes and no answer: nothing happens
+    out['no --yes'] = 'moved' if dexec(f'test -f {WEB}/.k3jd8x2q.appconfig.php && echo yes || echo no').stdout.strip() == 'no' else 'kept'
+    wp('config', 'set', 'DISALLOW_FILE_MODS', 'true', '--raw')
+    out['DISALLOW_FILE_MODS'] = wp('sentinel-watch', 'quarantine', 'add', str(hid['id']), '--yes', check=False).returncode
+    wp('config', 'delete', 'DISALLOW_FILE_MODS')
+    wp('config', 'set', 'FS_METHOD', 'ftpext')
+    out['FTP only'] = wp('sentinel-watch', 'quarantine', 'add', str(hid['id']), '--yes', check=False).returncode
+    wp('config', 'delete', 'FS_METHOD')
+    scan()
+    hid = find_one('file.hidden_php', '.k3jd8x2q.appconfig.php')
+    ok_place = wp('sentinel-watch', 'quarantine', 'add', str(hid['id']), '--yes', check=False).returncode
+    dexec(f'printf "<?php\\n// other file\\n" > {WEB}/.k3jd8x2q.appconfig.php')
+    qid = [q for q in qlist() if q['path'] == '.k3jd8x2q.appconfig.php' and q['status'] == 'quarantined'][0]['id']
+    occ = wp('sentinel-watch', 'quarantine', 'restore', str(qid), check=False)
+    out['restore onto other file'] = occ.returncode
+    other_kept = 'other file' in dexec(f'cat {WEB}/.k3jd8x2q.appconfig.php').stdout
+    dexec(f'rm {WEB}/.k3jd8x2q.appconfig.php')
+    refused = all(v not in (0, 'no finding', 'moved') for v in out.values())
+    ok = refused and still == 'yes' and ok_place == 0 and other_kept and 'SHA-256' in (occ.stderr + occ.stdout)
+    return ok, f'exit codes (non-zero = refused): {out}; file untouched after refusal={still == "yes"}; normal move after new scan={ok_place}; other file kept={other_kept}'
+
+
+def t25_quarantine_rest_delete():
+    hid = find_one('file.hidden_php', 'oldcopy/.k3jd8x2q.appconfig.php')
+    sha = dexec(f'sha256sum {WEB}/oldcopy/.k3jd8x2q.appconfig.php').stdout.split()[0]
+    php = ("wp_set_current_user(1); $r = new WP_REST_Request('POST', '/sentinel-watch/v1/quarantine'); "
+           "$r->set_body_params(%s); $res = rest_do_request($r); echo $res->get_status(), ' ', wp_json_encode($res->get_data());")
+    no_confirm = wp('eval', php % f"array('action'=>'place','id'=>{hid['id']},'sha256'=>'{sha}')").stdout.split()[0]
+    sub = wp('eval', php.replace('wp_set_current_user(1)', 'wp_set_current_user(0)') % f"array('action'=>'place','id'=>{hid['id']},'sha256'=>'{sha}','confirm'=>true)").stdout.split()[0]
+    placed = wp('eval', php % f"array('action'=>'place','id'=>{hid['id']},'sha256'=>'{sha}','confirm'=>true)").stdout.split()[0]
+    gone = dexec(f'test -e {WEB}/oldcopy/.k3jd8x2q.appconfig.php && echo yes || echo no').stdout.strip() == 'no'
+    qid = [q for q in qlist() if q['path'] == 'oldcopy/.k3jd8x2q.appconfig.php'][0]['id']
+    d = qdir()
+    deleted = wp('sentinel-watch', 'quarantine', 'delete', str(qid), '--yes', check=False).returncode
+    copy_left = dexec(f'test -f "{d}/{sha}.gz" && echo yes || echo no').stdout.strip()
+    status = [q['status'] for q in qlist() if q['id'] == qid]
+    restore_after = wp('sentinel-watch', 'quarantine', 'restore', str(qid), check=False).returncode
+    log = wp('db', 'query', "SELECT action FROM wp_sntw_audit_log WHERE action LIKE 'quarantine_%' ORDER BY id", '--skip-column-names').stdout.split()
+    ok = (no_confirm == '400' and sub in ('401', '403') and placed == '200' and gone and deleted == 0 and copy_left == 'no'
+          and status == ['deleted'] and restore_after != 0 and {'quarantine_add', 'quarantine_restore', 'quarantine_delete'}.issubset(set(log)))
+    return ok, f'REST without confirm={no_confirm}, as visitor={sub}, as admin={placed}; file gone={gone}; delete exit={deleted}; copy left={copy_left}; status={status}; restore after delete exit={restore_after}; log={log}'
+
+
+def t26_quarantine_public_folder():
+    d = qdir()
+    if not d.startswith(WEB + '/'):
+        return True, f'folder {d} is outside the web root: no URL, nothing to probe'
+    hid = find_one('file.hidden_php', 'staging02/.k3jd8x2q.appconfig.php')
+    # An earlier test put a redirect-everything rule in the root .htaccess; use plain WordPress rules here.
+    dexec(f'cp {WEB}/.htaccess /tmp/sntw-htaccess.bak && printf "RewriteEngine On\\nRewriteRule ^index\\\\.php$ - [L]\\n" > {WEB}/.htaccess')
+    dexec(f'mv "{d}/.htaccess" "{d}/htaccess.off"')
+    p = wp('sentinel-watch', 'quarantine', 'add', str(hid['id']), '--yes', check=False)
+    kept = dexec(f'test -f {WEB}/staging02/.k3jd8x2q.appconfig.php && echo yes || echo no').stdout.strip() == 'yes'
+    dexec(f'mv "{d}/htaccess.off" "{d}/.htaccess"')
+    p2 = wp('sentinel-watch', 'quarantine', 'add', str(hid['id']), '--yes', check=False)
+    dexec(f'cp /tmp/sntw-htaccess.bak {WEB}/.htaccess')
+    ok = p.returncode != 0 and 'web' in (p.stderr + p.stdout) and kept and p2.returncode == 0
+    return ok, f'without deny rules: exit={p.returncode} ({(p.stderr + p.stdout).strip()[:120]}), file kept={kept}; deny rules back: exit={p2.returncode}'
+
+
+def debug_log_check():
+    log = dexec('cat /tmp/wp-debug.log 2>/dev/null || true').stdout
+    ours = [l for l in log.splitlines() if 'sentinel-watch' in l or 'SentinelWatch' in l]
+    return not ours, f'{len(ours)} log lines from the plugin' + (': ' + ' | '.join(ours[:5]) if ours else '')
+
+
+def main():
+    only = None
+    if '--only' in sys.argv:
+        only = set(sys.argv[sys.argv.index('--only') + 1].split(','))
+    t0 = time.time()
+    setup_site()
+    plan = [
+        (1, 'Clean WordPress installation', t01_clean),
+        (11, 'REST API with public user information', t11_rest_users),
+        (10, 'Unchanged files between two scans', t10_unchanged),
+        ('net', 'Only WordPress.org (and the site itself) contacted', t_hosts),
+        (13, 'Baseline flow without false positives', t13_baseline),
+        (2, 'Normal customised .htaccess', t02_normal_htaccess),
+        (3, 'Suspicious external redirect in .htaccess', t03_htaccess_redirect),
+        (4, 'Hexadecimal code in wp-config.php', t04_config_hex),
+        (18, 'CSV export without secrets', t18_export),
+        (5, 'Base64 code in a PHP file', t05_base64_php),
+        (19, 'E-mail on CRITICAL (on)', t06_uploads_and_19_mail_on),
+        ('19b', 'E-mail on CRITICAL (off)', t19_mail_off),
+        (7, 'Modified WordPress core file', t07_core_modified),
+        (8, 'Newly added PHP file', t08_new_php),
+        (9, 'Modified functions.php', t09_functions_php),
+        (14, 'WordPress.org plugin with and without a modified file', t14_plugin_checksums),
+        (15, 'Checksum service switched off or unreachable', t15_checksums_off_unreachable),
+        (16, 'Interrupted scan resumes correctly', t16_resume),
+        (21, 'Real-site structure: noise gone, real signals stay', t21_real_site_noise),
+        (22, 'Nested installation checked with official checksums', t22_nested_integrity),
+        (23, 'Quarantine: move and restore', t23_quarantine_place_restore),
+        (24, 'Quarantine: refusals', t24_quarantine_refusals),
+        (25, 'Quarantine: REST and permanent delete', t25_quarantine_rest_delete),
+        (26, 'Quarantine switches off when its folder is reachable from the web', t26_quarantine_public_folder),
+        (17, 'WP-CLI commands', t17_cli),
+        ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
+        (20, 'Uninstall with and without "delete all data"', t20_uninstall),
+    ]
+    for num, name, fn in plan:
+        if only and str(num) not in only:
+            continue
+        check(num, name, fn)
+    os.makedirs(os.path.join(ROOT, 'tests', 'results'), exist_ok=True)
+    meta = {'env': ENV, 'image': IMAGE, 'wp': wp('core', 'version').stdout.strip(),
+            'php': dexec('php -r "echo PHP_VERSION;"').stdout.strip(), 'seconds': round(time.time() - t0)}
+    with open(os.path.join(ROOT, 'tests', 'results', ENV + '.json'), 'w') as fh:
+        json.dump({'meta': meta, 'results': RESULTS}, fh, indent=2)
+    failed = [r for r in RESULTS if r['status'] != 'pass']
+    print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} passed on {meta}")
+
+
+M0 = ''
+QDIR = ''
+if __name__ == '__main__':
+    main()
