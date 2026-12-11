@@ -54,6 +54,7 @@ final class Admin {
 		add_action( 'admin_post_sntw_repair', array( self::class, 'handle_repair' ) );
 		add_action( 'admin_post_sntw_repair_restore', array( self::class, 'handle_repair_restore' ) );
 		add_action( 'admin_post_sntw_component_added', array( self::class, 'handle_component_added' ) );
+		add_action( 'admin_post_sntw_update_check', array( self::class, 'handle_update_check' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( SNTW_FILE ), array( self::class, 'action_links' ) );
 	}
 
@@ -401,6 +402,23 @@ final class Admin {
 			exit;
 		}
 		self::start_bulk_paths( $paths );
+	}
+
+	/**
+	 * Link: check GitHub for a new version now and show the result.
+	 */
+	public static function handle_update_check(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_update_check' );
+		if ( ! \NalO\SentinelWatch\Core\Updater::enabled() ) {
+			self::flash( __( 'The update check is switched off in the settings.', 'sentinel-watch' ), 'error' );
+		} else {
+			\NalO\SentinelWatch\Core\Updater::check_now();
+			$status = get_option( \NalO\SentinelWatch\Core\Updater::STATUS_OPTION, array() );
+			self::flash( \NalO\SentinelWatch\Core\Updater::status_text(), 'ok' === ( $status['code'] ?? '' ) ? 'success' : 'error' );
+		}
+		wp_safe_redirect( self::url( self::PAGE_SETTINGS ) );
+		exit;
 	}
 
 	/**

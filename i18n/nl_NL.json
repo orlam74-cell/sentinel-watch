@@ -985,5 +985,15 @@
  "Must-use plugins have no official version to compare with. Check that you know every file.": "Must-use-plugins hebben geen officiële versie om mee te vergelijken. Controleer of je elk bestand kent.",
  "This plugin does not come from WordPress.org (for example a premium or custom plugin), so there are no official checksums. Changes are tracked with the baseline and the content checks.": "Deze plugin komt niet van WordPress.org (bijvoorbeeld een premium- of maatwerkplugin), dus er zijn geen officiële checksums. Wijzigingen worden gevolgd met de baseline en de inhoudscontroles.",
  "WordPress.org has no checksums for this version of the plugin.": "WordPress.org heeft geen checksums voor deze versie van de plugin.",
- "The official checksums could not be fetched during this scan.": "De officiële checksums konden tijdens deze scan niet worden opgehaald."
+ "The official checksums could not be fetched during this scan.": "De officiële checksums konden tijdens deze scan niet worden opgehaald.",
+ "Installed version: %s.": "Geïnstalleerde versie: %s.",
+ "Check for updates now": "Nu controleren op updates",
+ "The update check is switched off in the settings.": "De updatecontrole staat uit in de instellingen.",
+ "Version %s is available. Install it under Plugins or Dashboard > Updates.": "Versie %s is beschikbaar. Installeer die onder Plugins of Dashboard > Updates.",
+ "You have the newest version (%s).": "Je hebt de nieuwste versie (%s).",
+ "Your server could not reach GitHub (api.github.com): %s. Your host may block outgoing connections; ask them to allow api.github.com and github.com, or install new versions with the ZIP.": "Je server kon GitHub (api.github.com) niet bereiken: %s. Mogelijk blokkeert je hostingpartij uitgaande verbindingen; vraag hen api.github.com en github.com toe te staan, of installeer nieuwe versies met de ZIP.",
+ "GitHub answered with HTTP status %s. Try again later.": "GitHub antwoordde met HTTP-status %s. Probeer het later opnieuw.",
+ "No published release was found on GitHub yet.": "Er is nog geen gepubliceerde release op GitHub gevonden.",
+ "The latest GitHub release has no valid ZIP and .sha256 file, so it is not offered as an update.": "De nieuwste GitHub-release heeft geen geldig ZIP- en .sha256-bestand en wordt daarom niet als update aangeboden.",
+ "Last check %1$s: %2$s": "Laatste controle %1$s: %2$s"
 }

@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Sentinel Watch 0.4.0\n"
+"Project-Id-Version: Sentinel Watch 0.4.1\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -59,7 +59,7 @@ msgid "None"
 msgstr "Geen"
 
 #: admin/views/components.php:85 admin/views/components.php:157
-#: admin/views/finding-detail.php:165 includes/admin/class-admin.php:68
+#: admin/views/finding-detail.php:165 includes/admin/class-admin.php:69
 #: includes/scanners/class-components-scanner.php:54
 msgid "Plugins and themes"
 msgstr "Plugins en thema's"
@@ -283,7 +283,7 @@ msgstr ""
 "veranderen nooit iets aan je site; alleen quarantaineacties die jij "
 "bevestigt doen dat."
 
-#: admin/views/dashboard.php:41 includes/admin/class-admin.php:130
+#: admin/views/dashboard.php:41 includes/admin/class-admin.php:131
 msgid "files"
 msgstr "bestanden"
 
@@ -708,7 +708,7 @@ msgid "Open Plugins and themes"
 msgstr "Plugins en thema's openen"
 
 #: admin/views/finding-detail.php:176 admin/views/quarantine.php:21
-#: includes/admin/class-admin.php:70
+#: includes/admin/class-admin.php:71
 msgid "Quarantine"
 msgstr "Quarantaine"
 
@@ -725,7 +725,7 @@ msgid "Move to quarantine…"
 msgstr "In quarantaine plaatsen…"
 
 #: admin/views/finding-detail.php:203 admin/views/repair.php:26
-#: admin/views/repair.php:106 includes/admin/class-admin.php:71
+#: admin/views/repair.php:106 includes/admin/class-admin.php:72
 msgid "Repair"
 msgstr "Herstel"
 
@@ -808,7 +808,7 @@ msgstr "Teruggezet naar opnieuw beoordelen"
 msgid "unknown user"
 msgstr "onbekende gebruiker"
 
-#: admin/views/findings.php:35 includes/admin/class-admin.php:67
+#: admin/views/findings.php:35 includes/admin/class-admin.php:68
 msgid "Findings"
 msgstr "Bevindingen"
 
@@ -1150,7 +1150,7 @@ msgstr "Bevindingen voor dit bestand"
 msgid "Earlier changes"
 msgstr "Eerdere wijzigingen"
 
-#: admin/views/history.php:24 includes/admin/class-admin.php:69
+#: admin/views/history.php:24 includes/admin/class-admin.php:70
 msgid "File history"
 msgstr "Bestandshistorie"
 
@@ -1220,7 +1220,7 @@ msgstr ""
 msgid "← Back to the findings"
 msgstr "← Terug naar de bevindingen"
 
-#: admin/views/quarantine-bulk.php:23 includes/admin/class-admin.php:520
+#: admin/views/quarantine-bulk.php:23 includes/admin/class-admin.php:538
 msgid "This selection has expired. Select the findings again."
 msgstr "Deze selectie is verlopen. Selecteer de bevindingen opnieuw."
 
@@ -1708,7 +1708,7 @@ msgstr ""
 msgid "Put old version back"
 msgstr "Oude versie terugzetten"
 
-#: admin/views/settings.php:20 includes/admin/class-admin.php:72
+#: admin/views/settings.php:20 includes/admin/class-admin.php:73
 msgid "Settings"
 msgstr "Instellingen"
 
@@ -1785,11 +1785,21 @@ msgstr ""
 "sitegegevens. Een update wordt alleen geïnstalleerd als de SHA-256-checksum "
 "overeenkomt met die bij de release."
 
-#: admin/views/settings.php:54
+#. translators: %s: version number.
+#: admin/views/settings.php:55
+#, php-format
+msgid "Installed version: %s."
+msgstr "Geïnstalleerde versie: %s."
+
+#: admin/views/settings.php:57
+msgid "Check for updates now"
+msgstr "Nu controleren op updates"
+
+#: admin/views/settings.php:62
 msgid "Excluded folders"
 msgstr "Uitgesloten mappen"
 
-#: admin/views/settings.php:57
+#: admin/views/settings.php:65
 msgid ""
 "One path per line, relative to the WordPress folder (for example wp-"
 "content/cache). Wildcards * are allowed. Cache and backup folders are "
@@ -1799,15 +1809,15 @@ msgstr ""
 "content/cache). Jokertekens * zijn toegestaan. Cache- en back-upmappen zijn "
 "standaard uitgesloten."
 
-#: admin/views/settings.php:61
+#: admin/views/settings.php:69
 msgid "Maximum file size"
 msgstr "Maximale bestandsgrootte"
 
-#: admin/views/settings.php:63
+#: admin/views/settings.php:71
 msgid "MB"
 msgstr "MB"
 
-#: admin/views/settings.php:64
+#: admin/views/settings.php:72
 msgid ""
 "Larger files are hashed but not analysed, and the scan reports how many were"
 " skipped."
@@ -1815,19 +1825,19 @@ msgstr ""
 "Grotere bestanden krijgen wel een hash maar worden niet geanalyseerd; de "
 "scan meldt hoeveel er zijn overgeslagen."
 
-#: admin/views/settings.php:69
+#: admin/views/settings.php:77
 msgid "Notifications"
 msgstr "Meldingen"
 
-#: admin/views/settings.php:72
+#: admin/views/settings.php:80
 msgid "E-mail on critical findings"
 msgstr "E-mail bij kritieke bevindingen"
 
-#: admin/views/settings.php:74
+#: admin/views/settings.php:82
 msgid "Send an e-mail when a scan finds a new CRITICAL finding"
 msgstr "Stuur een e-mail wanneer een scan een nieuwe CRITICAL-bevinding vindt"
 
-#: admin/views/settings.php:75
+#: admin/views/settings.php:83
 msgid ""
 "At most one e-mail per scan, with a summary and a link only. No code or file"
 " contents."
@@ -1835,27 +1845,27 @@ msgstr ""
 "Maximaal één e-mail per scan, met alleen een samenvatting en een link. Geen "
 "code of bestandsinhoud."
 
-#: admin/views/settings.php:79
+#: admin/views/settings.php:87
 msgid "Recipient"
 msgstr "Ontvanger"
 
-#: admin/views/settings.php:82
+#: admin/views/settings.php:90
 msgid "Leave empty to use the administration e-mail address."
 msgstr "Laat leeg om het e-mailadres voor beheer te gebruiken."
 
-#: admin/views/settings.php:87
+#: admin/views/settings.php:95
 msgid "Data"
 msgstr "Gegevens"
 
-#: admin/views/settings.php:90
+#: admin/views/settings.php:98
 msgid "Keep scan history"
 msgstr "Scanhistorie bewaren"
 
-#: admin/views/settings.php:92
+#: admin/views/settings.php:100
 msgid "days"
 msgstr "dagen"
 
-#: admin/views/settings.php:93
+#: admin/views/settings.php:101
 msgid ""
 "Older scans are removed automatically. The baseline and the review log are "
 "always kept."
@@ -1863,16 +1873,16 @@ msgstr ""
 "Oudere scans worden automatisch verwijderd. De baseline en het "
 "beoordelingslog blijven altijd bewaard."
 
-#: admin/views/settings.php:97
+#: admin/views/settings.php:105
 msgid "When the plugin is deleted"
 msgstr "Bij het verwijderen van de plugin"
 
-#: admin/views/settings.php:99
+#: admin/views/settings.php:107
 msgid "Delete all data (tables, settings, history and the review log)"
 msgstr ""
 "Alle data wissen (tabellen, instellingen, historie en het beoordelingslog)"
 
-#: admin/views/settings.php:100
+#: admin/views/settings.php:108
 msgid ""
 "Off by default, so your history is kept if you reinstall. Deactivating never"
 " deletes data."
@@ -1880,27 +1890,27 @@ msgstr ""
 "Standaard uit, zodat je historie bewaard blijft als je opnieuw installeert. "
 "Deactiveren wist nooit data."
 
-#: admin/views/settings.php:104
+#: admin/views/settings.php:112
 msgid "Save settings"
 msgstr "Instellingen opslaan"
 
-#: includes/admin/class-admin.php:66 includes/admin/class-admin.php:82
+#: includes/admin/class-admin.php:67 includes/admin/class-admin.php:83
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: includes/admin/class-admin.php:126
+#: includes/admin/class-admin.php:127
 msgid "Starting scan…"
 msgstr "Scan wordt gestart…"
 
-#: includes/admin/class-admin.php:127
+#: includes/admin/class-admin.php:128
 msgid "Scan running"
 msgstr "Scan loopt"
 
-#: includes/admin/class-admin.php:128
+#: includes/admin/class-admin.php:129
 msgid "Scan finished. Reloading the results…"
 msgstr "Scan klaar. De resultaten worden geladen…"
 
-#: includes/admin/class-admin.php:129
+#: includes/admin/class-admin.php:130
 msgid ""
 "The scan could not continue. It will resume automatically via WP-Cron, or "
 "start it again."
@@ -1908,15 +1918,15 @@ msgstr ""
 "De scan kon niet verder. Hij wordt automatisch hervat via WP-Cron, of start "
 "hem opnieuw."
 
-#: includes/admin/class-admin.php:131
+#: includes/admin/class-admin.php:132
 msgid "Select at least one finding."
 msgstr "Selecteer minstens één bevinding."
 
-#: includes/admin/class-admin.php:152
+#: includes/admin/class-admin.php:153
 msgid "You are not allowed to do this."
 msgstr "Je hebt geen toestemming om dit te doen."
 
-#: includes/admin/class-admin.php:291
+#: includes/admin/class-admin.php:292
 msgid ""
 "The scan has started. It continues in the background; reload this page to "
 "see progress."
@@ -1924,20 +1934,20 @@ msgstr ""
 "De scan is gestart. Hij gaat op de achtergrond verder; vernieuw deze pagina "
 "om de voortgang te zien."
 
-#: includes/admin/class-admin.php:336
+#: includes/admin/class-admin.php:337
 msgid "Tick the confirmation box to lock the baseline."
 msgstr "Vink het bevestigingsvakje aan om de baseline vast te zetten."
 
-#: includes/admin/class-admin.php:361 includes/admin/class-admin.php:903
+#: includes/admin/class-admin.php:362 includes/admin/class-admin.php:921
 msgid "Finding not found."
 msgstr "Bevinding niet gevonden."
 
-#: includes/admin/class-admin.php:366
+#: includes/admin/class-admin.php:367
 msgid "Tick the confirmation box to move the file to quarantine."
 msgstr ""
 "Vink het bevestigingsvakje aan om het bestand in quarantaine te plaatsen."
 
-#: includes/admin/class-admin.php:372
+#: includes/admin/class-admin.php:373
 #: includes/admin/class-rest-controller.php:265
 msgid ""
 "The file changed after you opened the confirmation. Nothing was changed; "
@@ -1946,7 +1956,7 @@ msgstr ""
 "Het bestand is veranderd nadat je de bevestiging opende. Er is niets "
 "gewijzigd; controleer het opnieuw."
 
-#: includes/admin/class-admin.php:393
+#: includes/admin/class-admin.php:394
 msgid ""
 "This plugin has no files that differ from its official version (any more). "
 "Run a new scan."
@@ -1954,7 +1964,7 @@ msgstr ""
 "Deze plugin heeft (nu) geen bestanden die afwijken van de officiële versie. "
 "Start een nieuwe scan."
 
-#: includes/admin/class-admin.php:399
+#: includes/admin/class-admin.php:400
 msgid ""
 "This plugin has no added files. Modified files are best fixed with a clean "
 "reinstall."
@@ -1962,44 +1972,48 @@ msgstr ""
 "Deze plugin heeft geen toegevoegde bestanden. Gewijzigde bestanden herstel "
 "je het best met een schone herinstallatie."
 
-#: includes/admin/class-admin.php:440
+#: includes/admin/class-admin.php:414
+msgid "The update check is switched off in the settings."
+msgstr "De updatecontrole staat uit in de instellingen."
+
+#: includes/admin/class-admin.php:458
 msgid "None of the selected findings belongs to a file."
 msgstr "Geen van de geselecteerde bevindingen hoort bij een bestand."
 
-#: includes/admin/class-admin.php:525
+#: includes/admin/class-admin.php:543
 msgid "Tick the confirmation box to move the files to quarantine."
 msgstr ""
 "Vink het bevestigingsvakje aan om de bestanden in quarantaine te plaatsen."
 
 #. translators: 1: files moved, 2: files skipped, 3: files that failed.
-#: includes/admin/class-admin.php:546
+#: includes/admin/class-admin.php:564
 #, php-format
 msgid "%1$d files moved to quarantine, %2$d skipped, %3$d failed."
 msgstr ""
 "%1$d bestanden in quarantaine geplaatst, %2$d overgeslagen, %3$d mislukt."
 
-#: includes/admin/class-admin.php:567
+#: includes/admin/class-admin.php:585
 msgid "Tick the confirmation box to delete the copies permanently."
 msgstr ""
 "Vink het bevestigingsvakje aan om de kopieën definitief te verwijderen."
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:583
+#: includes/admin/class-admin.php:601
 #, php-format
 msgid "%1$d copies deleted permanently, %2$d failed."
 msgstr "%1$d kopieën definitief verwijderd, %2$d mislukt."
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:586
+#: includes/admin/class-admin.php:604
 #, php-format
 msgid "%1$d files restored, %2$d failed."
 msgstr "%1$d bestanden teruggezet, %2$d mislukt."
 
-#: includes/admin/class-admin.php:621
+#: includes/admin/class-admin.php:639
 msgid "Tick the confirmation box to delete the copy permanently."
 msgstr "Vink het bevestigingsvakje aan om de kopie definitief te verwijderen."
 
-#: includes/admin/class-admin.php:688
+#: includes/admin/class-admin.php:706
 msgid "Tick the confirmation box first."
 msgstr "Vink eerst het bevestigingsvakje aan."
 
@@ -2818,34 +2832,83 @@ msgstr "Verdachte aanwijzing"
 msgid "Informational notice"
 msgstr "Informatieve melding"
 
-#: includes/core/class-updater.php:207
+#: includes/core/class-updater.php:165
+#, php-format
+msgid ""
+"Version %s is available. Install it under Plugins or Dashboard > Updates."
+msgstr ""
+"Versie %s is beschikbaar. Installeer die onder Plugins of Dashboard > "
+"Updates."
+
+#: includes/core/class-updater.php:167
+#, php-format
+msgid "You have the newest version (%s)."
+msgstr "Je hebt de nieuwste versie (%s)."
+
+#. translators: %s: error message.
+#: includes/core/class-updater.php:171
+#, php-format
+msgid ""
+"Your server could not reach GitHub (api.github.com): %s. Your host may block"
+" outgoing connections; ask them to allow api.github.com and github.com, or "
+"install new versions with the ZIP."
+msgstr ""
+"Je server kon GitHub (api.github.com) niet bereiken: %s. Mogelijk blokkeert "
+"je hostingpartij uitgaande verbindingen; vraag hen api.github.com en "
+"github.com toe te staan, of installeer nieuwe versies met de ZIP."
+
+#. translators: %s: HTTP status code.
+#: includes/core/class-updater.php:175
+#, php-format
+msgid "GitHub answered with HTTP status %s. Try again later."
+msgstr "GitHub antwoordde met HTTP-status %s. Probeer het later opnieuw."
+
+#: includes/core/class-updater.php:178
+msgid "No published release was found on GitHub yet."
+msgstr "Er is nog geen gepubliceerde release op GitHub gevonden."
+
+#: includes/core/class-updater.php:181
+msgid ""
+"The latest GitHub release has no valid ZIP and .sha256 file, so it is not "
+"offered as an update."
+msgstr ""
+"De nieuwste GitHub-release heeft geen geldig ZIP- en .sha256-bestand en "
+"wordt daarom niet als update aangeboden."
+
+#. translators: 1: date and time, 2: result.
+#: includes/core/class-updater.php:184
+#, php-format
+msgid "Last check %1$s: %2$s"
+msgstr "Laatste controle %1$s: %2$s"
+
+#: includes/core/class-updater.php:300
 msgid "See the release page on GitHub."
 msgstr "Zie de releasepagina op GitHub."
 
-#: includes/core/class-updater.php:241
+#: includes/core/class-updater.php:334
 msgid "This package does not belong to the latest Sentinel Watch release."
 msgstr "Dit pakket hoort niet bij de nieuwste release van Sentinel Watch."
 
-#: includes/core/class-updater.php:246
+#: includes/core/class-updater.php:339
 msgid ""
 "The checksum of the update could not be downloaded. Nothing was installed."
 msgstr ""
 "De checksum van de update kon niet worden gedownload. Er is niets "
 "geïnstalleerd."
 
-#: includes/core/class-updater.php:250
+#: includes/core/class-updater.php:343
 msgid "The checksum of the update is not valid. Nothing was installed."
 msgstr "De checksum van de update is ongeldig. Er is niets geïnstalleerd."
 
-#: includes/core/class-updater.php:255
+#: includes/core/class-updater.php:348
 msgid "Could not create a temporary file for the update."
 msgstr "Kon geen tijdelijk bestand voor de update aanmaken."
 
-#: includes/core/class-updater.php:264
+#: includes/core/class-updater.php:357
 msgid "The update could not be downloaded. Nothing was installed."
 msgstr "De update kon niet worden gedownload. Er is niets geïnstalleerd."
 
-#: includes/core/class-updater.php:268
+#: includes/core/class-updater.php:361
 msgid ""
 "The downloaded update does not match its published checksum. Nothing was "
 "installed."

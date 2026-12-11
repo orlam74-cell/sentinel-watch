@@ -4,7 +4,7 @@ Tags: security, malware, scanner, file integrity, checksums
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,10 @@ Yes, with WP-CLI:
 By default the scan history, baseline and review log are kept, so nothing is lost if you reinstall. Enable "Delete all data" in the settings before uninstalling to remove all tables, options and scheduled tasks. The quarantine folder (with the repair backups) is always kept, with a manifest.json that lists the stored files. Deactivating never deletes data.
 
 == Changelog ==
+
+= 0.4.1 =
+* Settings show the result of the last update check (newest version, update available, GitHub not reachable, no release) and a link "Check for updates now".
+* "Check again" under Dashboard > Updates now also asks GitHub again instead of waiting for the cached answer.
 
 = 0.4.0 =
 * New screen Plugins and themes: one verdict per plugin and theme, counts of modified, added and missing files, open findings, advice, and grouping by publisher.

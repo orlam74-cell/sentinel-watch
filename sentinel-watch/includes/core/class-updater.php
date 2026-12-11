@@ -26,6 +26,11 @@ final class Updater {
 	public const FAIL_TTL  = HOUR_IN_SECONDS;
 
 	/**
+	 * Option with the result of the last check (shown in the settings).
+	 */
+	public const STATUS_OPTION = 'sntw_update_status';
+
+	/**
 	 * Hook into the WordPress update system.
 	 */
 	public static function register(): void {
@@ -33,6 +38,17 @@ final class Updater {
 		add_filter( 'plugins_api', array( self::class, 'filter_plugins_api' ), 10, 3 );
 		add_filter( 'upgrader_pre_download', array( self::class, 'pre_download' ), 10, 3 );
 		add_action( 'update_option_' . Settings::OPTION, array( self::class, 'flush' ) );
+		// "Check again" under Dashboard > Updates also asks GitHub again.
+		add_action( 'load-update-core.php', array( self::class, 'maybe_flush_on_force_check' ) );
+	}
+
+	/**
+	 * Forget the cached release when WordPress is asked to check for updates again.
+	 */
+	public static function maybe_flush_on_force_check(): void {
+		if ( ! empty( $_GET['force-check'] ) && current_user_can( 'update_plugins' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WordPress core link; only clears a cache.
+			self::flush();
+		}
 	}
 
 	/**
@@ -91,16 +107,93 @@ final class Updater {
 
 		$response = wp_safe_remote_get( 'https://api.github.com/repos/' . self::repo() . '/releases/latest', self::request_args() );
 		$release  = null;
-		if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
+		if ( is_wp_error( $response ) ) {
+			self::record( 'network', $response->get_error_message() );
+		} elseif ( 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+			$code = (int) wp_remote_retrieve_response_code( $response );
+			self::record( 404 === $code ? 'no_release' : 'http', (string) $code );
+		} else {
 			$release = self::parse_release( json_decode( (string) wp_remote_retrieve_body( $response ), true ) );
+			if ( null === $release ) {
+				self::record( 'invalid_release', '' );
+			}
 		}
 
 		if ( null === $release ) {
 			set_site_transient( self::CACHE_KEY, array( 'version' => '' ), self::FAIL_TTL );
 			return null;
 		}
+		self::record( 'ok', '', $release['version'] );
 		set_site_transient( self::CACHE_KEY, $release, self::CACHE_TTL );
 		return $release;
+	}
+
+	/**
+	 * Remember the result of a check.
+	 *
+	 * @param string $code    ok|network|http|no_release|invalid_release.
+	 * @param string $detail  Error text or HTTP status.
+	 * @param string $version Version found.
+	 */
+	private static function record( string $code, string $detail, string $version = '' ): void {
+		update_option(
+			self::STATUS_OPTION,
+			array(
+				'time'    => time(),
+				'code'    => $code,
+				'detail'  => mb_substr( wp_strip_all_tags( $detail ), 0, 300 ),
+				'version' => $version,
+			),
+			false
+		);
+	}
+
+	/**
+	 * Readable result of the last check, or '' when there was none.
+	 */
+	public static function status_text(): string {
+		$status = get_option( self::STATUS_OPTION, array() );
+		if ( ! is_array( $status ) || empty( $status['code'] ) ) {
+			return '';
+		}
+		$version = (string) ( $status['version'] ?? '' );
+		$detail  = (string) ( $status['detail'] ?? '' );
+		switch ( $status['code'] ) {
+			case 'ok':
+				$text = version_compare( $version, SNTW_VERSION, '>' )
+					/* translators: %s: version number. */
+					? sprintf( __( 'Version %s is available. Install it under Plugins or Dashboard > Updates.', 'sentinel-watch' ), $version )
+					/* translators: %s: version number. */
+					: sprintf( __( 'You have the newest version (%s).', 'sentinel-watch' ), SNTW_VERSION );
+				break;
+			case 'network':
+				/* translators: %s: error message. */
+				$text = sprintf( __( 'Your server could not reach GitHub (api.github.com): %s. Your host may block outgoing connections; ask them to allow api.github.com and github.com, or install new versions with the ZIP.', 'sentinel-watch' ), $detail );
+				break;
+			case 'http':
+				/* translators: %s: HTTP status code. */
+				$text = sprintf( __( 'GitHub answered with HTTP status %s. Try again later.', 'sentinel-watch' ), $detail );
+				break;
+			case 'no_release':
+				$text = __( 'No published release was found on GitHub yet.', 'sentinel-watch' );
+				break;
+			default:
+				$text = __( 'The latest GitHub release has no valid ZIP and .sha256 file, so it is not offered as an update.', 'sentinel-watch' );
+		}
+		/* translators: 1: date and time, 2: result. */
+		return sprintf( __( 'Last check %1$s: %2$s', 'sentinel-watch' ), wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $status['time'] ), $text );
+	}
+
+	/**
+	 * Check now: forget both caches and ask GitHub and WordPress again.
+	 */
+	public static function check_now(): void {
+		self::flush();
+		self::latest();
+		delete_site_transient( 'update_plugins' );
+		if ( function_exists( 'wp_update_plugins' ) ) {
+			wp_update_plugins();
+		}
 	}
 
 	/**

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T14:42:43+00:00\n"
-"Project-Id-Version: Sentinel Watch 0.4.0\n"
+"POT-Creation-Date: 2026-12-11T14:57:44+00:00\n"
+"Project-Id-Version: Sentinel Watch 0.4.1\n"
 "Report-Msgid-Bugs-To: \n"
 "X-Domain: sentinel-watch\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -63,7 +63,7 @@ msgstr ""
 #: admin/views/components.php:85
 #: admin/views/components.php:157
 #: admin/views/finding-detail.php:165
-#: includes/admin/class-admin.php:68
+#: includes/admin/class-admin.php:69
 #: includes/scanners/class-components-scanner.php:54
 msgid "Plugins and themes"
 msgstr ""
@@ -249,7 +249,7 @@ msgid "Read-only checks of files, configuration and the REST API. Scans never ch
 msgstr ""
 
 #: admin/views/dashboard.php:41
-#: includes/admin/class-admin.php:130
+#: includes/admin/class-admin.php:131
 msgid "files"
 msgstr ""
 
@@ -634,7 +634,7 @@ msgstr ""
 
 #: admin/views/finding-detail.php:176
 #: admin/views/quarantine.php:21
-#: includes/admin/class-admin.php:70
+#: includes/admin/class-admin.php:71
 msgid "Quarantine"
 msgstr ""
 
@@ -649,7 +649,7 @@ msgstr ""
 #: admin/views/finding-detail.php:203
 #: admin/views/repair.php:26
 #: admin/views/repair.php:106
-#: includes/admin/class-admin.php:71
+#: includes/admin/class-admin.php:72
 msgid "Repair"
 msgstr ""
 
@@ -732,7 +732,7 @@ msgid "unknown user"
 msgstr ""
 
 #: admin/views/findings.php:35
-#: includes/admin/class-admin.php:67
+#: includes/admin/class-admin.php:68
 msgid "Findings"
 msgstr ""
 
@@ -1073,7 +1073,7 @@ msgid "Earlier changes"
 msgstr ""
 
 #: admin/views/history.php:24
-#: includes/admin/class-admin.php:69
+#: includes/admin/class-admin.php:70
 msgid "File history"
 msgstr ""
 
@@ -1140,7 +1140,7 @@ msgid "← Back to the findings"
 msgstr ""
 
 #: admin/views/quarantine-bulk.php:23
-#: includes/admin/class-admin.php:520
+#: includes/admin/class-admin.php:538
 msgid "This selection has expired. Select the findings again."
 msgstr ""
 
@@ -1509,7 +1509,7 @@ msgid "Put old version back"
 msgstr ""
 
 #: admin/views/settings.php:20
-#: includes/admin/class-admin.php:72
+#: includes/admin/class-admin.php:73
 msgid "Settings"
 msgstr ""
 
@@ -1565,176 +1565,190 @@ msgstr ""
 msgid "New versions then appear on the Plugins page and can be installed with one click. Only the public release list is read and the plugin version is sent as user agent: never your site address or other site data. An update is installed only when its SHA-256 checksum matches the one published with the release."
 msgstr ""
 
-#: admin/views/settings.php:54
-msgid "Excluded folders"
+#. translators: %s: version number.
+#: admin/views/settings.php:55
+#, php-format
+msgid "Installed version: %s."
 msgstr ""
 
 #: admin/views/settings.php:57
+msgid "Check for updates now"
+msgstr ""
+
+#: admin/views/settings.php:62
+msgid "Excluded folders"
+msgstr ""
+
+#: admin/views/settings.php:65
 msgid "One path per line, relative to the WordPress folder (for example wp-content/cache). Wildcards * are allowed. Cache and backup folders are excluded by default."
 msgstr ""
 
-#: admin/views/settings.php:61
+#: admin/views/settings.php:69
 msgid "Maximum file size"
 msgstr ""
 
-#: admin/views/settings.php:63
+#: admin/views/settings.php:71
 msgid "MB"
 msgstr ""
 
-#: admin/views/settings.php:64
+#: admin/views/settings.php:72
 msgid "Larger files are hashed but not analysed, and the scan reports how many were skipped."
 msgstr ""
 
-#: admin/views/settings.php:69
+#: admin/views/settings.php:77
 msgid "Notifications"
 msgstr ""
 
-#: admin/views/settings.php:72
+#: admin/views/settings.php:80
 msgid "E-mail on critical findings"
 msgstr ""
 
-#: admin/views/settings.php:74
+#: admin/views/settings.php:82
 msgid "Send an e-mail when a scan finds a new CRITICAL finding"
 msgstr ""
 
-#: admin/views/settings.php:75
+#: admin/views/settings.php:83
 msgid "At most one e-mail per scan, with a summary and a link only. No code or file contents."
 msgstr ""
 
-#: admin/views/settings.php:79
+#: admin/views/settings.php:87
 msgid "Recipient"
 msgstr ""
 
-#: admin/views/settings.php:82
+#: admin/views/settings.php:90
 msgid "Leave empty to use the administration e-mail address."
 msgstr ""
 
-#: admin/views/settings.php:87
+#: admin/views/settings.php:95
 msgid "Data"
 msgstr ""
 
-#: admin/views/settings.php:90
+#: admin/views/settings.php:98
 msgid "Keep scan history"
 msgstr ""
 
-#: admin/views/settings.php:92
+#: admin/views/settings.php:100
 msgid "days"
 msgstr ""
 
-#: admin/views/settings.php:93
+#: admin/views/settings.php:101
 msgid "Older scans are removed automatically. The baseline and the review log are always kept."
 msgstr ""
 
-#: admin/views/settings.php:97
+#: admin/views/settings.php:105
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: admin/views/settings.php:99
+#: admin/views/settings.php:107
 msgid "Delete all data (tables, settings, history and the review log)"
 msgstr ""
 
-#: admin/views/settings.php:100
+#: admin/views/settings.php:108
 msgid "Off by default, so your history is kept if you reinstall. Deactivating never deletes data."
 msgstr ""
 
-#: admin/views/settings.php:104
+#: admin/views/settings.php:112
 msgid "Save settings"
 msgstr ""
 
-#: includes/admin/class-admin.php:66
-#: includes/admin/class-admin.php:82
+#: includes/admin/class-admin.php:67
+#: includes/admin/class-admin.php:83
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin/class-admin.php:126
+#: includes/admin/class-admin.php:127
 msgid "Starting scan…"
 msgstr ""
 
-#: includes/admin/class-admin.php:127
+#: includes/admin/class-admin.php:128
 msgid "Scan running"
 msgstr ""
 
-#: includes/admin/class-admin.php:128
+#: includes/admin/class-admin.php:129
 msgid "Scan finished. Reloading the results…"
 msgstr ""
 
-#: includes/admin/class-admin.php:129
+#: includes/admin/class-admin.php:130
 msgid "The scan could not continue. It will resume automatically via WP-Cron, or start it again."
 msgstr ""
 
-#: includes/admin/class-admin.php:131
+#: includes/admin/class-admin.php:132
 msgid "Select at least one finding."
 msgstr ""
 
-#: includes/admin/class-admin.php:152
+#: includes/admin/class-admin.php:153
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/admin/class-admin.php:291
+#: includes/admin/class-admin.php:292
 msgid "The scan has started. It continues in the background; reload this page to see progress."
 msgstr ""
 
-#: includes/admin/class-admin.php:336
+#: includes/admin/class-admin.php:337
 msgid "Tick the confirmation box to lock the baseline."
 msgstr ""
 
-#: includes/admin/class-admin.php:361
-#: includes/admin/class-admin.php:903
+#: includes/admin/class-admin.php:362
+#: includes/admin/class-admin.php:921
 msgid "Finding not found."
 msgstr ""
 
-#: includes/admin/class-admin.php:366
+#: includes/admin/class-admin.php:367
 msgid "Tick the confirmation box to move the file to quarantine."
 msgstr ""
 
-#: includes/admin/class-admin.php:372
+#: includes/admin/class-admin.php:373
 #: includes/admin/class-rest-controller.php:265
 msgid "The file changed after you opened the confirmation. Nothing was changed; check it again."
 msgstr ""
 
-#: includes/admin/class-admin.php:393
+#: includes/admin/class-admin.php:394
 msgid "This plugin has no files that differ from its official version (any more). Run a new scan."
 msgstr ""
 
-#: includes/admin/class-admin.php:399
+#: includes/admin/class-admin.php:400
 msgid "This plugin has no added files. Modified files are best fixed with a clean reinstall."
 msgstr ""
 
-#: includes/admin/class-admin.php:440
+#: includes/admin/class-admin.php:414
+msgid "The update check is switched off in the settings."
+msgstr ""
+
+#: includes/admin/class-admin.php:458
 msgid "None of the selected findings belongs to a file."
 msgstr ""
 
-#: includes/admin/class-admin.php:525
+#: includes/admin/class-admin.php:543
 msgid "Tick the confirmation box to move the files to quarantine."
 msgstr ""
 
 #. translators: 1: files moved, 2: files skipped, 3: files that failed.
-#: includes/admin/class-admin.php:546
+#: includes/admin/class-admin.php:564
 #, php-format
 msgid "%1$d files moved to quarantine, %2$d skipped, %3$d failed."
 msgstr ""
 
-#: includes/admin/class-admin.php:567
+#: includes/admin/class-admin.php:585
 msgid "Tick the confirmation box to delete the copies permanently."
 msgstr ""
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:583
+#: includes/admin/class-admin.php:601
 #, php-format
 msgid "%1$d copies deleted permanently, %2$d failed."
 msgstr ""
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:586
+#: includes/admin/class-admin.php:604
 #, php-format
 msgid "%1$d files restored, %2$d failed."
 msgstr ""
 
-#: includes/admin/class-admin.php:621
+#: includes/admin/class-admin.php:639
 msgid "Tick the confirmation box to delete the copy permanently."
 msgstr ""
 
-#: includes/admin/class-admin.php:688
+#: includes/admin/class-admin.php:706
 msgid "Tick the confirmation box first."
 msgstr ""
 
@@ -2374,31 +2388,67 @@ msgstr ""
 msgid "Informational notice"
 msgstr ""
 
-#: includes/core/class-updater.php:207
+#: includes/core/class-updater.php:165
+#, php-format
+msgid "Version %s is available. Install it under Plugins or Dashboard > Updates."
+msgstr ""
+
+#: includes/core/class-updater.php:167
+#, php-format
+msgid "You have the newest version (%s)."
+msgstr ""
+
+#. translators: %s: error message.
+#: includes/core/class-updater.php:171
+#, php-format
+msgid "Your server could not reach GitHub (api.github.com): %s. Your host may block outgoing connections; ask them to allow api.github.com and github.com, or install new versions with the ZIP."
+msgstr ""
+
+#. translators: %s: HTTP status code.
+#: includes/core/class-updater.php:175
+#, php-format
+msgid "GitHub answered with HTTP status %s. Try again later."
+msgstr ""
+
+#: includes/core/class-updater.php:178
+msgid "No published release was found on GitHub yet."
+msgstr ""
+
+#: includes/core/class-updater.php:181
+msgid "The latest GitHub release has no valid ZIP and .sha256 file, so it is not offered as an update."
+msgstr ""
+
+#. translators: 1: date and time, 2: result.
+#: includes/core/class-updater.php:184
+#, php-format
+msgid "Last check %1$s: %2$s"
+msgstr ""
+
+#: includes/core/class-updater.php:300
 msgid "See the release page on GitHub."
 msgstr ""
 
-#: includes/core/class-updater.php:241
+#: includes/core/class-updater.php:334
 msgid "This package does not belong to the latest Sentinel Watch release."
 msgstr ""
 
-#: includes/core/class-updater.php:246
+#: includes/core/class-updater.php:339
 msgid "The checksum of the update could not be downloaded. Nothing was installed."
 msgstr ""
 
-#: includes/core/class-updater.php:250
+#: includes/core/class-updater.php:343
 msgid "The checksum of the update is not valid. Nothing was installed."
 msgstr ""
 
-#: includes/core/class-updater.php:255
+#: includes/core/class-updater.php:348
 msgid "Could not create a temporary file for the update."
 msgstr ""
 
-#: includes/core/class-updater.php:264
+#: includes/core/class-updater.php:357
 msgid "The update could not be downloaded. Nothing was installed."
 msgstr ""
 
-#: includes/core/class-updater.php:268
+#: includes/core/class-updater.php:361
 msgid "The downloaded update does not match its published checksum. Nothing was installed."
 msgstr ""
 
