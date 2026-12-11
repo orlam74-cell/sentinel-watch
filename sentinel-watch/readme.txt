@@ -109,6 +109,7 @@ By default the scan history, baseline and review log are kept, so nothing is los
 = 0.4.1 =
 * Settings show the result of the last update check (newest version, update available, GitHub not reachable, no release) and a link "Check for updates now".
 * "Check again" under Dashboard > Updates now also asks GitHub again instead of waiting for the cached answer.
+* When a bulk quarantine skips a .htaccess or wp-config.php (of the main or a nested installation), the row links straight to the matching repair for that installation.
 
 = 0.4.0 =
 * New screen Plugins and themes: one verdict per plugin and theme, counts of modified, added and missing files, open findings, advice, and grouping by publisher.

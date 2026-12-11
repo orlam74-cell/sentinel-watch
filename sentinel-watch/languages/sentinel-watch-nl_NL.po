@@ -431,7 +431,7 @@ msgid "All findings have been reviewed."
 msgstr "Alle bevindingen zijn beoordeeld."
 
 #: admin/views/dashboard.php:207 admin/views/finding-detail.php:149
-#: admin/views/quarantine-bulk.php:145 admin/views/quarantine-confirm.php:72
+#: admin/views/quarantine-bulk.php:167 admin/views/quarantine-confirm.php:72
 #: admin/views/repair-confirm.php:168
 msgid "Reason (optional, stored in the review log)"
 msgstr "Reden (optioneel, wordt bewaard in het beoordelingslog)"
@@ -737,7 +737,8 @@ msgstr ""
 "Na een inbraak maken nieuwe salts elk gestolen inlogcookie waardeloos. Eerst"
 " wordt een gecontroleerde back-up gemaakt."
 
-#: admin/views/finding-detail.php:218 admin/views/repair.php:65
+#: admin/views/finding-detail.php:218 admin/views/quarantine-bulk.php:111
+#: admin/views/repair.php:65
 msgid "New salts…"
 msgstr "Nieuwe salts…"
 
@@ -1203,7 +1204,7 @@ msgstr ""
 msgid "File"
 msgstr "Bestand"
 
-#: admin/views/quarantine-bulk.php:16 admin/views/quarantine-bulk.php:152
+#: admin/views/quarantine-bulk.php:16 admin/views/quarantine-bulk.php:174
 msgid "Move files to quarantine"
 msgstr "Bestanden in quarantaine plaatsen"
 
@@ -1301,32 +1302,36 @@ msgstr "geen bevinding"
 msgid "Skipped:"
 msgstr "Overgeslagen:"
 
-#: admin/views/quarantine-bulk.php:92
+#: admin/views/quarantine-bulk.php:111
+msgid "Clean this .htaccess…"
+msgstr "Deze .htaccess opschonen…"
+
+#: admin/views/quarantine-bulk.php:114
 msgid "Skipped unless ticked: matches the official checksum"
 msgstr ""
 "Overgeslagen tenzij aangevinkt: komt overeen met de officiële checksum"
 
-#: admin/views/quarantine-bulk.php:94
+#: admin/views/quarantine-bulk.php:116
 msgid "Moved to quarantine"
 msgstr "In quarantaine geplaatst"
 
 #. translators: %d: number of files not shown.
-#: admin/views/quarantine-bulk.php:107
+#: admin/views/quarantine-bulk.php:129
 #, php-format
 msgid "And %d more files."
 msgstr "En nog %d bestanden."
 
-#: admin/views/quarantine-bulk.php:114
+#: admin/views/quarantine-bulk.php:136
 msgid "Confirm"
 msgstr "Bevestigen"
 
 #. translators: %s: plugin or theme.
-#: admin/views/quarantine-bulk.php:132
+#: admin/views/quarantine-bulk.php:154
 #, php-format
 msgid "Also include the files without findings of %s…"
 msgstr "Ook de bestanden zonder bevindingen van %s meenemen…"
 
-#: admin/views/quarantine-bulk.php:149
+#: admin/views/quarantine-bulk.php:171
 msgid ""
 "Also quarantine the files that match the official checksums (not "
 "recommended)."
@@ -1334,7 +1339,7 @@ msgstr ""
 "Ook de bestanden die overeenkomen met de officiële checksums in quarantaine "
 "plaatsen (niet aanbevolen)."
 
-#: admin/views/quarantine-bulk.php:151
+#: admin/views/quarantine-bulk.php:173
 msgid ""
 "I understand that these files are removed from the website and kept in "
 "quarantine."

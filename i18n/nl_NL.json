@@ -995,5 +995,6 @@
  "GitHub answered with HTTP status %s. Try again later.": "GitHub antwoordde met HTTP-status %s. Probeer het later opnieuw.",
  "No published release was found on GitHub yet.": "Er is nog geen gepubliceerde release op GitHub gevonden.",
  "The latest GitHub release has no valid ZIP and .sha256 file, so it is not offered as an update.": "De nieuwste GitHub-release heeft geen geldig ZIP- en .sha256-bestand en wordt daarom niet als update aangeboden.",
- "Last check %1$s: %2$s": "Laatste controle %1$s: %2$s"
+ "Last check %1$s: %2$s": "Laatste controle %1$s: %2$s",
+ "Clean this .htaccess…": "Deze .htaccess opschonen…"
 }

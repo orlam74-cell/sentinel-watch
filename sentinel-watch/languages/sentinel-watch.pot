@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T14:57:44+00:00\n"
+"POT-Creation-Date: 2026-12-11T15:07:49+00:00\n"
 "Project-Id-Version: Sentinel Watch 0.4.1\n"
 "Report-Msgid-Bugs-To: \n"
 "X-Domain: sentinel-watch\n"
@@ -370,7 +370,7 @@ msgstr ""
 
 #: admin/views/dashboard.php:207
 #: admin/views/finding-detail.php:149
-#: admin/views/quarantine-bulk.php:145
+#: admin/views/quarantine-bulk.php:167
 #: admin/views/quarantine-confirm.php:72
 #: admin/views/repair-confirm.php:168
 msgid "Reason (optional, stored in the review log)"
@@ -658,6 +658,7 @@ msgid "After a break-in, new salts make every stolen login cookie worthless. A c
 msgstr ""
 
 #: admin/views/finding-detail.php:218
+#: admin/views/quarantine-bulk.php:111
 #: admin/views/repair.php:65
 msgid "New salts…"
 msgstr ""
@@ -1125,7 +1126,7 @@ msgid "File"
 msgstr ""
 
 #: admin/views/quarantine-bulk.php:16
-#: admin/views/quarantine-bulk.php:152
+#: admin/views/quarantine-bulk.php:174
 msgid "Move files to quarantine"
 msgstr ""
 
@@ -1193,35 +1194,39 @@ msgstr ""
 msgid "Skipped:"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:92
+#: admin/views/quarantine-bulk.php:111
+msgid "Clean this .htaccess…"
+msgstr ""
+
+#: admin/views/quarantine-bulk.php:114
 msgid "Skipped unless ticked: matches the official checksum"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:94
+#: admin/views/quarantine-bulk.php:116
 msgid "Moved to quarantine"
 msgstr ""
 
 #. translators: %d: number of files not shown.
-#: admin/views/quarantine-bulk.php:107
+#: admin/views/quarantine-bulk.php:129
 #, php-format
 msgid "And %d more files."
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:114
+#: admin/views/quarantine-bulk.php:136
 msgid "Confirm"
 msgstr ""
 
 #. translators: %s: plugin or theme.
-#: admin/views/quarantine-bulk.php:132
+#: admin/views/quarantine-bulk.php:154
 #, php-format
 msgid "Also include the files without findings of %s…"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:149
+#: admin/views/quarantine-bulk.php:171
 msgid "Also quarantine the files that match the official checksums (not recommended)."
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:151
+#: admin/views/quarantine-bulk.php:173
 msgid "I understand that these files are removed from the website and kept in quarantine."
 msgstr ""
 

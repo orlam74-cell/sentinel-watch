@@ -88,6 +88,28 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 							<?php
 							if ( '' !== $sntw_item['refusal'] ) {
 								echo esc_html( __( 'Skipped:', 'sentinel-watch' ) . ' ' . $sntw_item['refusal'] );
+								// Offer the matching repair for this installation right here.
+								$sntw_folder = dirname( (string) $sntw_item['path'] );
+								$sntw_folder = '.' === $sntw_folder ? '' : $sntw_folder;
+								$sntw_rkind  = '';
+								if ( in_array( $sntw_folder, \NalO\SentinelWatch\Core\Repair::installs(), true ) ) {
+									if ( '.htaccess' === basename( (string) $sntw_item['path'] ) ) {
+										$sntw_rkind = \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS;
+									} elseif ( 'wp-config.php' === basename( (string) $sntw_item['path'] ) ) {
+										$sntw_rkind = \NalO\SentinelWatch\Core\Repair::KIND_SALTS;
+									}
+								}
+								if ( '' !== $sntw_rkind ) {
+									echo ' <a class="button button-small" href="' . esc_url(
+										\NalO\SentinelWatch\Admin\Admin::url(
+											\NalO\SentinelWatch\Admin\Admin::PAGE_REPAIR,
+											array(
+												'repair'  => $sntw_rkind,
+												'install' => $sntw_folder,
+											)
+										)
+									) . '">' . esc_html( \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS === $sntw_rkind ? __( 'Clean this .htaccess…', 'sentinel-watch' ) : __( 'New salts…', 'sentinel-watch' ) ) . '</a>';
+								}
 							} elseif ( $sntw_item['verified'] ) {
 								esc_html_e( 'Skipped unless ticked: matches the official checksum', 'sentinel-watch' );
 							} else {
