@@ -10,6 +10,7 @@ namespace NalO\SentinelWatch;
 use NalO\SentinelWatch\Admin\Admin;
 use NalO\SentinelWatch\Admin\Rest_Controller;
 use NalO\SentinelWatch\Cli\Cli;
+use NalO\SentinelWatch\Core\Scan_Runner;
 use NalO\SentinelWatch\Core\Scheduler;
 use NalO\SentinelWatch\Core\Updater;
 use NalO\SentinelWatch\Core\Updates_Tracker;
@@ -48,6 +49,7 @@ final class Plugin {
 		}
 
 		Schema::maybe_upgrade();
+		Scan_Runner::after_update();
 		Scheduler::register();
 		Updates_Tracker::register();
 		Updater::register();

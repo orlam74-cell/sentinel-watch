@@ -112,13 +112,8 @@ final class Scan_Runner {
 	 * @return array{ok:bool,scan_id?:int,message:string,resumed?:bool}
 	 */
 	public static function start( string $trigger ): array {
+		self::cancel_outdated();
 		$running = Scans_Repo::running();
-		if ( $running && self::from_other_version( $running ) ) {
-			// Started by another plugin version: its early phases ran with other rules. Start again.
-			self::cancel_for_update( (int) $running->id );
-			Lock::release( Lock::SCAN_LOCK, (int) $running->id );
-			$running = null;
-		}
 		if ( $running ) {
 			if ( Lock::is_active( Lock::SCAN_LOCK ) ) {
 				return array(
@@ -1110,6 +1105,32 @@ final class Scan_Runner {
 	private static function from_other_version( object $scan ): bool {
 		$state = json_decode( (string) $scan->state, true );
 		return ! is_array( $state ) || ( $state['version'] ?? '' ) !== SNTW_VERSION;
+	}
+
+	/**
+	 * Stop a running scan that was started by another plugin version: its early phases ran
+	 * with other rules. Called when a scan starts and once after every plugin update.
+	 */
+	public static function cancel_outdated(): bool {
+		$running = Scans_Repo::running();
+		if ( ! $running || ! self::from_other_version( $running ) ) {
+			return false;
+		}
+		self::cancel_for_update( (int) $running->id );
+		Lock::release( Lock::BATCH_LOCK, (int) $running->id );
+		Lock::release( Lock::SCAN_LOCK, (int) $running->id );
+		return true;
+	}
+
+	/**
+	 * Once per plugin version (after an update): stop a scan of the old version.
+	 */
+	public static function after_update(): void {
+		if ( get_option( 'sntw_code_version' ) === SNTW_VERSION ) {
+			return;
+		}
+		self::cancel_outdated();
+		update_option( 'sntw_code_version', SNTW_VERSION, true );
 	}
 
 	/**
