@@ -121,26 +121,81 @@
 		runBatches( box.getAttribute( 'data-scan-id' ) );
 	}
 
-	/* ---------- Findings table ---------- */
-	var checkAll = document.querySelector( '[data-sntw-check-all]' );
-	if ( checkAll ) {
+	/* ---------- Checkbox tables: select all, Shift-click ranges, select all matching ---------- */
+	document.querySelectorAll( '[data-sntw-check-all]' ).forEach( function ( checkAll ) {
+		var scope = checkAll.closest( 'form' ) || document;
+		var boxes = function () {
+			return Array.prototype.slice.call( scope.querySelectorAll( '[data-sntw-check]' ) );
+		};
+		var allBox = scope.querySelector( '[data-sntw-select-all-box]' );
+		var allInput = scope.querySelector( '[data-sntw-all-matching]' );
+		var setAllMatching = function ( on ) {
+			if ( ! allInput || ! allBox ) {
+				return;
+			}
+			allInput.value = on ? '1' : '0';
+			allBox.querySelector( '[data-sntw-page-selected]' ).hidden = on;
+			allBox.querySelector( '[data-sntw-all-selected]' ).hidden = ! on;
+		};
+		var refresh = function () {
+			var list = boxes();
+			var checked = list.filter( function ( cb ) {
+				return cb.checked;
+			} ).length;
+			checkAll.checked = list.length > 0 && checked === list.length;
+			checkAll.indeterminate = checked > 0 && checked < list.length;
+			if ( allBox ) {
+				allBox.hidden = ! checkAll.checked;
+				if ( ! checkAll.checked ) {
+					setAllMatching( false );
+				}
+			}
+		};
 		checkAll.addEventListener( 'change', function () {
-			document.querySelectorAll( '[data-sntw-check]' ).forEach( function ( cb ) {
+			boxes().forEach( function ( cb ) {
 				cb.checked = checkAll.checked;
 			} );
+			refresh();
 		} );
-	}
+		var last = null;
+		boxes().forEach( function ( cb ) {
+			cb.addEventListener( 'click', function ( event ) {
+				var list = boxes();
+				if ( event.shiftKey && last && last !== cb ) {
+					var a = list.indexOf( last );
+					var b = list.indexOf( cb );
+					list.slice( Math.min( a, b ), Math.max( a, b ) + 1 ).forEach( function ( other ) {
+						other.checked = cb.checked;
+					} );
+				}
+				last = cb;
+				refresh();
+			} );
+		} );
+		if ( allBox ) {
+			allBox.querySelector( '[data-sntw-select-matching]' ).addEventListener( 'click', function () {
+				setAllMatching( true );
+			} );
+			allBox.querySelector( '[data-sntw-clear-selection]' ).addEventListener( 'click', function () {
+				boxes().forEach( function ( cb ) {
+					cb.checked = false;
+				} );
+				refresh();
+			} );
+		}
+	} );
 
-	var reviewForm = document.querySelector( '[data-sntw-review-form]' );
-	if ( reviewForm ) {
-		reviewForm.addEventListener( 'submit', function ( event ) {
-			if ( ! reviewForm.querySelector( '[data-sntw-check]:checked' ) ) {
+	document.querySelectorAll( '[data-sntw-review-form], [data-sntw-quarantine-list]' ).forEach( function ( form ) {
+		form.addEventListener( 'submit', function ( event ) {
+			var all = form.querySelector( '[data-sntw-all-matching]' );
+			var picked = form.querySelector( '[data-sntw-check]:checked' ) || ( form.id && document.querySelector( '[data-sntw-check][form="' + form.id + '"]:checked' ) );
+			if ( ( ! all || '1' !== all.value ) && ! picked ) {
 				event.preventDefault();
-				var count = document.querySelector( '.sntw-count' );
+				var count = form.querySelector( '.sntw-count' ) || document.querySelector( '.sntw-count' );
 				if ( count ) {
 					count.textContent = cfg.i18n.select;
 				}
 			}
 		} );
-	}
+	} );
 }() );

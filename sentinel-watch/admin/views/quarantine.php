@@ -31,11 +31,24 @@ Ui::out( Ui::header( __( 'Quarantine', 'sentinel-watch' ), __( 'Files you moved 
 	<?php if ( ! $sntw['rows'] ) : ?>
 		<p class="sntw-muted"><?php esc_html_e( 'No files have been quarantined. Open a finding to move its file here.', 'sentinel-watch' ); ?></p>
 	<?php else : ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="sntw-qlist-form" class="sntw-bulk" data-sntw-quarantine-list>
+			<input type="hidden" name="action" value="sntw_quarantine_list_bulk">
+			<?php wp_nonce_field( 'sntw_quarantine_list_bulk' ); ?>
+			<p class="sntw-count" aria-live="polite"></p>
+			<label for="sntw-ql-action" class="screen-reader-text"><?php esc_html_e( 'Action for the selected files', 'sentinel-watch' ); ?></label>
+			<select id="sntw-ql-action" name="list_action">
+				<option value="restore"><?php esc_html_e( 'Restore the selected files', 'sentinel-watch' ); ?></option>
+				<option value="delete"><?php esc_html_e( 'Delete the selected copies permanently', 'sentinel-watch' ); ?></option>
+			</select>
+			<label><input type="checkbox" name="confirm_delete" value="1"> <?php esc_html_e( 'Confirm permanent deletion', 'sentinel-watch' ); ?></label>
+			<button type="submit" class="button"><?php esc_html_e( 'Apply', 'sentinel-watch' ); ?></button>
+		</form>
 		<div class="sntw-table-wrap">
 		<table class="sntw-table">
 			<caption class="screen-reader-text"><?php esc_html_e( 'Quarantined files', 'sentinel-watch' ); ?></caption>
 			<thead>
 				<tr>
+					<td class="check"><label class="screen-reader-text" for="sntw-q-check-all"><?php esc_html_e( 'Select all', 'sentinel-watch' ); ?></label><input type="checkbox" id="sntw-q-check-all" data-sntw-check-all></td>
 					<th scope="col"><?php esc_html_e( 'File', 'sentinel-watch' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Status', 'sentinel-watch' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Moved', 'sentinel-watch' ); ?></th>
@@ -47,6 +60,12 @@ Ui::out( Ui::header( __( 'Quarantine', 'sentinel-watch' ), __( 'Files you moved 
 				<?php foreach ( $sntw['rows'] as $sntw_q ) : ?>
 					<?php $sntw_user = get_userdata( (int) $sntw_q->user_id ); ?>
 					<tr>
+						<th scope="row" class="check">
+							<?php if ( Quarantine::STATUS_DELETED !== $sntw_q->status ) : ?>
+								<label class="screen-reader-text" for="sntw-qcb-<?php echo esc_attr( (string) $sntw_q->id ); ?>"><?php echo esc_html( (string) $sntw_q->path ); ?></label>
+								<input type="checkbox" id="sntw-qcb-<?php echo esc_attr( (string) $sntw_q->id ); ?>" name="ids[]" value="<?php echo esc_attr( (string) $sntw_q->id ); ?>" form="sntw-qlist-form" data-sntw-check>
+							<?php endif; ?>
+						</th>
 						<td class="sntw-path">
 							<code><?php echo esc_html( (string) $sntw_q->path ); ?></code>
 							<span class="sntw-row-meta"><?php echo esc_html( size_format( (int) $sntw_q->size, 1 ) . ' · SHA-256 ' . substr( (string) $sntw_q->sha256, 0, 16 ) . '…' ); ?></span>

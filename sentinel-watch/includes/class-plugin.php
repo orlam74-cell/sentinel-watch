@@ -11,6 +11,7 @@ use NalO\SentinelWatch\Admin\Admin;
 use NalO\SentinelWatch\Admin\Rest_Controller;
 use NalO\SentinelWatch\Cli\Cli;
 use NalO\SentinelWatch\Core\Scheduler;
+use NalO\SentinelWatch\Core\Updater;
 use NalO\SentinelWatch\Core\Updates_Tracker;
 use NalO\SentinelWatch\Storage\Schema;
 
@@ -49,6 +50,7 @@ final class Plugin {
 		Schema::maybe_upgrade();
 		Scheduler::register();
 		Updates_Tracker::register();
+		Updater::register();
 
 		add_action( 'rest_api_init', array( Rest_Controller::class, 'register_routes' ) );
 

@@ -8,6 +8,7 @@
  */
 
 use NalO\SentinelWatch\Admin\Admin;
+use NalO\SentinelWatch\Admin\Components;
 use NalO\SentinelWatch\Admin\Ui;
 use NalO\SentinelWatch\Core\Paths;
 use NalO\SentinelWatch\Core\Severity;
@@ -24,7 +25,9 @@ $sntw_status   = '' === $sntw_f( 'status' ) ? 'active' : $sntw_f( 'status' );
 $sntw_modules  = Registry::labels();
 $sntw_installs = Paths::nested_installs();
 sort( $sntw_installs );
-$sntw_args = Admin::filter_args( $sntw_filters );
+$sntw_args       = Admin::filter_args( $sntw_filters );
+$sntw_components = Components::all();
+$sntw_publishers = Components::publishers();
 
 $sntw_export_url = wp_nonce_url( add_query_arg( array_merge( array( 'action' => 'sntw_export' ), $sntw_args ), admin_url( 'admin-post.php' ) ), 'sntw_export' );
 
@@ -69,6 +72,28 @@ Ui::out( Ui::header( __( 'Findings', 'sentinel-watch' ), __( 'Everything the sca
 			<option value="main" <?php selected( $sntw_f( 'install' ), 'main' ); ?>><?php esc_html_e( 'Main installation', 'sentinel-watch' ); ?></option>
 			<?php foreach ( $sntw_installs as $sntw_dir ) : ?>
 				<option value="<?php echo esc_attr( $sntw_dir ); ?>" <?php selected( $sntw_f( 'install' ), $sntw_dir ); ?>><?php echo esc_html( $sntw_dir . '/' ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
+	<?php endif; ?>
+	<?php if ( $sntw_components ) : ?>
+	<div class="sntw-filter">
+		<label for="sntw-f-component"><?php esc_html_e( 'Plugin or theme', 'sentinel-watch' ); ?></label>
+		<select id="sntw-f-component" name="component">
+			<option value=""><?php esc_html_e( 'All plugins and themes', 'sentinel-watch' ); ?></option>
+			<?php foreach ( $sntw_components as $sntw_prefix => $sntw_comp ) : ?>
+				<option value="<?php echo esc_attr( $sntw_prefix ); ?>" <?php selected( $sntw_f( 'component' ), $sntw_prefix ); ?>><?php echo esc_html( Components::label( $sntw_comp ) ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
+	<?php endif; ?>
+	<?php if ( $sntw_publishers ) : ?>
+	<div class="sntw-filter">
+		<label for="sntw-f-publisher"><?php esc_html_e( 'Publisher', 'sentinel-watch' ); ?></label>
+		<select id="sntw-f-publisher" name="publisher">
+			<option value=""><?php esc_html_e( 'All publishers', 'sentinel-watch' ); ?></option>
+			<?php foreach ( $sntw_publishers as $sntw_author => $sntw_prefixes ) : ?>
+				<option value="<?php echo esc_attr( $sntw_author ); ?>" <?php selected( $sntw_f( 'publisher' ), $sntw_author ); ?>><?php echo esc_html( $sntw_author . ' (' . count( $sntw_prefixes ) . ')' ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</div>
@@ -147,7 +172,36 @@ Ui::out( Ui::header( __( 'Findings', 'sentinel-watch' ), __( 'Everything the sca
 			<label for="sntw-bulk-reason" class="screen-reader-text"><?php esc_html_e( 'Reason (optional)', 'sentinel-watch' ); ?></label>
 			<input type="text" id="sntw-bulk-reason" name="reason" placeholder="<?php esc_attr_e( 'Reason (optional)', 'sentinel-watch' ); ?>" maxlength="500">
 			<button type="submit" class="button button-primary"><?php esc_html_e( 'Apply', 'sentinel-watch' ); ?></button>
+			<button type="submit" class="button" name="bulk_quarantine" value="1" formnovalidate data-sntw-bulk-quarantine><?php esc_html_e( 'Move files to quarantine…', 'sentinel-watch' ); ?></button>
 		</fieldset>
+		<?php foreach ( $sntw_args as $sntw_key => $sntw_value ) : ?>
+			<input type="hidden" name="f[<?php echo esc_attr( (string) $sntw_key ); ?>]" value="<?php echo esc_attr( (string) $sntw_value ); ?>">
+		<?php endforeach; ?>
+		<input type="hidden" name="all_matching" value="0" data-sntw-all-matching>
+		<?php if ( (int) $sntw['total'] > count( $sntw['rows'] ) ) : ?>
+			<p class="sntw-select-all-matching" data-sntw-select-all-box hidden>
+				<span data-sntw-page-selected>
+					<?php
+					/* translators: %d: number of findings on this page. */
+					echo esc_html( sprintf( __( 'All %d findings on this page are selected.', 'sentinel-watch' ), count( $sntw['rows'] ) ) );
+					?>
+					<button type="button" class="button-link" data-sntw-select-matching>
+						<?php
+						/* translators: %s: number of findings that match the filters. */
+						echo esc_html( sprintf( __( 'Select all %s findings that match these filters', 'sentinel-watch' ), number_format_i18n( (int) $sntw['total'] ) ) );
+						?>
+					</button>
+				</span>
+				<span data-sntw-all-selected hidden>
+					<?php
+					/* translators: %s: number of findings. */
+					echo esc_html( sprintf( __( 'All %s findings that match these filters are selected.', 'sentinel-watch' ), number_format_i18n( (int) $sntw['total'] ) ) );
+					?>
+					<button type="button" class="button-link" data-sntw-clear-selection><?php esc_html_e( 'Clear selection', 'sentinel-watch' ); ?></button>
+				</span>
+			</p>
+		<?php endif; ?>
+		<p class="sntw-row-meta"><?php esc_html_e( 'Tip: hold Shift while clicking a checkbox to select a range.', 'sentinel-watch' ); ?></p>
 
 		<div class="sntw-table-wrap">
 			<table class="sntw-table sntw-table-findings">

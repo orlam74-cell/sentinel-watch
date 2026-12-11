@@ -14,13 +14,13 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Schema {
 
-	public const DB_VERSION        = '2';
+	public const DB_VERSION        = '3';
 	public const DB_VERSION_OPTION = 'sntw_db_version';
 
 	/**
 	 * Table names without the WordPress prefix.
 	 */
-	public const TABLES = array( 'scans', 'files', 'file_events', 'findings', 'file_contents', 'trust_rules', 'audit_log', 'quarantine' );
+	public const TABLES = array( 'scans', 'files', 'file_events', 'findings', 'file_contents', 'trust_rules', 'audit_log', 'quarantine', 'backups' );
 
 	/**
 	 * Full table name.
@@ -58,6 +58,7 @@ final class Schema {
 		$trust   = self::table( 'trust_rules' );
 		$audit   = self::table( 'audit_log' );
 		$quar    = self::table( 'quarantine' );
+		$backups = self::table( 'backups' );
 
 		$sql = array();
 
@@ -218,6 +219,27 @@ final class Schema {
 			deleted_at datetime NULL,
 			PRIMARY KEY  (id),
 			KEY path_hash (path_hash),
+			KEY status (status)
+		) {$charset};";
+
+		$sql[] = "CREATE TABLE {$backups} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			kind varchar(20) NOT NULL,
+			install varchar(191) NOT NULL DEFAULT '',
+			path text NOT NULL,
+			sha256_before varchar(64) NOT NULL DEFAULT '',
+			sha256_after char(64) NOT NULL,
+			size bigint(20) unsigned NOT NULL DEFAULT 0,
+			perms int(10) unsigned NOT NULL DEFAULT 0,
+			existed tinyint(1) NOT NULL DEFAULT 1,
+			stored_name varchar(80) NOT NULL DEFAULT '',
+			status varchar(20) NOT NULL DEFAULT 'applied',
+			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			created_at datetime NOT NULL,
+			changed_at datetime NULL,
+			note text NULL,
+			PRIMARY KEY  (id),
+			KEY kind (kind),
 			KEY status (status)
 		) {$charset};";
 

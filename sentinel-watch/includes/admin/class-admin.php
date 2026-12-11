@@ -15,6 +15,7 @@ use NalO\SentinelWatch\Core\Scan_Runner;
 use NalO\SentinelWatch\Core\Settings;
 use NalO\SentinelWatch\Core\Paths;
 use NalO\SentinelWatch\Core\Quarantine;
+use NalO\SentinelWatch\Core\Repair;
 use NalO\SentinelWatch\Core\Severity;
 use NalO\SentinelWatch\Storage\Findings_Repo;
 
@@ -31,6 +32,7 @@ final class Admin {
 	public const PAGE_HISTORY  = 'sentinel-watch-history';
 	public const PAGE_SETTINGS = 'sentinel-watch-settings';
 	public const PAGE_QUAR     = 'sentinel-watch-quarantine';
+	public const PAGE_REPAIR   = 'sentinel-watch-repair';
 
 	/**
 	 * Hooks.
@@ -46,6 +48,10 @@ final class Admin {
 		add_action( 'admin_post_sntw_quarantine', array( self::class, 'handle_quarantine' ) );
 		add_action( 'admin_post_sntw_quarantine_restore', array( self::class, 'handle_quarantine_restore' ) );
 		add_action( 'admin_post_sntw_quarantine_delete', array( self::class, 'handle_quarantine_delete' ) );
+		add_action( 'admin_post_sntw_quarantine_bulk', array( self::class, 'handle_quarantine_bulk' ) );
+		add_action( 'admin_post_sntw_quarantine_list_bulk', array( self::class, 'handle_quarantine_list_bulk' ) );
+		add_action( 'admin_post_sntw_repair', array( self::class, 'handle_repair' ) );
+		add_action( 'admin_post_sntw_repair_restore', array( self::class, 'handle_repair_restore' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( SNTW_FILE ), array( self::class, 'action_links' ) );
 	}
 
@@ -59,6 +65,7 @@ final class Admin {
 		add_submenu_page( self::PAGE_DASH, __( 'Findings', 'sentinel-watch' ), __( 'Findings', 'sentinel-watch' ), self::CAP, self::PAGE_FINDINGS, array( self::class, 'render_findings' ) );
 		add_submenu_page( self::PAGE_DASH, __( 'File history', 'sentinel-watch' ), __( 'File history', 'sentinel-watch' ), self::CAP, self::PAGE_HISTORY, array( self::class, 'render_history' ) );
 		add_submenu_page( self::PAGE_DASH, __( 'Quarantine', 'sentinel-watch' ), __( 'Quarantine', 'sentinel-watch' ), self::CAP, self::PAGE_QUAR, array( self::class, 'render_quarantine' ) );
+		add_submenu_page( self::PAGE_DASH, __( 'Repair', 'sentinel-watch' ), __( 'Repair', 'sentinel-watch' ), self::CAP, self::PAGE_REPAIR, array( self::class, 'render_repair' ) );
 		add_submenu_page( self::PAGE_DASH, __( 'Settings', 'sentinel-watch' ), __( 'Settings', 'sentinel-watch' ), self::CAP, self::PAGE_SETTINGS, array( self::class, 'render_settings' ) );
 	}
 
@@ -94,7 +101,7 @@ final class Admin {
 	 */
 	public static function is_our_screen(): bool {
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only selects which screen to show.
-		return in_array( $page, array( self::PAGE_DASH, self::PAGE_FINDINGS, self::PAGE_HISTORY, self::PAGE_SETTINGS, self::PAGE_QUAR ), true );
+		return in_array( $page, array( self::PAGE_DASH, self::PAGE_FINDINGS, self::PAGE_HISTORY, self::PAGE_SETTINGS, self::PAGE_QUAR, self::PAGE_REPAIR ), true );
 	}
 
 	/**
@@ -215,6 +222,19 @@ final class Admin {
 		if ( 'main' === $install || in_array( $install, Paths::nested_installs(), true ) ) {
 			$out['install'] = $install;
 		}
+		$component = $get( 'component' );
+		if ( '' !== $component && isset( Components::all()[ $component ] ) ) {
+			$out['component'] = $component;
+			$out['prefixes']  = array( $component );
+		}
+		$publisher = $get( 'publisher' );
+		if ( '' !== $publisher && ! isset( $out['component'] ) ) {
+			$publishers = Components::publishers();
+			if ( isset( $publishers[ $publisher ] ) ) {
+				$out['publisher'] = $publisher;
+				$out['prefixes']  = $publishers[ $publisher ];
+			}
+		}
 		$search = $get( 's' );
 		if ( '' !== $search ) {
 			$out['search'] = substr( $search, 0, 200 );
@@ -237,6 +257,7 @@ final class Admin {
 	 * @return array<string,string>
 	 */
 	public static function filter_args( array $filters ): array {
+		unset( $filters['prefixes'] );
 		if ( isset( $filters['search'] ) ) {
 			$filters['s'] = $filters['search'];
 			unset( $filters['search'] );
@@ -285,6 +306,17 @@ final class Admin {
 		$reason = isset( $_POST['reason'] ) ? sanitize_textarea_field( wp_unslash( $_POST['reason'] ) ) : '';
 		$dir    = isset( $_POST['dir'] ) ? sanitize_text_field( wp_unslash( $_POST['dir'] ) ) : '';
 		// phpcs:enable
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
+		if ( ! empty( $_POST['all_matching'] ) && '1' === $_POST['all_matching'] ) {
+			$filters = self::filters( isset( $_POST['f'] ) && is_array( $_POST['f'] ) ? wp_unslash( $_POST['f'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in filters().
+			$ids     = Findings_Repo::ids_matching( $filters );
+		}
+		$bulk_q    = ! empty( $_POST['bulk_quarantine'] );
+		$component = isset( $_POST['f']['component'] ) ? sanitize_text_field( wp_unslash( $_POST['f']['component'] ) ) : '';
+		// phpcs:enable
+		if ( $bulk_q ) {
+			self::start_bulk_quarantine( $ids, $component );
+		}
 		$result = Review_Service::apply( $action, $scope, $ids, $reason, $dir );
 		self::flash( $result['message'], $result['ok'] ? 'success' : 'error' );
 		self::redirect_back( self::url( self::PAGE_FINDINGS ) );
@@ -345,6 +377,177 @@ final class Admin {
 	}
 
 	/**
+	 * Remember a selection for bulk quarantine and open its confirmation screen.
+	 *
+	 * @param int[]  $ids       Finding ids.
+	 * @param string $component Plugin or theme folder from the filter, if any.
+	 */
+	private static function start_bulk_quarantine( array $ids, string $component ): void {
+		$paths = array();
+		foreach ( array_slice( array_unique( array_filter( $ids ) ), 0, 5000 ) as $id ) {
+			$row = Findings_Repo::get( (int) $id );
+			if ( $row && '' !== (string) $row->path && '/' !== ( (string) $row->path )[0] ) {
+				$paths[ (string) $row->path ] = true;
+			}
+		}
+		if ( ! $paths ) {
+			self::flash( __( 'None of the selected findings belongs to a file.', 'sentinel-watch' ), 'error' );
+			self::redirect_back( self::url( self::PAGE_FINDINGS ) );
+		}
+		$token = strtolower( wp_generate_password( 12, false ) );
+		set_transient(
+			self::bulk_key( $token ),
+			array(
+				'paths'     => array_keys( $paths ),
+				'component' => isset( Components::all()[ $component ] ) ? $component : '',
+			),
+			HOUR_IN_SECONDS
+		);
+		wp_safe_redirect( self::url( self::PAGE_QUAR, array( 'bulk' => $token ) ) );
+		exit;
+	}
+
+	/**
+	 * Transient key of a bulk selection, bound to the current user.
+	 *
+	 * @param string $token Token.
+	 */
+	private static function bulk_key( string $token ): string {
+		return 'sntw_bulk_' . get_current_user_id() . '_' . preg_replace( '/[^a-z0-9]/', '', $token );
+	}
+
+	/**
+	 * What would happen to each file of a bulk selection.
+	 *
+	 * @param string[] $paths          Paths with findings.
+	 * @param string   $component      Folder of the filtered plugin or theme ('' for none).
+	 * @param bool     $include_folder Also the other files of that folder.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function bulk_plan( array $paths, string $component, bool $include_folder ): array {
+		$list = array_fill_keys( $paths, true );
+		if ( $include_folder && '' !== $component ) {
+			foreach ( array_keys( \NalO\SentinelWatch\Storage\Files_Repo::hashes_under( $component ) ) as $path ) {
+				$list[ (string) $path ] = false;
+			}
+		}
+		$records = \NalO\SentinelWatch\Storage\Files_Repo::get_many( array_keys( $list ) );
+		$out     = array();
+		foreach ( $list as $path => $has_finding ) {
+			$path   = (string) $path;
+			$record = $records[ $path ] ?? null;
+			$abs    = Paths::absolute( $path );
+			$out[]  = array(
+				'path'      => $path,
+				'finding'   => (bool) $has_finding,
+				'refusal'   => Quarantine::refusal( $path ),
+				'verified'  => $record && 'match' === (string) $record->checksum_status,
+				'extension' => Quarantine::in_extension( $path ),
+				'size'      => is_file( $abs ) ? (int) filesize( $abs ) : 0,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Form: move the files of a bulk selection to quarantine.
+	 */
+	public static function handle_quarantine_bulk(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_quarantine_bulk' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
+		$token    = isset( $_POST['bulk'] ) ? sanitize_key( wp_unslash( $_POST['bulk'] ) ) : '';
+		$reason   = isset( $_POST['reason'] ) ? sanitize_textarea_field( wp_unslash( $_POST['reason'] ) ) : '';
+		$verified = ! empty( $_POST['include_verified'] );
+		$folder   = ! empty( $_POST['include_folder'] );
+		$confirm  = ! empty( $_POST['confirm'] );
+		// phpcs:enable
+		$data = get_transient( self::bulk_key( $token ) );
+		$back = self::url(
+			self::PAGE_QUAR,
+			array(
+				'bulk'   => $token,
+				'folder' => $folder ? 1 : 0,
+			)
+		);
+		if ( ! is_array( $data ) ) {
+			self::flash( __( 'This selection has expired. Select the findings again.', 'sentinel-watch' ), 'error' );
+			wp_safe_redirect( self::url( self::PAGE_FINDINGS ) );
+			exit;
+		}
+		if ( ! $confirm ) {
+			self::flash( __( 'Tick the confirmation box to move the files to quarantine.', 'sentinel-watch' ), 'error' );
+			wp_safe_redirect( $back );
+			exit;
+		}
+		$moved   = 0;
+		$skipped = 0;
+		$failed  = array();
+		foreach ( self::bulk_plan( (array) $data['paths'], (string) $data['component'], $folder ) as $item ) {
+			if ( '' !== $item['refusal'] || ( $item['verified'] && ! $verified ) ) {
+				++$skipped;
+				continue;
+			}
+			$result = Quarantine::place( $item['path'], $reason );
+			if ( $result['ok'] ) {
+				++$moved;
+			} else {
+				$failed[] = $item['path'] . ': ' . $result['message'];
+			}
+		}
+		delete_transient( self::bulk_key( $token ) );
+		/* translators: 1: files moved, 2: files skipped, 3: files that failed. */
+		$message = sprintf( __( '%1$d files moved to quarantine, %2$d skipped, %3$d failed.', 'sentinel-watch' ), $moved, $skipped, count( $failed ) );
+		if ( $failed ) {
+			$message .= ' ' . implode( ' · ', array_slice( $failed, 0, 5 ) );
+		}
+		self::flash( $message, $failed ? 'error' : 'success' );
+		wp_safe_redirect( self::url( self::PAGE_QUAR ) );
+		exit;
+	}
+
+	/**
+	 * Form: restore or delete several quarantine entries.
+	 */
+	public static function handle_quarantine_list_bulk(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_quarantine_list_bulk' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
+		$ids     = isset( $_POST['ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ) : array();
+		$action  = isset( $_POST['list_action'] ) ? sanitize_key( wp_unslash( $_POST['list_action'] ) ) : '';
+		$confirm = ! empty( $_POST['confirm_delete'] );
+		// phpcs:enable
+		if ( 'delete' === $action && ! $confirm ) {
+			self::flash( __( 'Tick the confirmation box to delete the copies permanently.', 'sentinel-watch' ), 'error' );
+			wp_safe_redirect( self::url( self::PAGE_QUAR ) );
+			exit;
+		}
+		$ok     = 0;
+		$failed = array();
+		foreach ( array_filter( $ids ) as $id ) {
+			$result = 'delete' === $action ? Quarantine::delete( $id ) : Quarantine::restore( $id );
+			if ( $result['ok'] ) {
+				++$ok;
+			} else {
+				$failed[] = $result['message'];
+			}
+		}
+		if ( 'delete' === $action ) {
+			/* translators: 1: number done, 2: number failed. */
+			$message = sprintf( __( '%1$d copies deleted permanently, %2$d failed.', 'sentinel-watch' ), $ok, count( $failed ) );
+		} else {
+			/* translators: 1: number done, 2: number failed. */
+			$message = sprintf( __( '%1$d files restored, %2$d failed.', 'sentinel-watch' ), $ok, count( $failed ) );
+		}
+		if ( $failed ) {
+			$message .= ' ' . implode( ' · ', array_slice( array_unique( $failed ), 0, 3 ) );
+		}
+		self::flash( $message, $failed ? 'error' : 'success' );
+		wp_safe_redirect( self::url( self::PAGE_QUAR ) );
+		exit;
+	}
+
+	/**
 	 * Form: restore a quarantined file (one click).
 	 */
 	public static function handle_quarantine_restore(): void {
@@ -388,6 +591,125 @@ final class Admin {
 		$filters = self::filters( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified above.
 		Export::download( $filters );
 		exit;
+	}
+
+	/**
+	 * Read repair options from a request array.
+	 *
+	 * @param array<string,mixed> $src Raw request.
+	 * @return array{kind:string,install:string,keep:string[],create:bool}
+	 */
+	private static function repair_args( array $src ): array {
+		$kind    = isset( $src['repair'] ) && is_scalar( $src['repair'] ) ? sanitize_key( wp_unslash( (string) $src['repair'] ) ) : '';
+		$install = isset( $src['install'] ) && is_scalar( $src['install'] ) ? Paths::normalize( sanitize_text_field( wp_unslash( (string) $src['install'] ) ) ) : '';
+		$keep    = array();
+		foreach ( isset( $src['keep'] ) && is_array( $src['keep'] ) ? wp_unslash( $src['keep'] ) : array() as $name ) {
+			if ( is_scalar( $name ) ) {
+				$keep[] = sanitize_text_field( (string) $name );
+			}
+		}
+		return array(
+			'kind'    => $kind,
+			'install' => $install,
+			'keep'    => $keep,
+			'create'  => ! empty( $src['create'] ),
+		);
+	}
+
+	/**
+	 * Form: run a repair after the confirmation screen.
+	 */
+	public static function handle_repair(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_repair' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
+		$args      = self::repair_args( $_POST );
+		$sha       = isset( $_POST['sha256'] ) ? sanitize_key( wp_unslash( $_POST['sha256'] ) ) : '';
+		$reason    = isset( $_POST['reason'] ) ? sanitize_textarea_field( wp_unslash( $_POST['reason'] ) ) : '';
+		$confirmed = ! empty( $_POST['confirm'] );
+		// phpcs:enable
+		$back = self::url(
+			self::PAGE_REPAIR,
+			array_filter(
+				array(
+					'repair'  => $args['kind'],
+					'install' => $args['install'],
+					'create'  => $args['create'] ? 1 : 0,
+				)
+			)
+		);
+		if ( ! $confirmed ) {
+			self::flash( __( 'Tick the confirmation box first.', 'sentinel-watch' ), 'error' );
+			wp_safe_redirect( $back );
+			exit;
+		}
+		$result = Repair::apply(
+			$args['kind'],
+			$args['install'],
+			$sha,
+			array(
+				'keep'   => $args['keep'],
+				'create' => $args['create'],
+				'reason' => $reason,
+			)
+		);
+		self::flash( $result['message'], $result['ok'] ? 'success' : 'error' );
+		if ( $result['ok'] && Repair::KIND_SALTS === $args['kind'] && '' === $args['install'] ) {
+			// The login cookie is no longer valid: go straight to the login page.
+			wp_safe_redirect( wp_login_url( self::url( self::PAGE_REPAIR ) ) );
+			exit;
+		}
+		wp_safe_redirect( $result['ok'] || ! empty( $result['rolled_back'] ) ? self::url( self::PAGE_REPAIR ) : $back );
+		exit;
+	}
+
+	/**
+	 * Form: put a backup back.
+	 */
+	public static function handle_repair_restore(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_repair_restore' );
+		$id     = isset( $_POST['backup'] ) ? absint( $_POST['backup'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified above.
+		$result = Repair::restore( $id );
+		self::flash( $result['message'], $result['ok'] ? 'success' : 'error' );
+		wp_safe_redirect( self::url( self::PAGE_REPAIR ) );
+		exit;
+	}
+
+	/**
+	 * Repair screen: overview and backups, or the confirmation screen for one repair.
+	 */
+	public static function render_repair(): void {
+		Quarantine::recheck_if_public();
+		$args = self::repair_args( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview.
+		if ( '' !== $args['kind'] ) {
+			self::view(
+				'repair-confirm',
+				array(
+					'args'         => $args,
+					'plan'         => Repair::preview( $args['kind'], $args['install'], $args ),
+					'availability' => Repair::availability(),
+				)
+			);
+			return;
+		}
+		$installs = array();
+		foreach ( Repair::installs() as $install ) {
+			$installs[] = array(
+				'install'  => $install,
+				'config'   => Paths::relative( Repair::target( Repair::KIND_SALTS, $install ) ),
+				'htaccess' => Paths::relative( Repair::target( Repair::KIND_HTACCESS, $install ) ),
+				'has_ht'   => is_file( Repair::target( Repair::KIND_HTACCESS, $install ) ),
+			);
+		}
+		self::view(
+			'repair',
+			array(
+				'installs'     => $installs,
+				'backups'      => Repair::all(),
+				'availability' => Repair::availability(),
+			)
+		);
 	}
 
 	/**
@@ -482,11 +804,31 @@ final class Admin {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view selection.
 		$confirm = isset( $_GET['confirm'] ) ? absint( $_GET['confirm'] ) : 0;
 		Quarantine::recheck_if_public();
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view selection.
+		$bulk   = isset( $_GET['bulk'] ) ? sanitize_key( wp_unslash( $_GET['bulk'] ) ) : '';
+		$folder = ! empty( $_GET['folder'] );
+		// phpcs:enable
+		if ( '' !== $bulk ) {
+			$data = get_transient( self::bulk_key( $bulk ) );
+			self::view(
+				'quarantine-bulk',
+				array(
+					'token'        => $bulk,
+					'expired'      => ! is_array( $data ),
+					'component'    => is_array( $data ) ? (string) $data['component'] : '',
+					'folder'       => $folder,
+					'plan'         => is_array( $data ) ? self::bulk_plan( (array) $data['paths'], (string) $data['component'], $folder ) : array(),
+					'availability' => Quarantine::availability(),
+				)
+			);
+			return;
+		}
 		if ( $confirm ) {
 			$row  = Findings_Repo::get( $confirm );
 			$path = $row ? (string) $row->path : '';
 			$abs  = '' !== $path ? Paths::absolute( $path ) : '';
 			$ids  = '' !== $path ? Findings_Repo::ids_under( $path, false ) : array();
+			$rec  = '' !== $path ? \NalO\SentinelWatch\Storage\Files_Repo::get_by_path( $path ) : null;
 			self::view(
 				'quarantine-confirm',
 				array(
@@ -503,6 +845,7 @@ final class Admin {
 						)
 					)['rows'] : array(),
 					'extension'    => '' !== $path && Quarantine::in_extension( $path ),
+					'verified'     => $rec && 'match' === (string) $rec->checksum_status,
 				)
 			);
 			return;

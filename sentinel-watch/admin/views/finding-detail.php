@@ -11,6 +11,7 @@ use NalO\SentinelWatch\Admin\Admin;
 use NalO\SentinelWatch\Admin\Review_Service;
 use NalO\SentinelWatch\Admin\Ui;
 use NalO\SentinelWatch\Core\Quarantine;
+use NalO\SentinelWatch\Core\Repair;
 use NalO\SentinelWatch\Core\Redactor;
 use NalO\SentinelWatch\Core\Severity;
 use NalO\SentinelWatch\Detection\Rules;
@@ -170,6 +171,58 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 					<p><a class="button" href="<?php echo esc_url( Admin::url( Admin::PAGE_QUAR, array( 'confirm' => (int) $sntw_row->id ) ) ); ?>"><?php esc_html_e( 'Move to quarantine…', 'sentinel-watch' ); ?></a></p>
 				<?php else : ?>
 					<p class="sntw-muted"><?php echo esc_html( $sntw_q_refusal ); ?></p>
+				<?php endif; ?>
+			</section>
+		<?php endif; ?>
+
+		<?php
+		$sntw_r_path    = (string) $sntw_row->path;
+		$sntw_r_folder  = dirname( $sntw_r_path );
+		$sntw_r_folder  = '.' === $sntw_r_folder ? '' : $sntw_r_folder;
+		$sntw_r_install = in_array( $sntw_r_folder, Repair::installs(), true ) ? $sntw_r_folder : null;
+		$sntw_r_kind    = '';
+		if ( '../wp-config.php' === $sntw_r_path ) {
+			$sntw_r_kind    = Repair::KIND_SALTS;
+			$sntw_r_install = '';
+		} elseif ( null !== $sntw_r_install && 'wp-config.php' === basename( $sntw_r_path ) ) {
+			$sntw_r_kind = Repair::KIND_SALTS;
+		} elseif ( null !== $sntw_r_install && '.htaccess' === basename( $sntw_r_path ) ) {
+			$sntw_r_kind = Repair::KIND_HTACCESS;
+		}
+		if ( '' !== $sntw_r_kind && null === $sntw_row->resolved_scan_id ) :
+			?>
+			<section class="sntw-card">
+				<h2 class="sntw-card-title"><?php esc_html_e( 'Repair', 'sentinel-watch' ); ?></h2>
+				<?php if ( Repair::KIND_SALTS === $sntw_r_kind ) : ?>
+					<p><?php esc_html_e( 'After a break-in, new salts make every stolen login cookie worthless. A checked backup is made first.', 'sentinel-watch' ); ?></p>
+					<p><a class="button" href="
+					<?php
+					echo esc_url(
+						Admin::url(
+							Admin::PAGE_REPAIR,
+							array(
+								'repair'  => Repair::KIND_SALTS,
+								'install' => (string) $sntw_r_install,
+							)
+						)
+					);
+					?>
+												"><?php esc_html_e( 'New salts…', 'sentinel-watch' ); ?></a></p>
+				<?php else : ?>
+					<p><?php esc_html_e( 'Put back only the standard WordPress rules. You see every line that goes before you confirm, and a checked backup is made first.', 'sentinel-watch' ); ?></p>
+					<p><a class="button" href="
+					<?php
+					echo esc_url(
+						Admin::url(
+							Admin::PAGE_REPAIR,
+							array(
+								'repair'  => Repair::KIND_HTACCESS,
+								'install' => (string) $sntw_r_install,
+							)
+						)
+					);
+					?>
+												"><?php esc_html_e( 'Clean .htaccess…', 'sentinel-watch' ); ?></a></p>
 				<?php endif; ?>
 			</section>
 		<?php endif; ?>

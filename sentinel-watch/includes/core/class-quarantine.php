@@ -38,6 +38,13 @@ final class Quarantine {
 	public const MAX_SIZE = 33554432;
 
 	/**
+	 * Was the web check done in this request?
+	 *
+	 * @var bool
+	 */
+	private static bool $checked_this_request = false;
+
+	/**
 	 * Can quarantine be used on this site? Returns the reason when it cannot.
 	 *
 	 * @return array{ok:bool,code:string,message:string}
@@ -219,8 +226,11 @@ final class Quarantine {
 		if ( '' === $rel || str_contains( $rel, '..' ) || str_starts_with( $rel, '/' ) ) {
 			return __( 'Only files inside the WordPress folder can be quarantined.', 'sentinel-watch' );
 		}
-		if ( 'wp-config.php' === $name || '.htaccess' === $name ) {
-			return __( 'This file is needed for the website to work. Remove the suspicious lines yourself (or ask your host) instead of quarantining the whole file.', 'sentinel-watch' );
+		$folder = dirname( $rel );
+		$folder = '.' === $folder ? '' : $folder;
+		// The main .htaccess of an installation is repaired, not quarantined; one in a sub-folder may go.
+		if ( 'wp-config.php' === $name || ( '.htaccess' === $name && ( '' === $folder || in_array( $folder, Paths::nested_installs(), true ) ) ) ) {
+			return __( 'This file is needed for the website to work. Use Sentinel Watch > Repair (new salts, clean .htaccess) or remove the suspicious lines yourself instead of quarantining the whole file.', 'sentinel-watch' );
 		}
 		if ( 'core' === $origin['source'] ) {
 			return __( 'This is a WordPress core file. Reinstall WordPress via Dashboard > Updates instead; that replaces core files with the official versions.', 'sentinel-watch' );
@@ -267,9 +277,10 @@ final class Quarantine {
 	 * @return array{ok:bool,message:string,id?:int}
 	 */
 	public static function place( string $rel, string $reason = '' ): array {
-		// A folder inside the web root is checked again before every move: server rules can change.
-		if ( self::filesystem() && self::dir_inside_root() ) {
+		// A folder inside the web root is checked again before moving (once per request): server rules can change.
+		if ( ! self::$checked_this_request && self::filesystem() && self::dir_inside_root() ) {
 			self::check_public( self::dir() );
+			self::$checked_this_request = true;
 		}
 		$available = self::availability();
 		if ( ! $available['ok'] ) {

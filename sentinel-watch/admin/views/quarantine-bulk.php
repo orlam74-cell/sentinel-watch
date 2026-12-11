@@ -1,0 +1,154 @@
+<?php
+/**
+ * Confirmation screen before several files are moved to quarantine.
+ *
+ * @package NalO\SentinelWatch
+ *
+ * @var array<string,mixed> $sntw View data.
+ */
+
+use NalO\SentinelWatch\Admin\Admin;
+use NalO\SentinelWatch\Admin\Components;
+use NalO\SentinelWatch\Admin\Ui;
+
+defined( 'ABSPATH' ) || exit;
+
+Ui::out( Ui::header( __( 'Move files to quarantine', 'sentinel-watch' ), __( 'Check what will happen before you confirm. Nothing changes until you press the button.', 'sentinel-watch' ) ) );
+?>
+<p><a href="<?php echo esc_url( Admin::url( Admin::PAGE_FINDINGS ) ); ?>"><?php esc_html_e( '← Back to the findings', 'sentinel-watch' ); ?></a></p>
+<?php
+if ( $sntw['expired'] || ! $sntw['availability']['ok'] ) :
+	?>
+	<section class="sntw-card">
+		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php echo esc_html( $sntw['expired'] ? __( 'This selection has expired. Select the findings again.', 'sentinel-watch' ) : $sntw['availability']['message'] ); ?></span></p>
+	</section>
+	<?php
+	return;
+endif;
+
+$sntw_plan     = $sntw['plan'];
+$sntw_refused  = array_filter( $sntw_plan, static fn( $i ) => '' !== $i['refusal'] );
+$sntw_verified = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && $i['verified'] );
+$sntw_movable  = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && ! $i['verified'] );
+$sntw_ext      = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && $i['extension'] );
+$sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['component'] ] ?? null ) : null;
+?>
+
+<section class="sntw-card">
+	<h2 class="sntw-card-title"><?php esc_html_e( 'Summary', 'sentinel-watch' ); ?></h2>
+	<ul>
+		<li>
+			<?php
+			/* translators: %d: number of files. */
+			echo esc_html( sprintf( _n( '%d file will be moved to quarantine.', '%d files will be moved to quarantine.', count( $sntw_movable ), 'sentinel-watch' ), count( $sntw_movable ) ) );
+			?>
+		</li>
+		<?php if ( $sntw_verified ) : ?>
+			<li>
+				<?php
+				/* translators: %d: number of files. */
+				echo esc_html( sprintf( _n( '%d file matches the official WordPress.org checksum and is skipped, unless you tick the box below.', '%d files match the official WordPress.org checksums and are skipped, unless you tick the box below.', count( $sntw_verified ), 'sentinel-watch' ), count( $sntw_verified ) ) );
+				?>
+			</li>
+		<?php endif; ?>
+		<?php if ( $sntw_refused ) : ?>
+			<li>
+				<?php
+				/* translators: %d: number of files. */
+				echo esc_html( sprintf( _n( '%d file cannot be quarantined and is skipped (see the list).', '%d files cannot be quarantined and are skipped (see the list).', count( $sntw_refused ), 'sentinel-watch' ), count( $sntw_refused ) ) );
+				?>
+			</li>
+		<?php endif; ?>
+	</ul>
+	<?php if ( $sntw_verified ) : ?>
+		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'Files that match the official checksums are exactly the files published on WordPress.org. Findings in them are almost always normal code of that plugin (for example a bundled library). Quarantining them usually breaks the plugin without removing malware.', 'sentinel-watch' ); ?></span></p>
+	<?php endif; ?>
+	<?php if ( $sntw_ext ) : ?>
+		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'Some files belong to a plugin or theme. That plugin or theme may stop working, or break pages, until you restore the files or reinstall it from a trusted source. To remove a whole plugin you trust, deleting and reinstalling it is usually better.', 'sentinel-watch' ); ?></span></p>
+	<?php endif; ?>
+</section>
+
+<section class="sntw-card">
+	<h2 class="sntw-card-title"><?php esc_html_e( 'Files', 'sentinel-watch' ); ?></h2>
+	<div class="sntw-table-wrap">
+		<table class="sntw-table">
+			<thead>
+				<tr>
+					<th scope="col"><?php esc_html_e( 'File', 'sentinel-watch' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Size', 'sentinel-watch' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'What happens', 'sentinel-watch' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( array_slice( $sntw_plan, 0, 500 ) as $sntw_item ) : ?>
+					<tr>
+						<td class="sntw-path"><code><?php echo esc_html( $sntw_item['path'] ); ?></code><?php echo $sntw_item['finding'] ? '' : ' <span class="sntw-row-meta">' . esc_html__( 'no finding', 'sentinel-watch' ) . '</span>'; ?></td>
+						<td><?php echo esc_html( size_format( (int) $sntw_item['size'], 1 ) ); ?></td>
+						<td>
+							<?php
+							if ( '' !== $sntw_item['refusal'] ) {
+								echo esc_html( __( 'Skipped:', 'sentinel-watch' ) . ' ' . $sntw_item['refusal'] );
+							} elseif ( $sntw_item['verified'] ) {
+								esc_html_e( 'Skipped unless ticked: matches the official checksum', 'sentinel-watch' );
+							} else {
+								esc_html_e( 'Moved to quarantine', 'sentinel-watch' );
+							}
+							?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+	</div>
+	<?php if ( count( $sntw_plan ) > 500 ) : ?>
+		<p class="sntw-row-meta">
+			<?php
+			/* translators: %d: number of files not shown. */
+			echo esc_html( sprintf( __( 'And %d more files.', 'sentinel-watch' ), count( $sntw_plan ) - 500 ) );
+			?>
+		</p>
+	<?php endif; ?>
+</section>
+
+<section class="sntw-card">
+	<h2 class="sntw-card-title"><?php esc_html_e( 'Confirm', 'sentinel-watch' ); ?></h2>
+	<?php if ( $sntw_comp && ! $sntw['folder'] ) : ?>
+		<p>
+			<a class="button" href="
+			<?php
+			echo esc_url(
+				Admin::url(
+					Admin::PAGE_QUAR,
+					array(
+						'bulk'   => $sntw['token'],
+						'folder' => 1,
+					)
+				)
+			);
+			?>
+									">
+				<?php
+				/* translators: %s: plugin or theme. */
+				echo esc_html( sprintf( __( 'Also include the files without findings of %s…', 'sentinel-watch' ), Components::label( $sntw_comp ) ) );
+				?>
+			</a>
+		</p>
+	<?php endif; ?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="sntw_quarantine_bulk">
+		<input type="hidden" name="bulk" value="<?php echo esc_attr( $sntw['token'] ); ?>">
+		<?php if ( $sntw['folder'] ) : ?>
+			<input type="hidden" name="include_folder" value="1">
+		<?php endif; ?>
+		<?php wp_nonce_field( 'sntw_quarantine_bulk' ); ?>
+		<p>
+			<label for="sntw-qb-reason"><?php esc_html_e( 'Reason (optional, stored in the review log)', 'sentinel-watch' ); ?></label>
+			<textarea id="sntw-qb-reason" name="reason" rows="2" class="large-text" maxlength="1000"></textarea>
+		</p>
+		<?php if ( $sntw_verified ) : ?>
+			<p><label><input type="checkbox" name="include_verified" value="1"> <?php esc_html_e( 'Also quarantine the files that match the official checksums (not recommended).', 'sentinel-watch' ); ?></label></p>
+		<?php endif; ?>
+		<p><label><input type="checkbox" name="confirm" value="1" required> <?php esc_html_e( 'I understand that these files are removed from the website and kept in quarantine.', 'sentinel-watch' ); ?></label></p>
+		<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Move files to quarantine', 'sentinel-watch' ); ?></button></p>
+	</form>
+</section>

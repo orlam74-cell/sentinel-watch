@@ -37,6 +37,7 @@ final class Registry {
 				new Htaccess_Scanner(),
 				new Config_Scanner(),
 				new Rest_Api_Scanner(),
+				new Plugins_Scanner(),
 			);
 			/**
 			 * Filter the scan modules. Each must implement Scanner_Interface.

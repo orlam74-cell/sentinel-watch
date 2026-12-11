@@ -382,6 +382,34 @@ final class Findings_Repo {
 	}
 
 	/**
+	 * Ids of all findings that match the filters (for "select all matching").
+	 *
+	 * @param array<string,mixed> $args Filters.
+	 * @param int                 $max  Upper limit.
+	 * @return int[]
+	 */
+	public static function ids_matching( array $args, int $max = 5000 ): array {
+		global $wpdb;
+		$table                      = esc_sql( Schema::table( 'findings' ) );
+		list( $where_sql, $params ) = self::build_where( $args );
+		$params[]                   = $max;
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- WHERE parts use placeholders.
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT f.id FROM {$table} f WHERE {$where_sql} ORDER BY f.id LIMIT %d", $params ) ) );
+	}
+
+	/**
+	 * Distinct paths of unresolved findings.
+	 *
+	 * @return string[]
+	 */
+	public static function open_paths(): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- fixed table name.
+		return (array) $wpdb->get_col( "SELECT DISTINCT path FROM {$table} WHERE resolved_scan_id IS NULL AND path NOT LIKE '/%'" );
+	}
+
+	/**
 	 * Build a WHERE clause from filters.
 	 *
 	 * @param array<string,mixed> $args Filters.
@@ -445,6 +473,14 @@ final class Findings_Repo {
 		if ( ! empty( $args['search'] ) ) {
 			$where[]  = 'f.path LIKE %s';
 			$params[] = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
+		}
+		if ( ! empty( $args['prefixes'] ) && is_array( $args['prefixes'] ) ) {
+			$or = array();
+			foreach ( $args['prefixes'] as $prefix ) {
+				$or[]     = 'f.path LIKE %s';
+				$params[] = $wpdb->esc_like( rtrim( (string) $prefix, '/' ) . '/' ) . '%';
+			}
+			$where[] = '( ' . implode( ' OR ', $or ) . ' )';
 		}
 		if ( ! empty( $args['ids'] ) && is_array( $args['ids'] ) ) {
 			$ids     = array_map( 'intval', $args['ids'] );

@@ -12,7 +12,10 @@ use NalO\SentinelWatch\Admin\Review_Service;
 use NalO\SentinelWatch\Admin\Ui;
 use NalO\SentinelWatch\Core\Baseline;
 use NalO\SentinelWatch\Core\Lock;
+use NalO\SentinelWatch\Core\Paths;
 use NalO\SentinelWatch\Core\Quarantine;
+use NalO\SentinelWatch\Core\Redactor;
+use NalO\SentinelWatch\Core\Repair;
 use NalO\SentinelWatch\Core\Scan_Runner;
 use NalO\SentinelWatch\Core\Score;
 use NalO\SentinelWatch\Core\Severity;
@@ -354,8 +357,8 @@ final class Cli {
 	 *   - delete
 	 * ---
 	 *
-	 * [<id>]
-	 * : Finding id for add; quarantine id for restore and delete.
+	 * [<id>...]
+	 * : One or more finding ids for add; quarantine ids for restore and delete.
 	 *
 	 * [--reason=<reason>]
 	 * : Reason stored in the review log.
@@ -377,6 +380,7 @@ final class Cli {
 	 *
 	 *     wp sentinel-watch quarantine list
 	 *     wp sentinel-watch quarantine add 42 --reason="Unknown file" --yes
+	 *     wp sentinel-watch quarantine add 42 43 57 --yes
 	 *     wp sentinel-watch quarantine restore 3
 	 *     wp sentinel-watch quarantine delete 3 --yes
 	 *
@@ -385,7 +389,6 @@ final class Cli {
 	 */
 	public function quarantine( array $args, array $assoc_args ): void {
 		$action = $args[0] ?? 'list';
-		$id     = isset( $args[1] ) ? absint( $args[1] ) : 0;
 		$reason = sanitize_textarea_field( (string) ( $assoc_args['reason'] ?? '' ) );
 		if ( 'list' === $action ) {
 			$rows = array();
@@ -402,31 +405,191 @@ final class Cli {
 			\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'path', 'status', 'size', 'sha256', 'created' ) );
 			return;
 		}
-		if ( ! $id ) {
+		$ids = array_values( array_unique( array_filter( array_map( 'absint', array_slice( $args, 1 ) ) ) ) );
+		if ( ! $ids ) {
 			\WP_CLI::error( 'Give an id.' );
 		}
+
+		// Work out what each id points at before asking anything.
+		$targets = array();
+		foreach ( $ids as $id ) {
+			if ( 'add' === $action ) {
+				$finding = Findings_Repo::get( $id );
+				if ( ! $finding ) {
+					\WP_CLI::error( sprintf( 'Finding %d not found.', $id ) );
+				}
+				$path = (string) $finding->path;
+				if ( isset( $targets[ $path ] ) ) {
+					continue; // Several findings can point at one file.
+				}
+				$refusal = Quarantine::refusal( $path );
+				if ( '' !== $refusal ) {
+					\WP_CLI::error( $path . ': ' . $refusal );
+				}
+				$targets[ $path ] = $id;
+			} else {
+				$row               = Quarantine::get( $id );
+				$label             = $row ? (string) $row->path . ' #' . $id : '#' . $id;
+				$targets[ $label ] = $id;
+			}
+		}
+
+		$names = implode( ', ', array_keys( $targets ) );
 		if ( 'add' === $action ) {
-			$finding = Findings_Repo::get( $id );
-			if ( ! $finding ) {
-				\WP_CLI::error( sprintf( 'Finding %d not found.', $id ) );
+			\WP_CLI::confirm( sprintf( 'Move %s to quarantine? It is removed from the website and can be restored later.', $names ), $assoc_args );
+		} elseif ( 'delete' === $action ) {
+			\WP_CLI::confirm( sprintf( 'Delete the quarantine copy of %s permanently? It cannot be restored afterwards.', $names ), $assoc_args );
+		}
+
+		$failed = 0;
+		foreach ( $targets as $label => $id ) {
+			if ( 'add' === $action ) {
+				$result = Quarantine::place( (string) $label, $reason );
+			} elseif ( 'restore' === $action ) {
+				$result = Quarantine::restore( $id, $reason );
+			} else {
+				$result = Quarantine::delete( $id, $reason );
 			}
-			$refusal = Quarantine::refusal( (string) $finding->path );
-			if ( '' !== $refusal ) {
-				\WP_CLI::error( $refusal );
+			if ( $result['ok'] ) {
+				\WP_CLI::success( $result['message'] );
+			} else {
+				++$failed;
+				\WP_CLI::warning( $label . ': ' . $result['message'] );
 			}
-			\WP_CLI::confirm( sprintf( 'Move %s to quarantine? It is removed from the website and can be restored later.', (string) $finding->path ), $assoc_args );
-			$result = Quarantine::place( (string) $finding->path, $reason );
-		} elseif ( 'restore' === $action ) {
-			$result = Quarantine::restore( $id, $reason );
+		}
+		if ( $failed ) {
+			\WP_CLI::error( sprintf( '%1$d of %2$d failed.', $failed, count( $targets ) ) );
+		}
+	}
+
+	/**
+	 * Repairs that change a configuration file: new salts in wp-config.php or a clean .htaccess.
+	 * A checked backup is always made first; on a server error afterwards the backup is put back.
+	 * Salt values are never printed.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <action>
+	 * : What to do.
+	 * ---
+	 * options:
+	 *   - salts
+	 *   - htaccess
+	 *   - backups
+	 *   - restore
+	 * ---
+	 *
+	 * [<id>]
+	 * : Backup id for restore.
+	 *
+	 * [--install=<folder>]
+	 * : Nested installation folder (default: the main site).
+	 *
+	 * [--keep=<blocks>]
+	 * : Comma-separated names of plugin blocks to keep in .htaccess (for example LiteSpeed).
+	 *
+	 * [--create]
+	 * : Create .htaccess when it does not exist.
+	 *
+	 * [--dry-run]
+	 * : Only show what would change.
+	 *
+	 * [--reason=<reason>]
+	 * : Reason stored in the review log.
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * [--format=<format>]
+	 * : Output format for backups.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - json
+	 *   - csv
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp sentinel-watch repair salts --yes
+	 *     wp sentinel-watch repair htaccess --install=staging --keep=LiteSpeed --yes
+	 *     wp sentinel-watch repair backups
+	 *     wp sentinel-watch repair restore 2 --yes
+	 *
+	 * @param array<int,string>    $args       Positional args.
+	 * @param array<string,string> $assoc_args Options.
+	 */
+	public function repair( array $args, array $assoc_args ): void {
+		$action  = $args[0] ?? '';
+		$install = Paths::normalize( (string) ( $assoc_args['install'] ?? '' ) );
+		$options = array(
+			'keep'   => array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $assoc_args['keep'] ?? '' ) ) ) ) ),
+			'create' => ! empty( $assoc_args['create'] ),
+			'reason' => sanitize_textarea_field( (string) ( $assoc_args['reason'] ?? '' ) ),
+		);
+		if ( 'backups' === $action ) {
+			$rows = array();
+			foreach ( Repair::all() as $row ) {
+				$rows[] = array(
+					'id'            => (int) $row->id,
+					'kind'          => (string) $row->kind,
+					'path'          => (string) $row->path,
+					'status'        => (string) $row->status,
+					'sha256_before' => (string) $row->sha256_before,
+					'sha256_after'  => (string) $row->sha256_after,
+					'created'       => (string) $row->created_at,
+				);
+			}
+			\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'kind', 'path', 'status', 'sha256_before', 'sha256_after', 'created' ) );
+			return;
+		}
+		if ( 'restore' === $action ) {
+			$id  = absint( $args[1] ?? 0 );
+			$row = Repair::get( $id );
+			if ( ! $row ) {
+				\WP_CLI::error( sprintf( 'Backup %d not found.', $id ) );
+			}
+			\WP_CLI::confirm( sprintf( 'Put the previous version of %s back?', (string) $row->path ), $assoc_args );
+			$result = Repair::restore( $id, $options['reason'] );
+			$result['ok'] ? \WP_CLI::success( $result['message'] ) : \WP_CLI::error( $result['message'] );
+			return;
+		}
+		$available = Repair::availability();
+		if ( ! $available['ok'] ) {
+			\WP_CLI::error( $available['message'] );
+		}
+		$plan = Repair::preview( $action, $install, $options );
+		if ( ! $plan['ok'] ) {
+			\WP_CLI::error( (string) $plan['message'] );
+		}
+		\WP_CLI::log( 'File: ' . $plan['path'] . ' (SHA-256 ' . ( '' !== $plan['sha256'] ? $plan['sha256'] : 'new file' ) . ')' );
+		if ( Repair::KIND_SALTS === $action ) {
+			foreach ( $plan['keys'] as $key => $how ) {
+				\WP_CLI::log( sprintf( '  %-17s %s  (%s)', $key, Redactor::MASK, 'add' === $how ? 'added' : 'new value' ) );
+			}
+			\WP_CLI::log( 'Everyone logged in to this installation will be logged out.' );
 		} else {
-			$row = Quarantine::get( $id );
-			\WP_CLI::confirm( sprintf( 'Delete the quarantine copy of %s permanently? It cannot be restored afterwards.', $row ? (string) $row->path : '#' . $id ), $assoc_args );
-			$result = Quarantine::delete( $id, $reason );
+			foreach ( $plan['blocks'] as $block ) {
+				\WP_CLI::log( sprintf( '  Block "%s" (%d lines): %s', $block['name'], $block['lines'], $block['kept'] ? 'kept' : 'removed' ) );
+			}
+			foreach ( $plan['diff'] as $op ) {
+				if ( ' ' !== $op['type'] ) {
+					\WP_CLI::log( $op['type'] . ' ' . $op['text'] );
+				}
+			}
+			if ( $plan['same'] ) {
+				\WP_CLI::success( 'The file already contains exactly these rules. Nothing to do.' );
+				return;
+			}
 		}
-		if ( ! $result['ok'] ) {
-			\WP_CLI::error( $result['message'] );
+		if ( ! empty( $assoc_args['dry-run'] ) ) {
+			\WP_CLI::success( 'Dry run: nothing was changed.' );
+			return;
 		}
-		\WP_CLI::success( $result['message'] );
+		\WP_CLI::confirm( sprintf( 'Change %s now? A backup is made first.', (string) $plan['path'] ), $assoc_args );
+		$result = Repair::apply( $action, $install, (string) $plan['sha256'], $options );
+		$result['ok'] ? \WP_CLI::success( $result['message'] ) : \WP_CLI::error( $result['message'] );
 	}
 
 	/**

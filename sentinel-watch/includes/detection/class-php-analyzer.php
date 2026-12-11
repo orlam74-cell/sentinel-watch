@@ -31,6 +31,11 @@ final class Php_Analyzer {
 	/**
 	 * Functions that run operating system commands.
 	 */
+	/**
+	 * Hooks that change which plugins the plugin list shows.
+	 */
+	public const PLUGIN_LIST_HOOKS = array( 'all_plugins', 'show_advanced_plugins', 'pre_current_active_plugins' );
+
 	public const EXEC = array( 'system', 'exec', 'shell_exec', 'passthru', 'popen', 'proc_open', 'pcntl_exec', 'expect_popen' );
 
 	/**
@@ -521,6 +526,13 @@ final class Php_Analyzer {
 		$line  = $this->t[ $i ][2];
 		$open  = $i + 1;
 		$close = $this->match_paren( $open );
+
+		if ( in_array( $name, array( 'add_filter', 'add_action' ), true ) ) {
+			$first = $this->next( $i + 1 );
+			if ( $first && T_CONSTANT_ENCAPSED_STRING === $first[0] && in_array( strtolower( trim( (string) $first[1], '\'"' ) ), self::PLUGIN_LIST_HOOKS, true ) ) {
+				$this->signal( 'php.hides_plugins', Severity::HIGH, $line );
+			}
+		}
 
 		if ( in_array( $name, self::DECODERS, true ) ) {
 			++$this->facts['decode_calls'];
