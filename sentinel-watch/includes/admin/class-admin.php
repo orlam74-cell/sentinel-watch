@@ -53,6 +53,7 @@ final class Admin {
 		add_action( 'admin_post_sntw_quarantine_list_bulk', array( self::class, 'handle_quarantine_list_bulk' ) );
 		add_action( 'admin_post_sntw_repair', array( self::class, 'handle_repair' ) );
 		add_action( 'admin_post_sntw_repair_restore', array( self::class, 'handle_repair_restore' ) );
+		add_action( 'admin_post_sntw_hide_users', array( self::class, 'handle_hide_users' ) );
 		add_action( 'admin_post_sntw_component_added', array( self::class, 'handle_component_added' ) );
 		add_action( 'admin_post_sntw_update_check', array( self::class, 'handle_update_check' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( SNTW_FILE ), array( self::class, 'action_links' ) );
@@ -490,6 +491,17 @@ final class Admin {
 	 */
 	private static function bulk_plan( array $paths, string $component, bool $include_folder ): array {
 		$list = array_fill_keys( $paths, true );
+		// A finding about a whole folder (for example a plugin): add the files in it that have a finding.
+		foreach ( $paths as $path ) {
+			$abs = Paths::absolute( (string) $path );
+			if ( is_dir( $abs ) && ! is_link( $abs ) ) {
+				foreach ( Findings_Repo::open_paths_under( (string) $path ) as $inner ) {
+					if ( ! isset( $list[ $inner ] ) && is_file( Paths::absolute( $inner ) ) ) {
+						$list[ $inner ] = true;
+					}
+				}
+			}
+		}
 		if ( $include_folder && '' !== $component ) {
 			foreach ( array_keys( \NalO\SentinelWatch\Storage\Files_Repo::hashes_under( $component ) ) as $path ) {
 				$list[ (string) $path ] = false;
@@ -508,6 +520,7 @@ final class Admin {
 				'verified'  => $record && 'match' === (string) $record->checksum_status,
 				'extension' => Quarantine::in_extension( $path ),
 				'size'      => is_file( $abs ) ? (int) filesize( $abs ) : 0,
+				'is_dir'    => is_dir( $abs ) && ! is_link( $abs ),
 			);
 		}
 		return $out;
@@ -675,7 +688,8 @@ final class Admin {
 		return array(
 			'kind'    => $kind,
 			'install' => $install,
-			'keep'    => $keep,
+			// Without an explicit choice, the plan keeps clean plugin blocks (see Repair::htaccess_plan()).
+			'keep'    => ! empty( $src['chosen'] ) ? $keep : null,
 			'create'  => ! empty( $src['create'] ),
 		);
 	}
@@ -724,6 +738,27 @@ final class Admin {
 			exit;
 		}
 		wp_safe_redirect( $result['ok'] || ! empty( $result['rolled_back'] ) ? self::url( self::PAGE_REPAIR ) : $back );
+		exit;
+	}
+
+	/**
+	 * Form: hide usernames from visitors, or make them visible again.
+	 */
+	public static function handle_hide_users(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_hide_users' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
+		$on        = ! empty( $_POST['on'] );
+		$confirmed = ! empty( $_POST['confirm'] );
+		$reason    = isset( $_POST['reason'] ) ? sanitize_textarea_field( wp_unslash( $_POST['reason'] ) ) : '';
+		// phpcs:enable
+		if ( ! $confirmed ) {
+			self::flash( __( 'Tick the confirmation box first.', 'sentinel-watch' ), 'error' );
+		} else {
+			$result = \NalO\SentinelWatch\Core\Hardening::set_hide_users( $on, $reason );
+			self::flash( $result['message'], $result['ok'] ? 'success' : 'error' );
+		}
+		wp_safe_redirect( self::url( self::PAGE_REPAIR ) . '#sntw-hide-users' );
 		exit;
 	}
 

@@ -101,10 +101,11 @@ endif;
 				<?php if ( $sntw_args['create'] ) : ?>
 					<input type="hidden" name="create" value="1">
 				<?php endif; ?>
+				<input type="hidden" name="chosen" value="1">
 				<fieldset>
-					<legend><?php esc_html_e( 'Blocks written by plugins. Ticked blocks are kept; the plugin writes an unticked block again when you press Save in its settings.', 'sentinel-watch' ); ?></legend>
+					<legend><?php esc_html_e( 'Blocks written by plugins. Ticked blocks are kept; the plugin writes an unticked block again when you press Save in its settings. Complete blocks without a finding are ticked by default.', 'sentinel-watch' ); ?></legend>
 					<?php foreach ( $sntw_plan['blocks'] as $sntw_block ) : ?>
-						<label class="sntw-block-option"><input type="checkbox" name="keep[]" value="<?php echo esc_attr( $sntw_block['name'] ); ?>" <?php checked( $sntw_block['kept'] ); ?>> <code># BEGIN <?php echo esc_html( $sntw_block['name'] ); ?></code> (<?php echo esc_html( sprintf( /* translators: %d: number of lines. */ _n( '%d line', '%d lines', (int) $sntw_block['lines'], 'sentinel-watch' ), (int) $sntw_block['lines'] ) ); ?>)</label><br>
+						<label class="sntw-block-option"><input type="checkbox" name="keep[]" value="<?php echo esc_attr( $sntw_block['name'] ); ?>" <?php checked( $sntw_block['kept'] ); ?>> <code># BEGIN <?php echo esc_html( $sntw_block['name'] ); ?></code> (<?php echo esc_html( sprintf( /* translators: %d: number of lines. */ _n( '%d line', '%d lines', (int) $sntw_block['lines'], 'sentinel-watch' ), (int) $sntw_block['lines'] ) ); ?>)<?php echo ! empty( $sntw_block['flagged'] ) ? ' <strong>' . esc_html__( 'contains a line with a finding', 'sentinel-watch' ) . '</strong>' : ''; ?></label><br>
 					<?php endforeach; ?>
 				</fieldset>
 				<p><button type="submit" class="button"><?php esc_html_e( 'Update preview', 'sentinel-watch' ); ?></button></p>
@@ -160,7 +161,8 @@ endif;
 			<?php if ( $sntw_args['create'] ) : ?>
 				<input type="hidden" name="create" value="1">
 			<?php endif; ?>
-			<?php foreach ( $sntw_args['keep'] as $sntw_keep ) : ?>
+			<input type="hidden" name="chosen" value="1">
+			<?php foreach ( (array) ( $sntw_plan['keep'] ?? array() ) as $sntw_keep ) : ?>
 				<input type="hidden" name="keep[]" value="<?php echo esc_attr( $sntw_keep ); ?>">
 			<?php endforeach; ?>
 			<?php wp_nonce_field( 'sntw_repair' ); ?>

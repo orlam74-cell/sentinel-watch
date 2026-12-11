@@ -91,6 +91,25 @@ Ui::out( Ui::header( __( 'Repair', 'sentinel-watch' ), __( 'Two repairs that cha
 	</div>
 </section>
 
+<section class="sntw-card" id="sntw-hide-users">
+	<h2 class="sntw-card-title"><?php esc_html_e( 'Hide usernames from visitors', 'sentinel-watch' ); ?></h2>
+	<?php $sntw_hidden = \NalO\SentinelWatch\Core\Hardening::hide_users(); ?>
+	<p>
+		<?php Ui::out( Ui::icon( $sntw_hidden ? 'check' : 'info' ) ); ?>
+		<strong><?php echo esc_html( $sntw_hidden ? __( 'On: usernames are hidden from visitors.', 'sentinel-watch' ) : __( 'Off: standard WordPress behaviour.', 'sentinel-watch' ) ); ?></strong>
+	</p>
+	<p class="sntw-muted"><?php esc_html_e( 'For visitors who are not logged in, this removes the user list from the REST API (/wp-json/wp/v2/users), answers ?author=1 links with "not found" and leaves users out of the XML sitemap. Logged-in users, the block editor and author pages with a normal link keep working. No file is changed: switch it off here, or deactivate Sentinel Watch, and everything works as before.', 'sentinel-watch' ); ?></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="sntw_hide_users">
+		<input type="hidden" name="on" value="<?php echo $sntw_hidden ? '0' : '1'; ?>">
+		<?php wp_nonce_field( 'sntw_hide_users' ); ?>
+		<p><label><input type="checkbox" name="confirm" value="1" required> <?php echo esc_html( $sntw_hidden ? __( 'I want usernames to be visible again.', 'sentinel-watch' ) : __( 'I understand that visitors can no longer see usernames via these routes.', 'sentinel-watch' ) ); ?></label></p>
+		<p><label for="sntw-hide-reason"><?php esc_html_e( 'Reason (optional, stored in the review log)', 'sentinel-watch' ); ?></label><br>
+		<input type="text" class="regular-text" id="sntw-hide-reason" name="reason" maxlength="500"></p>
+		<p><button type="submit" class="button <?php echo $sntw_hidden ? '' : 'button-primary'; ?>"><?php echo esc_html( $sntw_hidden ? __( 'Make usernames visible again', 'sentinel-watch' ) : __( 'Hide usernames from visitors', 'sentinel-watch' ) ); ?></button></p>
+	</form>
+</section>
+
 <section class="sntw-card">
 	<h2 class="sntw-card-title"><?php esc_html_e( 'Backups', 'sentinel-watch' ); ?></h2>
 	<?php if ( ! $sntw['backups'] ) : ?>

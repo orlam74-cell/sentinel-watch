@@ -156,10 +156,13 @@ final class Repair {
 			$out['can_create'] = true;
 			return $out;
 		}
-		$plan           = self::htaccess_plan( $content, $install, (array) ( $options['keep'] ?? array() ) );
+		$flagged        = self::flagged_lines( $install );
+		$keep           = isset( $options['keep'] ) && is_array( $options['keep'] ) ? $options['keep'] : null;
+		$plan           = self::htaccess_plan( $content, $install, $keep, $flagged );
 		$out['blocks']  = $plan['blocks'];
+		$out['keep']    = $plan['keep'];
 		$out['diff']    = \NalO\SentinelWatch\Admin\Diff::lines( $content, $plan['new'] );
-		$out['flagged'] = self::flagged_lines( $install );
+		$out['flagged'] = $flagged;
 		$out['new']     = $plan['new'];
 		$out['same']    = $plan['new'] === $content;
 		$out['ok']      = true;
@@ -256,7 +259,7 @@ final class Repair {
 				'status'        => self::STATUS_APPLIED,
 				'user_id'       => get_current_user_id(),
 				'created_at'    => $now,
-				'note'          => self::KIND_HTACCESS === $kind ? wp_json_encode( array( 'kept' => array_values( (array) ( $options['keep'] ?? array() ) ) ) ) : '',
+				'note'          => self::KIND_HTACCESS === $kind ? wp_json_encode( array( 'kept' => array_values( (array) ( $plan['keep'] ?? array() ) ) ) ) : '',
 			)
 		);
 		$id = (int) $wpdb->insert_id;
@@ -309,7 +312,7 @@ final class Repair {
 				'install'       => $install,
 				'sha256_before' => $plan['exists'] ? $expected : '',
 				'sha256_after'  => hash( 'sha256', $new ),
-				'kept_blocks'   => self::KIND_HTACCESS === $kind ? array_values( (array) ( $options['keep'] ?? array() ) ) : array(),
+				'kept_blocks'   => self::KIND_HTACCESS === $kind ? array_values( (array) ( $plan['keep'] ?? array() ) ) : array(),
 			)
 		);
 		return array(
@@ -656,35 +659,44 @@ final class Repair {
 	/**
 	 * Plan for a clean .htaccess.
 	 *
-	 * @param string   $content Current content.
-	 * @param string   $install Install folder.
-	 * @param string[] $keep    Marker block names to keep.
-	 * @return array{blocks:array<int,array{name:string,lines:int,kept:bool}>,new:string}
+	 * @param string        $content Current content.
+	 * @param string        $install Install folder.
+	 * @param string[]|null $keep    Marker block names to keep; null keeps every complete block
+	 *                               without a line that has an open finding.
+	 * @param int[]         $flagged Line numbers (1-based) with an open finding.
+	 * @return array{blocks:array<int,array{name:string,lines:int,kept:bool,flagged:bool}>,new:string,keep:string[]}
 	 */
-	public static function htaccess_plan( string $content, string $install, array $keep ): array {
+	public static function htaccess_plan( string $content, string $install, ?array $keep, array $flagged = array() ): array {
 		$lines  = '' === $content ? array() : preg_split( "/\r\n|\n|\r/", rtrim( $content, "\r\n" ) );
 		$blocks = array();
 		$kept   = array();
 		$open   = null;
 		$buffer = array();
-		foreach ( $lines as $line ) {
+		$start  = 0;
+		$names  = array();
+		foreach ( $lines as $index => $line ) {
 			if ( null === $open && preg_match( '/^\s*#\s*BEGIN\s+(.+?)\s*$/', $line, $m ) ) {
 				$open   = $m[1];
 				$buffer = array( $line );
+				$start  = $index + 1;
 				continue;
 			}
 			if ( null !== $open ) {
 				$buffer[] = $line;
 				if ( preg_match( '/^\s*#\s*END\s+' . preg_quote( $open, '/' ) . '\s*$/', $line ) ) {
 					if ( 'WordPress' !== $open ) {
-						$is_kept  = in_array( $open, $keep, true );
+						$end      = $index + 1;
+						$has_flag = (bool) array_filter( $flagged, static fn( $n ) => (int) $n >= $start && (int) $n <= $end );
+						$is_kept  = null === $keep ? ! $has_flag : in_array( $open, $keep, true );
 						$blocks[] = array(
-							'name'  => $open,
-							'lines' => count( $buffer ),
-							'kept'  => $is_kept,
+							'name'    => $open,
+							'lines'   => count( $buffer ),
+							'kept'    => $is_kept,
+							'flagged' => $has_flag,
 						);
 						if ( $is_kept ) {
-							$kept[] = implode( "\n", $buffer );
+							$kept[]  = implode( "\n", $buffer );
+							$names[] = $open;
 						}
 					}
 					$open = null;
@@ -698,6 +710,7 @@ final class Repair {
 		return array(
 			'blocks' => $blocks,
 			'new'    => $new,
+			'keep'   => $names,
 		);
 	}
 
@@ -712,7 +725,7 @@ final class Repair {
 		$path  = '' === $install ? '.htaccess' : $install . '/.htaccess';
 		$table = esc_sql( Schema::table( 'findings' ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- own table.
-		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT line FROM {$table} WHERE path = %s AND resolved_scan_id IS NULL AND line > 0", $path ) ) );
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT line FROM {$table} WHERE path = %s AND status = 'open' AND resolved_scan_id IS NULL AND line > 0", $path ) ) );
 	}
 
 	/**

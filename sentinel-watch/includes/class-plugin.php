@@ -10,6 +10,7 @@ namespace NalO\SentinelWatch;
 use NalO\SentinelWatch\Admin\Admin;
 use NalO\SentinelWatch\Admin\Rest_Controller;
 use NalO\SentinelWatch\Cli\Cli;
+use NalO\SentinelWatch\Core\Hardening;
 use NalO\SentinelWatch\Core\Scan_Runner;
 use NalO\SentinelWatch\Core\Scheduler;
 use NalO\SentinelWatch\Core\Updater;
@@ -53,6 +54,7 @@ final class Plugin {
 		Scheduler::register();
 		Updates_Tracker::register();
 		Updater::register();
+		Hardening::register();
 
 		add_action( 'rest_api_init', array( Rest_Controller::class, 'register_routes' ) );
 

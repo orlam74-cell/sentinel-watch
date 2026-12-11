@@ -579,6 +579,8 @@ final class Cli {
 
 	/**
 	 * Repairs that change a configuration file: new salts in wp-config.php or a clean .htaccess.
+	 * Also hide-users / show-users: hide usernames from visitors who are not logged in (REST API,
+	 * ?author= links, user sitemap). That is a setting; no file changes.
 	 * A checked backup is always made first; on a server error afterwards the backup is put back.
 	 * Salt values are never printed.
 	 *
@@ -592,6 +594,8 @@ final class Cli {
 	 *   - htaccess
 	 *   - backups
 	 *   - restore
+	 *   - hide-users
+	 *   - show-users
 	 * ---
 	 *
 	 * [<id>]
@@ -601,7 +605,7 @@ final class Cli {
 	 * : Nested installation folder (default: the main site).
 	 *
 	 * [--keep=<blocks>]
-	 * : Comma-separated names of plugin blocks to keep in .htaccess (for example LiteSpeed).
+	 * : Comma-separated names of plugin blocks to keep in .htaccess (for example LSCACHE). Without it, complete plugin blocks without a finding are kept; give --keep= to keep none.
 	 *
 	 * [--create]
 	 * : Create .htaccess when it does not exist.
@@ -631,6 +635,7 @@ final class Cli {
 	 *     wp sentinel-watch repair htaccess --install=staging --keep=LiteSpeed --yes
 	 *     wp sentinel-watch repair backups
 	 *     wp sentinel-watch repair restore 2 --yes
+	 *     wp sentinel-watch repair hide-users --yes
 	 *
 	 * @param array<int,string>    $args       Positional args.
 	 * @param array<string,string> $assoc_args Options.
@@ -639,7 +644,8 @@ final class Cli {
 		$action  = $args[0] ?? '';
 		$install = Paths::normalize( (string) ( $assoc_args['install'] ?? '' ) );
 		$options = array(
-			'keep'   => array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $assoc_args['keep'] ?? '' ) ) ) ) ),
+			// Without --keep, complete plugin blocks without a finding are kept; --keep= keeps none.
+			'keep'   => array_key_exists( 'keep', $assoc_args ) ? array_values( array_filter( array_map( 'trim', explode( ',', (string) $assoc_args['keep'] ) ) ) ) : null,
 			'create' => ! empty( $assoc_args['create'] ),
 			'reason' => sanitize_textarea_field( (string) ( $assoc_args['reason'] ?? '' ) ),
 		);
@@ -657,6 +663,13 @@ final class Cli {
 				);
 			}
 			\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'kind', 'path', 'status', 'sha256_before', 'sha256_after', 'created' ) );
+			return;
+		}
+		if ( 'hide-users' === $action || 'show-users' === $action ) {
+			$on = 'hide-users' === $action;
+			\WP_CLI::confirm( $on ? 'Hide usernames from visitors who are not logged in?' : 'Make usernames visible again as in standard WordPress?', $assoc_args );
+			$result = \NalO\SentinelWatch\Core\Hardening::set_hide_users( $on, $options['reason'] );
+			\WP_CLI::success( $result['message'] );
 			return;
 		}
 		if ( 'restore' === $action ) {

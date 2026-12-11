@@ -209,7 +209,7 @@ final class Rest_Controller {
 		$action  = (string) $request['action'];
 		$install = Paths::normalize( sanitize_text_field( (string) $request['install'] ) );
 		$options = array(
-			'keep'   => array_map( 'sanitize_text_field', array_map( 'strval', (array) $request['keep'] ) ),
+			'keep'   => null === $request['keep'] ? null : array_map( 'sanitize_text_field', array_map( 'strval', (array) $request['keep'] ) ),
 			'create' => true === $request['create'],
 			'reason' => sanitize_textarea_field( (string) $request['reason'] ),
 		);

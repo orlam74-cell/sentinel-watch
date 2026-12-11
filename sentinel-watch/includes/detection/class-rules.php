@@ -558,7 +558,7 @@ final class Rules {
 				__( 'The endpoint wp-json/wp/v2/users lists users with their login slug and ID without logging in. This is standard WordPress behaviour for authors with published posts, but it gives attackers valid user names for password guessing.', 'sentinel-watch' ),
 				__( 'Easier brute-force and phishing attacks on your accounts.', 'sentinel-watch' ),
 				__( 'Open yourdomain/wp-json/wp/v2/users in a private browser window.', 'sentinel-watch' ),
-				__( 'Limit the users endpoint to logged-in users (many security plugins have this option) and use strong passwords with two-factor authentication.', 'sentinel-watch' ),
+				__( 'Use Sentinel Watch > Repair > Hide usernames from visitors (or the same option in another security plugin), rename an account called admin, and use strong passwords with two-factor authentication.', 'sentinel-watch' ),
 				Severity::KIND_VULNERABILITY
 			),
 			'rest.unreachable'            => self::r(

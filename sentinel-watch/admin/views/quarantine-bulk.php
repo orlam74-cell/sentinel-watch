@@ -83,7 +83,7 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 				<?php foreach ( array_slice( $sntw_plan, 0, 500 ) as $sntw_item ) : ?>
 					<tr>
 						<td class="sntw-path"><code><?php echo esc_html( $sntw_item['path'] ); ?></code><?php echo $sntw_item['finding'] ? '' : ' <span class="sntw-row-meta">' . esc_html__( 'no finding', 'sentinel-watch' ) . '</span>'; ?></td>
-						<td><?php echo esc_html( size_format( (int) $sntw_item['size'], 1 ) ); ?></td>
+						<td><?php echo ! empty( $sntw_item['is_dir'] ) ? esc_html__( 'folder', 'sentinel-watch' ) : esc_html( size_format( (int) $sntw_item['size'], 1 ) ); ?></td>
 						<td>
 							<?php
 							if ( '' !== $sntw_item['refusal'] ) {
@@ -98,6 +98,9 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 									} elseif ( 'wp-config.php' === basename( (string) $sntw_item['path'] ) ) {
 										$sntw_rkind = \NalO\SentinelWatch\Core\Repair::KIND_SALTS;
 									}
+								}
+								if ( ! empty( $sntw_item['is_dir'] ) ) {
+									echo ' <a class="button button-small" href="' . esc_url( \NalO\SentinelWatch\Admin\Admin::url( \NalO\SentinelWatch\Admin\Admin::PAGE_COMPS ) ) . '">' . esc_html__( 'Open Plugins and themes', 'sentinel-watch' ) . '</a>';
 								}
 								if ( '' !== $sntw_rkind ) {
 									echo ' <a class="button button-small" href="' . esc_url(

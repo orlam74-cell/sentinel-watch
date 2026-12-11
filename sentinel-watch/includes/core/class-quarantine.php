@@ -247,6 +247,9 @@ final class Quarantine {
 		if ( is_link( $abs ) ) {
 			return __( 'Links are not quarantined.', 'sentinel-watch' );
 		}
+		if ( is_dir( $abs ) ) {
+			return __( 'This is a folder (a whole plugin or theme), not a file. Sentinel Watch quarantines single files: the files in it that have a finding are listed separately. To replace the whole plugin, see Plugins and themes.', 'sentinel-watch' );
+		}
 		if ( ! is_file( $abs ) ) {
 			return __( 'The file no longer exists.', 'sentinel-watch' );
 		}

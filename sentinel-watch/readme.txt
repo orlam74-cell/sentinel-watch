@@ -110,6 +110,10 @@ By default the scan history, baseline and review log are kept, so nothing is los
 * Settings show the result of the last update check (newest version, update available, GitHub not reachable, no release) and a link "Check for updates now".
 * "Check again" under Dashboard > Updates now also asks GitHub again instead of waiting for the cached answer.
 * When a bulk quarantine skips a .htaccess or wp-config.php (of the main or a nested installation), the row links straight to the matching repair for that installation.
+* Clean .htaccess keeps complete plugin blocks (for example LiteSpeed or WP Rocket) by default when no line in them has a finding. Blocks with a finding and loose lines are removed; you can still tick or untick each block.
+* New: Repair > Hide usernames from visitors. For visitors who are not logged in it removes the users routes from the REST API, answers ?author=N with "not found" and leaves users out of the sitemap. A setting, no file changes; switch it off at any time (also `wp sentinel-watch repair hide-users|show-users`).
+* The finding "User names are public via the REST API" shows the address and the visible usernames, with a button to the new switch.
+* Bulk quarantine: a finding about a whole plugin folder no longer shows "The file no longer exists". The folder is explained and skipped, and the files in it that have a finding are added to the list.
 
 = 0.4.0 =
 * New screen Plugins and themes: one verdict per plugin and theme, counts of modified, added and missing files, open findings, advice, and grouping by publisher.

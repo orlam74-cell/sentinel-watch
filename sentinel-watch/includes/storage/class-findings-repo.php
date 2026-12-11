@@ -489,6 +489,20 @@ final class Findings_Repo {
 	}
 
 	/**
+	 * Paths under a folder that have any unresolved open finding.
+	 *
+	 * @param string $prefix Folder (relative).
+	 * @return string[]
+	 */
+	public static function open_paths_under( string $prefix ): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		$like  = $wpdb->esc_like( rtrim( $prefix, '/' ) . '/' ) . '%';
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- own table.
+		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT path FROM {$table} WHERE resolved_scan_id IS NULL AND status = 'open' AND path LIKE %s ORDER BY path LIMIT 5000", $like ) ) );
+	}
+
+	/**
 	 * Build a WHERE clause from filters.
 	 *
 	 * @param array<string,mixed> $args Filters.

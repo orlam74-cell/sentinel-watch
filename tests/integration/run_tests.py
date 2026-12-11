@@ -872,6 +872,57 @@ def t33_repair_htaccess():
                 f'put back exit={back.returncode}, identical to before={restored}; log={sorted(set(log))}')
 
 
+def t38_repair_keeps_clean_blocks():
+    # A nested .htaccess like a real staging copy: a clean cache block, a block with flagged lines, loose lines.
+    content = ('# BEGIN DemoCache\n<IfModule mod_expires.c>\nExpiresActive On\n</IfModule>\n# END DemoCache\n'
+               '# BEGIN OddBlock\nAddHandler cgi-script .cgi\nOptions +ExecCGI\n# END OddBlock\n'
+               '<IfModule mod_rewrite.c>\nRewriteEngine Off\n</IfModule>\n')
+    dexec(f"printf '{content}' > {WEB}/oldcopy/.htaccess && chown www-data:www-data {WEB}/oldcopy/.htaccess", user='root')
+    scan()
+    flagged = wp('db', 'query', "SELECT COUNT(*) FROM wp_sntw_findings WHERE path = 'oldcopy/.htaccess' AND status = 'open' AND resolved_scan_id IS NULL AND line > 0", '--skip-column-names').stdout.strip()
+    dry = wp('sentinel-watch', 'repair', 'htaccess', '--install=oldcopy', '--dry-run', check=False)
+    p = wp('sentinel-watch', 'repair', 'htaccess', '--install=oldcopy', '--yes', check=False)
+    after = ht_text('oldcopy/.htaccess')
+    kept_clean = '# BEGIN DemoCache' in after and 'ExpiresActive On' in after
+    flagged_gone = 'OddBlock' not in after and 'AddHandler' not in after and 'ExecCGI' not in after
+    loose_gone = 'RewriteEngine Off' not in after
+    wp_block = 'RewriteBase /oldcopy/' in after
+    # Explicit --keep= (empty) still keeps nothing.
+    dexec(f"printf '{content}' > {WEB}/oldcopy/.htaccess && chown www-data:www-data {WEB}/oldcopy/.htaccess", user='root')
+    none = wp('sentinel-watch', 'repair', 'htaccess', '--install=oldcopy', '--keep=', '--yes', check=False)
+    none_ok = none.returncode == 0 and 'DemoCache' not in ht_text('oldcopy/.htaccess')
+    ok = (int(flagged or 0) >= 1 and dry.returncode == 0 and p.returncode == 0 and kept_clean and flagged_gone
+          and loose_gone and wp_block and none_ok)
+    return ok, (f'flagged lines={flagged}; exit={p.returncode}; clean block kept={kept_clean}; block with finding removed={flagged_gone}; '
+                f'loose RewriteEngine Off removed={loose_gone}; WordPress block with /oldcopy/={wp_block}; --keep= keeps none={none_ok}')
+
+
+def t39_hide_users():
+    def code(url):
+        return sh(['curl', '-s', '-o', '/dev/null', '-w', '%{http_code} %{redirect_url}', f'http://localhost:{PORT}{url}']).stdout.strip()
+    # Earlier tests leave an .htaccess that redirects to https: use a plain one for this test.
+    dexec(f'mv {WEB}/.htaccess /tmp/sntw-ht-t39', user='root')
+    wp('rewrite', 'flush', '--hard')
+    before = {'rest': code('/?rest_route=/wp/v2/users'), 'author': code('/?author=1')}
+    on = wp('sentinel-watch', 'repair', 'hide-users', '--yes', '--reason=test', check=False)
+    after = {'rest': code('/?rest_route=/wp/v2/users'), 'rest_one': code('/?rest_route=/wp/v2/users/1'),
+             'author': code('/?author=1'), 'sitemap_users_listed': 'sitemap=users' in sh(['curl', '-s', f'http://localhost:{PORT}/?sitemap=index']).stdout, 'home': code('/'),
+             'posts': code('/?rest_route=/wp/v2/posts')}
+    scan()
+    still = [f for f in findings('active') if f['rule'] == 'rest.users_exposed']
+    off = wp('sentinel-watch', 'repair', 'show-users', '--yes', check=False)
+    again = code('/?rest_route=/wp/v2/users')
+    dexec(f'mv /tmp/sntw-ht-t39 {WEB}/.htaccess && chown www-data:www-data {WEB}/.htaccess', user='root')
+    log = wp('db', 'query', "SELECT action FROM wp_sntw_audit_log WHERE action LIKE 'harden_users_%' ORDER BY id", '--skip-column-names').stdout.split()
+    folder = wp('eval', 'echo \\NalO\\SentinelWatch\\Core\\Quarantine::refusal("wp-content/plugins/akismet");').stdout
+    ok = (before['rest'].startswith('200') and on.returncode == 0 and after['rest'].startswith('404') and after['rest_one'].startswith('404')
+          and after['author'].startswith('404') and after['sitemap_users_listed'] is False and after['home'].startswith('200')
+          and after['posts'].startswith('200') and not still and off.returncode == 0 and again.startswith('200')
+          and log[-2:] == ['harden_users_on', 'harden_users_off'] and folder.startswith('This is a folder'))
+    return ok, (f'before={before}; after={after}; finding after scan={len(still)}; visible again={again}; log={log}; '
+                f'folder refusal={folder[:40]!r}')
+
+
 def t34_repair_rollback():
     mu = f'{WEB}/wp-content/mu-plugins/zz-sntw-break-repair.php'
     dexec(f"printf \"<?php\\n// Test only: makes the next .htaccess repair write a broken file.\\nadd_filter( 'sntw_repair_new_content', static fn ( \\$c, \\$k ) => 'htaccess' === \\$k ? \\$c . \\\"BrokenDirectiveForSntwTest on\\\\n\\\" : \\$c, 10, 2 );\\n\" > {mu}")
@@ -934,6 +985,8 @@ def main():
         (32, 'Repair: salts refused when it cannot be done safely', t32_repair_salts_refusals),
         (33, 'Repair: clean .htaccess (main and nested), put back', t33_repair_htaccess),
         (34, 'Repair: automatic roll-back after a server error', t34_repair_rollback),
+        (39, 'Hide usernames from visitors: REST, ?author=, sitemap; reversible; folders are not quarantined', t39_hide_users),
+        (38, 'Repair: clean plugin blocks kept by default, blocks with a finding and loose lines removed', t38_repair_keeps_clean_blocks),
         (35, 'Quarantine: own status, not reported again, delete resolves, restore reopens', t35_quarantine_status),
         (36, 'Plugins and themes: verdict per component, added and missing files, quarantine of added files', t36_component_verdicts),
         (37, 'Plugins and themes: several warning signs raise one cluster finding, a real update does not', t37_component_cluster),

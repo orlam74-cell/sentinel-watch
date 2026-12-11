@@ -57,13 +57,38 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 				<dd>
 					<p><?php echo esc_html( $sntw_rule['title'] ); ?>.
 					<?php
-					if ( ! empty( $sntw_context['count'] ) && (int) $sntw_context['count'] > 1 ) {
+					$sntw_users_rule = 'rest.users_exposed' === (string) $sntw_row->rule_id;
+					if ( ! $sntw_users_rule && ! empty( $sntw_context['count'] ) && (int) $sntw_context['count'] > 1 ) {
 						/* translators: %d: number of occurrences. */
 						echo ' ' . esc_html( sprintf( __( 'Seen %d times in this file.', 'sentinel-watch' ), (int) $sntw_context['count'] ) );
 					}
 					?>
 					</p>
-					<?php if ( '' !== (string) $sntw_row->evidence ) : ?>
+					<?php if ( $sntw_users_rule ) : ?>
+						<?php $sntw_names = array_filter( array_map( 'trim', explode( ',', (string) $sntw_row->evidence ) ) ); ?>
+						<p>
+							<?php
+							/* translators: %s: address of the REST API route. */
+							echo esc_html( sprintf( __( 'Anyone can open %s and see these usernames:', 'sentinel-watch' ), home_url( '/wp-json/wp/v2/users' ) ) );
+							?>
+						</p>
+						<?php if ( $sntw_names ) : ?>
+							<ul class="sntw-list">
+								<?php foreach ( $sntw_names as $sntw_name ) : ?>
+									<li><code><?php echo esc_html( $sntw_name ); ?></code></li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+						<?php if ( (int) ( $sntw_context['count'] ?? 0 ) > count( $sntw_names ) ) : ?>
+							<p class="sntw-muted">
+								<?php
+								/* translators: %d: number of users. */
+								echo esc_html( sprintf( __( '%d users in total; the first 10 are shown.', 'sentinel-watch' ), (int) $sntw_context['count'] ) );
+								?>
+							</p>
+						<?php endif; ?>
+						<p><a class="button button-primary" href="<?php echo esc_url( Admin::url( Admin::PAGE_REPAIR ) . '#sntw-hide-users' ); ?>"><?php esc_html_e( 'Hide usernames from visitors…', 'sentinel-watch' ); ?></a></p>
+					<?php elseif ( '' !== (string) $sntw_row->evidence ) : ?>
 						<p class="sntw-code-label"><?php esc_html_e( 'Exact code or text (shown as plain text, secrets hidden):', 'sentinel-watch' ); ?></p>
 						<pre class="sntw-code" tabindex="0"><code><?php echo esc_html( Redactor::redact( (string) $sntw_row->evidence ) ); ?></code></pre>
 					<?php endif; ?>
