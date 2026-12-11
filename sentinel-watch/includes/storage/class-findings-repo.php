@@ -22,10 +22,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Findings_Repo {
 
-	public const STATUS_OPEN     = 'open';
-	public const STATUS_TRUSTED  = 'trusted';
-	public const STATUS_IGNORED  = 'ignored';
-	public const STATUS_RESOLVED = 'resolved';
+	public const STATUS_OPEN        = 'open';
+	public const STATUS_TRUSTED     = 'trusted';
+	public const STATUS_IGNORED     = 'ignored';
+	public const STATUS_RESOLVED    = 'resolved';
+	public const STATUS_QUARANTINED = 'quarantined';
 
 	public const EVIDENCE_MAX = 2000;
 
@@ -35,7 +36,7 @@ final class Findings_Repo {
 	 * @return string[]
 	 */
 	public static function statuses(): array {
-		return array( self::STATUS_OPEN, self::STATUS_TRUSTED, self::STATUS_IGNORED, self::STATUS_RESOLVED );
+		return array( self::STATUS_OPEN, self::STATUS_TRUSTED, self::STATUS_IGNORED, self::STATUS_RESOLVED, self::STATUS_QUARANTINED );
 	}
 
 	/**
@@ -60,7 +61,8 @@ final class Findings_Repo {
 				'severity'         => $finding->severity,
 				'line'             => $finding->line,
 			);
-			if ( self::STATUS_RESOLVED === $existing->status ) {
+			// A finding that was resolved, or whose file was quarantined, is reported again: review it again.
+			if ( in_array( $existing->status, array( self::STATUS_RESOLVED, self::STATUS_QUARANTINED ), true ) ) {
 				$data['status'] = self::STATUS_OPEN;
 			}
 			$wpdb->update( $table, $data, array( 'id' => (int) $existing->id ) );
@@ -206,9 +208,9 @@ final class Findings_Repo {
 				continue;
 			}
 			$new_status = $status;
-			// "Reassess" on a finding that is no longer detected keeps it resolved.
+			// "Reassess" on a finding that is no longer detected keeps it resolved (or in quarantine).
 			if ( self::STATUS_OPEN === $status && null !== $row->resolved_scan_id ) {
-				$new_status = self::STATUS_RESOLVED;
+				$new_status = self::STATUS_QUARANTINED === $row->status ? self::STATUS_QUARANTINED : self::STATUS_RESOLVED;
 			}
 			$wpdb->update(
 				$table,
@@ -267,7 +269,35 @@ final class Findings_Repo {
 		$table   = esc_sql( Schema::table( 'findings' ) );
 		$scan_id = (int) get_option( 'sntw_last_scan_id', 0 );
 		$now     = current_time( 'mysql', true );
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET resolved_scan_id = %d, status = %s, status_reason = %s, status_user_id = %d, status_changed_at = %s, updated_at = %s WHERE path_hash = %s AND resolved_scan_id IS NULL", max( 1, $scan_id ), self::STATUS_RESOLVED, $reason, get_current_user_id(), $now, $now, Files_Repo::path_hash( $path ) ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET resolved_scan_id = %d, status = %s, status_reason = %s, status_user_id = %d, status_changed_at = %s, updated_at = %s WHERE path_hash = %s AND resolved_scan_id IS NULL", max( 1, $scan_id ), self::STATUS_QUARANTINED, $reason, get_current_user_id(), $now, $now, Files_Repo::path_hash( $path ) ) );
+	}
+
+	/**
+	 * Give findings that an older version closed as resolved for a quarantined file the status "quarantined".
+	 *
+	 * @param int[] $ids Finding ids.
+	 */
+	public static function mark_quarantined( array $ids ): void {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = %s WHERE id = %d AND status = %s AND resolved_scan_id IS NOT NULL", self::STATUS_QUARANTINED, $id, self::STATUS_RESOLVED ) );
+		}
+	}
+
+	/**
+	 * Mark findings of a quarantine copy that was deleted permanently as resolved.
+	 *
+	 * @param int[]  $ids    Finding ids.
+	 * @param string $reason Reason.
+	 */
+	public static function resolve_quarantined( array $ids, string $reason ): void {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		$now   = current_time( 'mysql', true );
+		foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = %s, status_reason = %s, status_user_id = %d, status_changed_at = %s, updated_at = %s WHERE id = %d AND status = %s", self::STATUS_RESOLVED, $reason, get_current_user_id(), $now, $now, $id, self::STATUS_QUARANTINED ) );
+		}
 	}
 
 	/**
@@ -283,6 +313,30 @@ final class Findings_Repo {
 		foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
 			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET resolved_scan_id = NULL, status = %s, status_reason = %s, status_user_id = %d, status_changed_at = %s, updated_at = %s WHERE id = %d", self::STATUS_OPEN, $reason, get_current_user_id(), $now, $now, $id ) );
 		}
+	}
+
+	/**
+	 * Number of findings per status view (active, quarantined, trusted, ignored, resolved).
+	 *
+	 * @return array<string,int>
+	 */
+	public static function status_view_counts(): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		$rows  = $wpdb->get_results( "SELECT CASE WHEN status = 'open' AND resolved_scan_id IS NULL THEN 'active' WHEN status = 'open' THEN 'resolved' ELSE status END AS v, COUNT(*) AS n FROM {$table} GROUP BY v" );
+		$out   = array(
+			'active'                 => 0,
+			self::STATUS_QUARANTINED => 0,
+			self::STATUS_TRUSTED     => 0,
+			self::STATUS_IGNORED     => 0,
+			self::STATUS_RESOLVED    => 0,
+		);
+		foreach ( (array) $rows as $row ) {
+			if ( isset( $out[ $row->v ] ) ) {
+				$out[ $row->v ] = (int) $row->n;
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -431,6 +485,9 @@ final class Findings_Repo {
 			$where[] = "f.resolved_scan_id IS NULL AND f.status = 'open'";
 		} elseif ( 'all' === $status || '' === $status ) {
 			$where[] = '1=1';
+		} elseif ( self::STATUS_RESOLVED === $status ) {
+			// Open findings that were not reported again are shown as resolved too.
+			$where[] = "(f.status = 'resolved' OR (f.status = 'open' AND f.resolved_scan_id IS NOT NULL))";
 		} elseif ( in_array( $status, self::statuses(), true ) ) {
 			$where[]  = 'f.status = %s';
 			$params[] = $status;

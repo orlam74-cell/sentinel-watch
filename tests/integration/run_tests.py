@@ -448,7 +448,7 @@ def t23_quarantine_place_restore():
     reopened = wp('db', 'query', f"SELECT status FROM wp_sntw_findings WHERE id={f['id']}", '--skip-column-names').stdout.strip()
     copy_kept = dexec(f'test -f "{d}/{before[2]}.gz" && echo yes || echo no').stdout.strip()
     ok = (p.returncode == 0 and gone and copy_sha == before[2] and not php_in_dir and home == home0 and web in ('403', 'outside web root')
-          and set(closed) == {'resolved'} and not reappears and not in_scan and r.returncode == 0 and after == before and reopened == 'open' and copy_kept == 'yes')
+          and set(closed) == {'quarantined'} and not reappears and not in_scan and r.returncode == 0 and after == before and reopened == 'open' and copy_kept == 'yes')
     return ok, (f'folder={d} ({web}); original gone={gone}; copy hash matches={copy_sha == before[2]}; .php in folder={php_in_dir}; home before/after={home0}/{home}; '
                 f'findings after move={closed}; found again by scan={reappears}; quarantine folder scanned={in_scan}; '
                 f'restore exit={r.returncode}; perms/mtime/hash before={before} after={after}; finding after restore={reopened}; copy kept={copy_kept}')
@@ -597,6 +597,53 @@ echo wp_json_encode( array( 'components' => $c, 'publishers' => $p, 'paths' => a
           and paths and not outside and p.returncode == 0 and gone == '0' and len(q) == 2 and r2.returncode == 0 and back == sums)
     return ok, (f'components={names}; publishers={r["publishers"]}; paths in demo-hidden + mu-plugins={paths} (outside={outside}); '
                 f'multi add exit={p.returncode}, files left={gone}, rows={q}; multi restore exit={r2.returncode}, hashes back={back == sums}')
+
+
+def t35_quarantine_status():
+    """Quarantined files leave the review list, get status 'quarantined' and are not re-reported."""
+    targets = {
+        'wp-content/plugins/demo-hidden/demo-hidden.php': 'plugin.hidden_by_filter',
+        'wp-content/plugins/demo-ghost/demo-ghost.php': 'plugin.active_unlisted',
+    }
+    ids = []
+    for path, rule in targets.items():
+        f = find_one(rule, path)
+        if not f:
+            return False, f'precondition: no active {rule} for {path}'
+        ids.append(str(f['id']))
+    dexec(f"cd {WEB} && printf '<?php\\n// Inert test fixture for permanent delete.\\n$sntw_fixture = 1;\\n' > .sntwdel9.php")
+    scan()
+    d = find_one('file.hidden_php', '.sntwdel9.php')
+    if not d:
+        return False, 'precondition: no finding for .sntwdel9.php'
+    add = wp('sentinel-watch', 'quarantine', 'add', *ids, str(d['id']), '--yes', '--reason=status test', check=False)
+    scan()
+    paths = list(targets) + ['.sntwdel9.php']
+    active_left = [(f['rule'], f['path']) for f in findings('active') if f['path'] in paths]
+    php = r"""
+use NalO\SentinelWatch\Storage\Findings_Repo;
+$q = Findings_Repo::query( array( 'status' => 'quarantined', 'limit' => 500 ) );
+$out = array(); foreach ( $q['rows'] as $r ) { $out[] = array( $r->rule_id, $r->path ); }
+echo wp_json_encode( array( 'rows' => $out, 'counts' => Findings_Repo::status_view_counts() ) );
+"""
+    r = json.loads(wp('eval', php).stdout.strip())
+    quarantined = {(a, b) for a, b in r['rows']}
+    want_q = {(rule, path) for path, rule in targets.items()} | {('file.hidden_php', '.sntwdel9.php')}
+    # Permanent delete of one copy: its findings become resolved.
+    qd = [x['id'] for x in qlist() if x['path'] == '.sntwdel9.php' and x['status'] == 'quarantined']
+    dele = wp('sentinel-watch', 'quarantine', 'delete', *[str(i) for i in qd], '--yes', check=False)
+    after_del = wp('db', 'query', "SELECT status FROM wp_sntw_findings WHERE path='.sntwdel9.php' AND rule_id='file.hidden_php'", '--skip-column-names').stdout.split()
+    # Restore the two plugin files: after a scan they need review again.
+    qr = [x['id'] for x in qlist() if x['path'] in targets and x['status'] == 'quarantined']
+    res = wp('sentinel-watch', 'quarantine', 'restore', *[str(i) for i in qr], check=False)
+    scan()
+    back = {(f['rule'], f['path']) for f in findings('active') if f['path'] in targets}
+    ok = (add.returncode == 0 and not active_left and want_q <= quarantined and r['counts'].get('quarantined', 0) >= 3
+          and dele.returncode == 0 and after_del and all(x == 'resolved' for x in after_del)
+          and res.returncode == 0 and {(rule, path) for path, rule in targets.items()} <= back)
+    return ok, (f'add exit={add.returncode}; still in review after rescan={active_left}; in quarantine={sorted(quarantined)}; '
+                f'view counts={r["counts"]}; permanent delete exit={dele.returncode}, finding status={after_del}; '
+                f'restore exit={res.returncode}; back in review={sorted(back)}')
 
 
 def t30_updater_fake_github():
@@ -808,6 +855,7 @@ def main():
         (32, 'Repair: salts refused when it cannot be done safely', t32_repair_salts_refusals),
         (33, 'Repair: clean .htaccess (main and nested), put back', t33_repair_htaccess),
         (34, 'Repair: automatic roll-back after a server error', t34_repair_rollback),
+        (35, 'Quarantine: own status, not reported again, delete resolves, restore reopens', t35_quarantine_status),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

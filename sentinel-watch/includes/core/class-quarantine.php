@@ -356,6 +356,7 @@ final class Quarantine {
 			)
 		);
 		Findings_Repo::close_for_path( $rel, __( 'Moved to quarantine.', 'sentinel-watch' ) );
+		self::quarantined_hashes( true );
 		Audit_Log::add(
 			'quarantine_add',
 			'quarantine',
@@ -432,6 +433,7 @@ final class Quarantine {
 			Files_Repo::update( (int) $record->id, array( 'deleted_at' => null ) );
 		}
 		Findings_Repo::reopen( self::finding_ids( $row ), __( 'Restored from quarantine.', 'sentinel-watch' ) );
+		self::quarantined_hashes( true );
 		Audit_Log::add(
 			'quarantine_restore',
 			'quarantine',
@@ -470,6 +472,9 @@ final class Quarantine {
 		}
 		self::set_status( $id, self::STATUS_DELETED, 'deleted_at' );
 		self::remove_copy_if_unused( (string) $row->stored_name );
+		if ( self::STATUS_QUARANTINED === $row->status ) {
+			Findings_Repo::resolve_quarantined( self::finding_ids( $row ), __( 'The quarantine copy was deleted permanently.', 'sentinel-watch' ) );
+		}
 		Audit_Log::add(
 			'quarantine_delete',
 			'quarantine',
@@ -488,6 +493,47 @@ final class Quarantine {
 				(string) $row->path
 			),
 		);
+	}
+
+	/**
+	 * Since 0.3.1 findings of quarantined files have their own status. Findings closed by an
+	 * older version (status "resolved") are moved to "quarantined" while their file is still there.
+	 */
+	public static function migrate_finding_statuses(): void {
+		$ids = array();
+		foreach ( self::all( self::STATUS_QUARANTINED, 5000 ) as $row ) {
+			$ids = array_merge( $ids, self::finding_ids( $row ) );
+		}
+		Findings_Repo::mark_quarantined( $ids );
+	}
+
+	/**
+	 * Path hashes of files that are in quarantine now (cached per request).
+	 *
+	 * @param bool $refresh Reload from the database.
+	 * @return array<string,bool>
+	 */
+	public static function quarantined_hashes( bool $refresh = false ): array {
+		static $cache = null;
+		if ( null === $cache || $refresh ) {
+			global $wpdb;
+			$table = esc_sql( Schema::table( 'quarantine' ) );
+			$cache = array_fill_keys( (array) $wpdb->get_col( $wpdb->prepare( "SELECT path_hash FROM {$table} WHERE status = %s", self::STATUS_QUARANTINED ) ), true ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		}
+		return $cache;
+	}
+
+	/**
+	 * Whether a file was moved to quarantine and is still missing from its place.
+	 *
+	 * @param string $rel Relative path.
+	 */
+	public static function is_quarantined_and_gone( string $rel ): bool {
+		$hashes = self::quarantined_hashes();
+		if ( empty( $hashes[ Files_Repo::path_hash( $rel ) ] ) ) {
+			return false;
+		}
+		return ! file_exists( Paths::absolute( $rel ) );
 	}
 
 	/**

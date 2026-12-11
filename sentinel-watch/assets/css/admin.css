@@ -1062,3 +1062,25 @@ a.sntw-card:focus {
 	display: inline-block;
 	margin: 4px 0;
 }
+
+/* Status views above the findings list. The current view is bold and underlined, not only coloured. */
+.sntw-status-views ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+.sntw-status-views a {
+	text-decoration: none;
+}
+.sntw-status-views a.current {
+	font-weight: 600;
+	color: #1d2327;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.sntw-status-views .count {
+	color: var(--sntw-muted);
+}

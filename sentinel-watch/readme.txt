@@ -4,7 +4,7 @@ Tags: security, malware, scanner, file integrity, checksums
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,11 @@ Yes, with WP-CLI:
 By default the scan history, baseline and review log are kept, so nothing is lost if you reinstall. Enable "Delete all data" in the settings before uninstalling to remove all tables, options and scheduled tasks. The quarantine folder (with the repair backups) is always kept, with a manifest.json that lists the stored files. Deactivating never deletes data.
 
 == Changelog ==
+
+= 0.3.1 =
+* Findings of files you move to quarantine get their own status "In quarantine" and leave the list that needs review. Status views above the findings list show how many findings each status has.
+* A file in quarantine is no longer reported again as missing, deleted or "active plugin that is not in the plugin list" while it stays in quarantine.
+* Deleting a quarantine copy permanently marks its findings as resolved. The "Resolved" filter now also shows findings that were simply not reported again.
 
 = 0.3.0 =
 * Select several findings at once (Shift-click, select all matching) and move their files to quarantine together; filter and quarantine per plugin, theme or publisher, with a warning for checksum-verified files.

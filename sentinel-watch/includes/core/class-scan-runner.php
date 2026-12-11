@@ -812,6 +812,11 @@ final class Scan_Runner {
 	 */
 	private function store_findings( array $findings ): void {
 		foreach ( $findings as $finding ) {
+			// A file that an administrator moved to quarantine is not reported as missing, deleted
+			// or active-but-absent: its findings are listed under "In quarantine".
+			if ( Quarantine::is_quarantined_and_gone( $finding->path ) ) {
+				continue;
+			}
 			$result = Findings_Repo::upsert( $finding, $this->scan_id );
 			if ( $result['new'] ) {
 				$this->unresolved[ $finding->module ][ Files_Repo::path_hash( $finding->path ) ] = true;
@@ -1130,6 +1135,7 @@ final class Scan_Runner {
 			return;
 		}
 		self::cancel_outdated();
+		Quarantine::migrate_finding_statuses();
 		update_option( 'sntw_code_version', SNTW_VERSION, true );
 	}
 

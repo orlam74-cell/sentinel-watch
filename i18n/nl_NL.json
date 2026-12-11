@@ -914,5 +914,9 @@
  "The file does not exist (any more).": "Het bestand bestaat niet (meer).",
  "The file mentions STRATO: hosting providers often add must-use plugins. Ask your host to confirm.": "Het bestand noemt STRATO: hosters voegen vaak must-use-plugins toe. Vraag je hoster om bevestiging.",
  "No plugin name in the file header.": "Geen pluginnaam in de bestandskop.",
- "%1$s by %2$s": "%1$s door %2$s"
+ "%1$s by %2$s": "%1$s door %2$s",
+ "Findings by status": "Meldingen per status",
+ "These findings belong to files that you moved to quarantine. They are not counted in the score. Restore or delete the files on the Quarantine page.": "Deze meldingen horen bij bestanden die je in quarantaine hebt geplaatst. Ze tellen niet mee in de score. Zet de bestanden terug of verwijder ze op de pagina Quarantaine.",
+ "Open Quarantine": "Quarantaine openen",
+ "The quarantine copy was deleted permanently.": "De quarantainekopie is definitief verwijderd."
 }

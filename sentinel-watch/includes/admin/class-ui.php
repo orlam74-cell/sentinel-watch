@@ -89,10 +89,11 @@ final class Ui {
 	 */
 	public static function status_labels(): array {
 		return array(
-			Findings_Repo::STATUS_OPEN     => __( 'Needs review', 'sentinel-watch' ),
-			Findings_Repo::STATUS_TRUSTED  => __( 'Trusted', 'sentinel-watch' ),
-			Findings_Repo::STATUS_IGNORED  => __( 'Ignored', 'sentinel-watch' ),
-			Findings_Repo::STATUS_RESOLVED => __( 'Resolved', 'sentinel-watch' ),
+			Findings_Repo::STATUS_OPEN        => __( 'Needs review', 'sentinel-watch' ),
+			Findings_Repo::STATUS_TRUSTED     => __( 'Trusted', 'sentinel-watch' ),
+			Findings_Repo::STATUS_IGNORED     => __( 'Ignored', 'sentinel-watch' ),
+			Findings_Repo::STATUS_RESOLVED    => __( 'Resolved', 'sentinel-watch' ),
+			Findings_Repo::STATUS_QUARANTINED => __( 'In quarantine', 'sentinel-watch' ),
 		);
 	}
 
@@ -107,10 +108,11 @@ final class Ui {
 			$status = Findings_Repo::STATUS_RESOLVED;
 		}
 		$icons = array(
-			Findings_Repo::STATUS_OPEN     => 'eye',
-			Findings_Repo::STATUS_TRUSTED  => 'ok',
-			Findings_Repo::STATUS_IGNORED  => 'info',
-			Findings_Repo::STATUS_RESOLVED => 'ok',
+			Findings_Repo::STATUS_OPEN        => 'eye',
+			Findings_Repo::STATUS_TRUSTED     => 'ok',
+			Findings_Repo::STATUS_IGNORED     => 'info',
+			Findings_Repo::STATUS_RESOLVED    => 'ok',
+			Findings_Repo::STATUS_QUARANTINED => 'lock',
 		);
 		$label = self::status_labels()[ $status ] ?? $status;
 		return '<span class="sntw-status sntw-status-' . esc_attr( $status ) . '">' . self::icon( $icons[ $status ] ?? 'info' ) . '<span>' . esc_html( $label ) . '</span></span>';

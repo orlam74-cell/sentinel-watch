@@ -8,9 +8,9 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T13:54:26+00:00\n"
-"Project-Id-Version: Sentinel Watch 0.3.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sentinel-watch\n"
+"POT-Creation-Date: 2026-12-11T14:20:51+00:00\n"
+"Project-Id-Version: Sentinel Watch 0.3.1\n"
+"Report-Msgid-Bugs-To: \n"
 "X-Domain: sentinel-watch\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
@@ -92,7 +92,7 @@ msgid "Critical"
 msgstr ""
 
 #: admin/views/dashboard.php:96
-#: includes/admin/class-ui.php:197
+#: includes/admin/class-ui.php:199
 msgid "High risk"
 msgstr ""
 
@@ -236,8 +236,8 @@ msgid "Trigger"
 msgstr ""
 
 #: admin/views/dashboard.php:267
-#: admin/views/findings.php:49
-#: admin/views/findings.php:217
+#: admin/views/findings.php:72
+#: admin/views/findings.php:241
 #: admin/views/quarantine.php:53
 #: admin/views/repair.php:107
 #: includes/admin/class-export.php:40
@@ -387,7 +387,7 @@ msgid "Reason: %s"
 msgstr ""
 
 #: admin/views/finding-detail.php:138
-#: admin/views/findings.php:167
+#: admin/views/findings.php:191
 msgid "Applies to"
 msgstr ""
 
@@ -404,21 +404,23 @@ msgid "All findings in this folder:"
 msgstr ""
 
 #: admin/views/finding-detail.php:153
-#: admin/views/findings.php:52
-#: admin/views/findings.php:163
+#: admin/views/findings.php:41
+#: admin/views/findings.php:75
+#: admin/views/findings.php:187
 #: includes/admin/class-ui.php:93
 msgid "Trusted"
 msgstr ""
 
 #: admin/views/finding-detail.php:154
-#: admin/views/findings.php:53
-#: admin/views/findings.php:164
+#: admin/views/findings.php:42
+#: admin/views/findings.php:76
+#: admin/views/findings.php:188
 #: includes/admin/class-ui.php:94
 msgid "Ignored"
 msgstr ""
 
 #: admin/views/finding-detail.php:155
-#: admin/views/findings.php:165
+#: admin/views/findings.php:189
 msgid "Review again"
 msgstr ""
 
@@ -491,7 +493,8 @@ msgid "File SHA-256"
 msgstr ""
 
 #: admin/views/finding-detail.php:244
-#: admin/views/findings.php:54
+#: admin/views/findings.php:43
+#: admin/views/findings.php:78
 #: includes/admin/class-ui.php:95
 msgid "Resolved"
 msgstr ""
@@ -524,222 +527,242 @@ msgstr ""
 msgid "unknown user"
 msgstr ""
 
-#: admin/views/findings.php:34
+#: admin/views/findings.php:35
 #: includes/admin/class-admin.php:65
 msgid "Findings"
 msgstr ""
 
-#: admin/views/findings.php:34
+#: admin/views/findings.php:35
 msgid "Everything the scanner reported. Open a finding to see the exact code, where it is and what to do."
 msgstr ""
 
-#: admin/views/findings.php:37
-msgid "Filter findings"
-msgstr ""
-
-#: admin/views/findings.php:40
-#: admin/views/findings.php:213
-#: includes/admin/class-export.php:32
-msgid "Risk"
-msgstr ""
-
-#: admin/views/findings.php:42
-msgid "All risks"
-msgstr ""
-
-#: admin/views/findings.php:51
+#: admin/views/findings.php:39
+#: admin/views/findings.php:74
 #: includes/admin/class-ui.php:92
 msgid "Needs review"
 msgstr ""
 
-#: admin/views/findings.php:55
+#: admin/views/findings.php:40
+#: admin/views/findings.php:77
+#: admin/views/quarantine.php:16
+#: includes/admin/class-ui.php:96
+msgid "In quarantine"
+msgstr ""
+
+#: admin/views/findings.php:47
+msgid "Findings by status"
+msgstr ""
+
+#: admin/views/findings.php:57
+msgid "These findings belong to files that you moved to quarantine. They are not counted in the score. Restore or delete the files on the Quarantine page."
+msgstr ""
+
+#: admin/views/findings.php:57
+msgid "Open Quarantine"
+msgstr ""
+
+#: admin/views/findings.php:60
+msgid "Filter findings"
+msgstr ""
+
+#: admin/views/findings.php:63
+#: admin/views/findings.php:237
+#: includes/admin/class-export.php:32
+msgid "Risk"
+msgstr ""
+
+#: admin/views/findings.php:65
+msgid "All risks"
+msgstr ""
+
+#: admin/views/findings.php:79
 msgid "All statuses"
 msgstr ""
 
-#: admin/views/findings.php:59
+#: admin/views/findings.php:83
 #: includes/admin/class-export.php:34
 msgid "Module"
 msgstr ""
 
-#: admin/views/findings.php:61
+#: admin/views/findings.php:85
 msgid "All modules"
 msgstr ""
 
-#: admin/views/findings.php:69
+#: admin/views/findings.php:93
 #: admin/views/repair-confirm.php:59
 #: admin/views/repair.php:41
 msgid "Installation"
 msgstr ""
 
-#: admin/views/findings.php:71
+#: admin/views/findings.php:95
 msgid "All installations"
 msgstr ""
 
-#: admin/views/findings.php:72
+#: admin/views/findings.php:96
 msgid "Main installation"
 msgstr ""
 
-#: admin/views/findings.php:81
+#: admin/views/findings.php:105
 msgid "Plugin or theme"
 msgstr ""
 
-#: admin/views/findings.php:83
+#: admin/views/findings.php:107
 msgid "All plugins and themes"
 msgstr ""
 
-#: admin/views/findings.php:92
+#: admin/views/findings.php:116
 msgid "Publisher"
 msgstr ""
 
-#: admin/views/findings.php:94
+#: admin/views/findings.php:118
 msgid "All publishers"
 msgstr ""
 
-#: admin/views/findings.php:102
+#: admin/views/findings.php:126
 msgid "File type"
 msgstr ""
 
-#: admin/views/findings.php:104
+#: admin/views/findings.php:128
 msgid "All types"
 msgstr ""
 
-#: admin/views/findings.php:113
+#: admin/views/findings.php:137
 msgid "REST endpoint"
 msgstr ""
 
-#: admin/views/findings.php:122
+#: admin/views/findings.php:146
 msgid "Found from"
 msgstr ""
 
-#: admin/views/findings.php:126
+#: admin/views/findings.php:150
 msgid "Found until"
 msgstr ""
 
-#: admin/views/findings.php:130
+#: admin/views/findings.php:154
 #: admin/views/history.php:47
 msgid "Path contains"
 msgstr ""
 
-#: admin/views/findings.php:134
+#: admin/views/findings.php:158
 #: admin/views/history.php:51
 msgid "Filter"
 msgstr ""
 
-#: admin/views/findings.php:135
+#: admin/views/findings.php:159
 #: admin/views/history.php:52
 msgid "Reset"
 msgstr ""
 
 #. translators: %s: number of findings.
-#: admin/views/findings.php:146
+#: admin/views/findings.php:170
 #, php-format
 msgid "%s finding"
 msgid_plural "%s findings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/findings.php:149
+#: admin/views/findings.php:173
 msgid "Export CSV"
 msgstr ""
 
-#: admin/views/findings.php:155
+#: admin/views/findings.php:179
 msgid "No findings match these filters."
 msgstr ""
 
-#: admin/views/findings.php:159
+#: admin/views/findings.php:183
 msgid "Review the selected findings"
 msgstr ""
 
-#: admin/views/findings.php:160
+#: admin/views/findings.php:184
 msgid "Decision"
 msgstr ""
 
-#: admin/views/findings.php:162
+#: admin/views/findings.php:186
 msgid "Choose a decision…"
 msgstr ""
 
-#: admin/views/findings.php:169
+#: admin/views/findings.php:193
 msgid "Only the selected findings"
 msgstr ""
 
-#: admin/views/findings.php:170
+#: admin/views/findings.php:194
 msgid "All findings in the same files"
 msgstr ""
 
-#: admin/views/findings.php:172
-#: admin/views/findings.php:173
+#: admin/views/findings.php:196
+#: admin/views/findings.php:197
 msgid "Reason (optional)"
 msgstr ""
 
-#: admin/views/findings.php:174
+#: admin/views/findings.php:198
 #: admin/views/quarantine.php:44
 msgid "Apply"
 msgstr ""
 
-#: admin/views/findings.php:175
+#: admin/views/findings.php:199
 msgid "Move files to quarantine…"
 msgstr ""
 
 #. translators: %d: number of findings on this page.
-#: admin/views/findings.php:186
+#: admin/views/findings.php:210
 #, php-format
 msgid "All %d findings on this page are selected."
 msgstr ""
 
 #. translators: %s: number of findings that match the filters.
-#: admin/views/findings.php:191
+#: admin/views/findings.php:215
 #, php-format
 msgid "Select all %s findings that match these filters"
 msgstr ""
 
 #. translators: %s: number of findings.
-#: admin/views/findings.php:198
+#: admin/views/findings.php:222
 #, php-format
 msgid "All %s findings that match these filters are selected."
 msgstr ""
 
-#: admin/views/findings.php:200
+#: admin/views/findings.php:224
 msgid "Clear selection"
 msgstr ""
 
-#: admin/views/findings.php:204
+#: admin/views/findings.php:228
 msgid "Tip: hold Shift while clicking a checkbox to select a range."
 msgstr ""
 
-#: admin/views/findings.php:210
+#: admin/views/findings.php:234
 #: admin/views/quarantine.php:51
 msgid "Select all"
 msgstr ""
 
-#: admin/views/findings.php:214
+#: admin/views/findings.php:238
 msgid "Type of finding"
 msgstr ""
 
-#: admin/views/findings.php:215
+#: admin/views/findings.php:239
 #: includes/admin/class-export.php:37
 msgid "File or endpoint"
 msgstr ""
 
-#: admin/views/findings.php:216
+#: admin/views/findings.php:240
 #: admin/views/repair.php:108
 msgid "Date"
 msgstr ""
 
-#: admin/views/findings.php:243
-#: admin/views/findings.php:269
+#: admin/views/findings.php:267
+#: admin/views/findings.php:293
 #: admin/views/history.php:77
 #: admin/views/history.php:93
 msgid "Details"
 msgstr ""
 
 #. translators: %s: folder of another WordPress installation.
-#: admin/views/findings.php:263
+#: admin/views/findings.php:287
 #, php-format
 msgid "Copy in %s"
 msgstr ""
 
 #. translators: %d: line number.
-#: admin/views/findings.php:266
+#: admin/views/findings.php:290
 #, php-format
 msgid "line %d"
 msgstr ""
@@ -1042,10 +1065,6 @@ msgstr ""
 
 #: admin/views/quarantine-confirm.php:75
 msgid "I understand that this file is removed from the website and kept in quarantine."
-msgstr ""
-
-#: admin/views/quarantine.php:16
-msgid "In quarantine"
 msgstr ""
 
 #: admin/views/quarantine.php:17
@@ -1620,71 +1639,71 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: human readable time difference.
-#: includes/admin/class-ui.php:146
+#: includes/admin/class-ui.php:148
 #, php-format
 msgid "%s ago"
 msgstr ""
 
 #. translators: %d: milliseconds.
-#: includes/admin/class-ui.php:157
+#: includes/admin/class-ui.php:159
 #, php-format
 msgid "%d ms"
 msgstr ""
 
 #. translators: %d: seconds.
-#: includes/admin/class-ui.php:162
+#: includes/admin/class-ui.php:164
 #, php-format
 msgid "%d s"
 msgstr ""
 
 #. translators: 1: minutes, 2: seconds.
-#: includes/admin/class-ui.php:165
+#: includes/admin/class-ui.php:167
 #, php-format
 msgid "%1$d min %2$d s"
 msgstr ""
 
-#: includes/admin/class-ui.php:195
+#: includes/admin/class-ui.php:197
 msgid "Good"
 msgstr ""
 
-#: includes/admin/class-ui.php:196
+#: includes/admin/class-ui.php:198
 msgid "Needs attention"
 msgstr ""
 
-#: includes/admin/class-ui.php:198
+#: includes/admin/class-ui.php:200
 msgid "No scan yet"
 msgstr ""
 
-#: includes/admin/class-ui.php:229
+#: includes/admin/class-ui.php:231
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: includes/admin/class-ui.php:251
+#: includes/admin/class-ui.php:253
 msgid "Previous"
 msgstr ""
 
-#: includes/admin/class-ui.php:252
+#: includes/admin/class-ui.php:254
 msgid "Next"
 msgstr ""
 
-#: includes/admin/class-ui.php:255
+#: includes/admin/class-ui.php:257
 msgid "Pages"
 msgstr ""
 
 #. translators: %s: product name.
-#: includes/class-plugin.php:83
+#: includes/class-plugin.php:85
 #, php-format
 msgid "%s does not support WordPress Multisite yet. Network activation was refused."
 msgstr ""
 
 #. translators: %s: product name.
-#: includes/class-plugin.php:86
+#: includes/class-plugin.php:88
 #, php-format
 msgid "%s does not support WordPress Multisite yet. The plugin was not activated."
 msgstr ""
 
 #. translators: %s: product name.
-#: includes/class-plugin.php:125
+#: includes/class-plugin.php:127
 #, php-format
 msgid "%s does not support WordPress Multisite yet and is inactive on this network. Please deactivate it."
 msgstr ""
@@ -1809,53 +1828,57 @@ msgid "Moved to quarantine."
 msgstr ""
 
 #. translators: %s: file path.
-#: includes/core/class-quarantine.php:375
+#: includes/core/class-quarantine.php:376
 #, php-format
 msgid "%s was moved to quarantine. You can restore it at any time."
 msgstr ""
 
-#: includes/core/class-quarantine.php:395
+#: includes/core/class-quarantine.php:396
 msgid "This file is not in quarantine."
 msgstr ""
 
 #. translators: 1: path, 2: hash of the file now in place, 3: hash of the quarantined file.
-#: includes/core/class-quarantine.php:405
+#: includes/core/class-quarantine.php:406
 #, php-format
 msgid "There is already a file at %1$s (SHA-256 %2$s). The quarantined version (SHA-256 %3$s) was not restored, so nothing was overwritten. Move or remove the current file first."
 msgstr ""
 
-#: includes/core/class-quarantine.php:414
+#: includes/core/class-quarantine.php:415
 msgid "The quarantine copy is missing or damaged. Nothing was restored."
 msgstr ""
 
-#: includes/core/class-quarantine.php:418
+#: includes/core/class-quarantine.php:419
 msgid "The original folder could not be created. Nothing was restored."
 msgstr ""
 
-#: includes/core/class-quarantine.php:422
+#: includes/core/class-quarantine.php:423
 msgid "The file could not be written back. Check the folder permissions."
 msgstr ""
 
-#: includes/core/class-quarantine.php:434
+#: includes/core/class-quarantine.php:435
 msgid "Restored from quarantine."
 msgstr ""
 
 #. translators: %s: file path.
-#: includes/core/class-quarantine.php:450
+#: includes/core/class-quarantine.php:452
 #, php-format
 msgid "%s was restored. Its findings need review again; run a scan to check it."
 msgstr ""
 
-#: includes/core/class-quarantine.php:466
+#: includes/core/class-quarantine.php:468
 msgid "This quarantine copy does not exist any more."
 msgstr ""
 
-#: includes/core/class-quarantine.php:469
+#: includes/core/class-quarantine.php:471
 msgid "WordPress cannot write files directly on this server."
 msgstr ""
 
+#: includes/core/class-quarantine.php:476
+msgid "The quarantine copy was deleted permanently."
+msgstr ""
+
 #. translators: %s: file path.
-#: includes/core/class-quarantine.php:487
+#: includes/core/class-quarantine.php:492
 #, php-format
 msgid "The quarantine copy of %s was deleted permanently."
 msgstr ""
@@ -2023,80 +2046,80 @@ msgstr ""
 msgid "The file did not have the expected content after writing."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:128
+#: includes/core/class-scan-runner.php:123
 msgid "A scan is already running."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:137
+#: includes/core/class-scan-runner.php:132
 msgid "An interrupted scan was found and resumed."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:144
+#: includes/core/class-scan-runner.php:139
 msgid "The scan could not be created in the database."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:157
+#: includes/core/class-scan-runner.php:152
 msgid "Another scan holds the lock."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:205
+#: includes/core/class-scan-runner.php:200
 msgid "Scan started."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:266
+#: includes/core/class-scan-runner.php:261
 msgid "Scan not found."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:276
+#: includes/core/class-scan-runner.php:271
 msgid "Another scan is running."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:290
+#: includes/core/class-scan-runner.php:285
 msgid "Sentinel Watch was updated while this scan was running. The scan was stopped; start a new scan."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:407
+#: includes/core/class-scan-runner.php:402
 msgid "Starting"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:408
+#: includes/core/class-scan-runner.php:403
 msgid "Fetching official checksums"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:409
+#: includes/core/class-scan-runner.php:404
 msgid "Reading and hashing files"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:410
+#: includes/core/class-scan-runner.php:405
 msgid "Looking for removed files"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:411
+#: includes/core/class-scan-runner.php:406
 msgid "Analysing new and changed files"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:412
+#: includes/core/class-scan-runner.php:407
 msgid "Checking configuration and REST API"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:413
+#: includes/core/class-scan-runner.php:408
 msgid "Calculating score"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:414
+#: includes/core/class-scan-runner.php:409
 msgid "Finished"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:1139
+#: includes/core/class-scan-runner.php:1165
 msgid "Official checksums are switched off in the settings."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:1141
+#: includes/core/class-scan-runner.php:1167
 msgid "The WordPress.org checksum service could not be reached; files were only compared with the baseline."
 msgstr ""
 
 #. translators: %d: number of plugins.
-#: includes/core/class-scan-runner.php:1144
+#: includes/core/class-scan-runner.php:1170
 #, php-format
 msgid "Checksums for %d plugin could not be fetched."
 msgid_plural "Checksums for %d plugins could not be fetched."
@@ -2104,7 +2127,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files.
-#: includes/core/class-scan-runner.php:1147
+#: includes/core/class-scan-runner.php:1173
 #, php-format
 msgid "%d file was skipped because it is larger than the size limit."
 msgid_plural "%d files were skipped because they are larger than the size limit."
@@ -2112,19 +2135,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files or folders.
-#: includes/core/class-scan-runner.php:1150
+#: includes/core/class-scan-runner.php:1176
 #, php-format
 msgid "%d file or folder could not be read."
 msgid_plural "%d files or folders could not be read."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/core/class-scan-runner.php:1152
+#: includes/core/class-scan-runner.php:1178
 msgid "Sentinel Watch was updated while this scan was running, so it was stopped. A new scan uses the new version from the start."
 msgstr ""
 
 #. translators: %s: module name.
-#: includes/core/class-scan-runner.php:1155
+#: includes/core/class-scan-runner.php:1181
 #, php-format
 msgid "The module \"%s\" failed during this scan."
 msgstr ""
@@ -3703,7 +3726,7 @@ msgstr ""
 msgid "Public user lists and endpoints that anyone can call without logging in."
 msgstr ""
 
-#: includes/storage/class-findings-repo.php:83
+#: includes/storage/class-findings-repo.php:85
 msgid "Applied from an earlier review decision for this file content."
 msgstr ""
 

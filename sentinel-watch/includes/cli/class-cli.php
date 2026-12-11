@@ -172,7 +172,7 @@ final class Cli {
 	 * ---
 	 *
 	 * [--status=<status>]
-	 * : active (needs review, default), trusted, ignored, resolved or all.
+	 * : active (needs review, default), trusted, ignored, quarantined (in quarantine), resolved or all.
 	 * ---
 	 * default: active
 	 * ---

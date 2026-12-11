@@ -14,6 +14,7 @@ use NalO\SentinelWatch\Core\Paths;
 use NalO\SentinelWatch\Core\Severity;
 use NalO\SentinelWatch\Detection\Rules;
 use NalO\SentinelWatch\Scanners\Registry;
+use NalO\SentinelWatch\Storage\Findings_Repo;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,7 +33,41 @@ $sntw_publishers = Components::publishers();
 $sntw_export_url = wp_nonce_url( add_query_arg( array_merge( array( 'action' => 'sntw_export' ), $sntw_args ), admin_url( 'admin-post.php' ) ), 'sntw_export' );
 
 Ui::out( Ui::header( __( 'Findings', 'sentinel-watch' ), __( 'Everything the scanner reported. Open a finding to see the exact code, where it is and what to do.', 'sentinel-watch' ) ) );
+
+$sntw_view_counts = Findings_Repo::status_view_counts();
+$sntw_view_labels = array(
+	'active'      => __( 'Needs review', 'sentinel-watch' ),
+	'quarantined' => __( 'In quarantine', 'sentinel-watch' ),
+	'trusted'     => __( 'Trusted', 'sentinel-watch' ),
+	'ignored'     => __( 'Ignored', 'sentinel-watch' ),
+	'resolved'    => __( 'Resolved', 'sentinel-watch' ),
+);
 ?>
+
+<nav class="sntw-status-views" aria-label="<?php esc_attr_e( 'Findings by status', 'sentinel-watch' ); ?>">
+	<ul>
+		<?php foreach ( $sntw_view_labels as $sntw_view => $sntw_view_label ) : ?>
+			<li>
+				<a href="
+				<?php
+				echo esc_url(
+					add_query_arg(
+						array(
+							'page'   => Admin::PAGE_FINDINGS,
+							'status' => $sntw_view,
+						),
+						admin_url( 'admin.php' )
+					)
+				);
+				?>
+							"<?php echo $sntw_status === $sntw_view ? ' aria-current="page" class="current"' : ''; ?>><?php echo esc_html( $sntw_view_label ); ?> <span class="count">(<?php echo esc_html( number_format_i18n( $sntw_view_counts[ $sntw_view ] ) ); ?>)</span></a>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+</nav>
+<?php if ( 'quarantined' === $sntw_status ) : ?>
+	<p class="sntw-muted"><?php esc_html_e( 'These findings belong to files that you moved to quarantine. They are not counted in the score. Restore or delete the files on the Quarantine page.', 'sentinel-watch' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . Admin::PAGE_QUAR ) ); ?>"><?php esc_html_e( 'Open Quarantine', 'sentinel-watch' ); ?></a></p>
+<?php endif; ?>
 
 <form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="sntw-card sntw-filters" role="search" aria-label="<?php esc_attr_e( 'Filter findings', 'sentinel-watch' ); ?>">
 	<input type="hidden" name="page" value="<?php echo esc_attr( Admin::PAGE_FINDINGS ); ?>">
@@ -51,6 +86,7 @@ Ui::out( Ui::header( __( 'Findings', 'sentinel-watch' ), __( 'Everything the sca
 			<option value="active" <?php selected( $sntw_status, 'active' ); ?>><?php esc_html_e( 'Needs review', 'sentinel-watch' ); ?></option>
 			<option value="trusted" <?php selected( $sntw_status, 'trusted' ); ?>><?php esc_html_e( 'Trusted', 'sentinel-watch' ); ?></option>
 			<option value="ignored" <?php selected( $sntw_status, 'ignored' ); ?>><?php esc_html_e( 'Ignored', 'sentinel-watch' ); ?></option>
+			<option value="quarantined" <?php selected( $sntw_status, 'quarantined' ); ?>><?php esc_html_e( 'In quarantine', 'sentinel-watch' ); ?></option>
 			<option value="resolved" <?php selected( $sntw_status, 'resolved' ); ?>><?php esc_html_e( 'Resolved', 'sentinel-watch' ); ?></option>
 			<option value="all" <?php selected( $sntw_status, 'all' ); ?>><?php esc_html_e( 'All statuses', 'sentinel-watch' ); ?></option>
 		</select>
