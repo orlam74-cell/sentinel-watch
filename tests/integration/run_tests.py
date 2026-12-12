@@ -725,6 +725,57 @@ def t37_component_cluster():
                 f'severity demo-cluster={clusters.get(pl + "/demo-cluster", {}).get("severity")}; content findings kept on 2nd scan={content_kept}; left after removal={left}')
 
 
+def t40_whole_plugin_quarantine():
+    """A suspicious plugin is taken off the website as a whole, put back as a whole, and refusals hold."""
+    pl = 'wp-content/plugins'
+    hdr = "printf '<?php\\n/**\\n * Plugin Name: Demo Bad\\n * Version: 1.0\\n */\\nreturn; // Inert test fixture.\\n'"
+    dexec(f'mkdir -p {WEB}/{pl}/demo-bad/inc/deep {WEB}/oldcopy/{pl}/demo-bad2 && {hdr} > {WEB}/{pl}/demo-bad/demo-bad.php && '
+          f'printf "readme" > {WEB}/{pl}/demo-bad/readme.txt && {hdr} > {WEB}/oldcopy/{pl}/demo-bad2/demo-bad2.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-decoded.php'), f'{pl}/demo-bad/inc/a.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'decode-chain.php'), f'{pl}/demo-bad/inc/deep/b.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-decoded.php'), f'oldcopy/{pl}/demo-bad2/x.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'decode-chain.php'), f'oldcopy/{pl}/demo-bad2/y.php')
+    wp('plugin', 'activate', 'demo-bad')
+    before_hash = dexec(f'cd {WEB}/{pl} && find demo-bad -type f | sort | xargs sha256sum').stdout
+    scan()
+    recs = json.loads(wp('eval', 'echo wp_json_encode( array_column( \\NalO\\SentinelWatch\\Admin\\Quick_Actions::recommendations(), "key" ) );').stdout or '[]')
+    recommended = f'd:{pl}/demo-bad' in recs and f'd:oldcopy/{pl}/demo-bad2' in recs and not any(k.startswith(f'f:{pl}/demo-bad/') for k in recs)
+    add = wp('sentinel-watch', 'quarantine', 'add-folder', f'{pl}/demo-bad', '--yes', '--reason=test', check=False)
+    gone = dexec(f'test -e {WEB}/{pl}/demo-bad && echo yes || echo no').stdout.strip() == 'no'
+    active = 'demo-bad/demo-bad.php' in wp('option', 'get', 'active_plugins', '--format=json').stdout
+    rows = json.loads(wp('sentinel-watch', 'quarantine', 'list', '--format=json').stdout)
+    group_rows = [r for r in rows if r['path'].startswith(f'{pl}/demo-bad/') and r['status'] == 'quarantined']
+    group = group_rows[0]['group'] if group_rows else ''
+    scan()
+    open_after = [f for f in findings('active') if f['path'].startswith(f'{pl}/demo-bad')]
+    in_quar = [f for f in findings('quarantined') if f['path'].startswith(f'{pl}/demo-bad')]
+    back = wp('sentinel-watch', 'quarantine', 'restore-folder', group, check=False)
+    after_hash = dexec(f'cd {WEB}/{pl} && find demo-bad -type f | sort | xargs sha256sum').stdout
+    active_after_restore = 'demo-bad/demo-bad.php' in wp('option', 'get', 'active_plugins', '--format=json').stdout
+    nested = wp('sentinel-watch', 'quarantine', 'add-folder', f'oldcopy/{pl}/demo-bad2', '--yes', check=False)
+    nested_gone = dexec(f'test -e {WEB}/oldcopy/{pl}/demo-bad2 && echo yes || echo no').stdout.strip() == 'no'
+    rows = json.loads(wp('sentinel-watch', 'quarantine', 'list', '--format=json').stdout)
+    g2 = [r['group'] for r in rows if r['path'].startswith(f'oldcopy/{pl}/demo-bad2/') and r['status'] == 'quarantined']
+    dele = wp('sentinel-watch', 'quarantine', 'delete-folder', g2[0] if g2 else 'x', '--yes', check=False)
+    theme = wp('eval', 'echo get_stylesheet();').stdout.strip()
+    refusals = {}
+    for name, path in (('own', f'{pl}/sentinel-watch'), ('active theme', f'wp-content/themes/{theme}'), ('plugins folder', 'wp-content/plugins'), ('uploads', 'wp-content/uploads')):
+        r = wp('sentinel-watch', 'quarantine', 'add-folder', path, '--yes', check=False)
+        refusals[name] = r.returncode
+    log = wp('db', 'query', "SELECT action FROM wp_sntw_audit_log WHERE action LIKE 'quarantine_%_folder' ORDER BY id", '--skip-column-names').stdout.split()
+    dexec(f'rm -rf {WEB}/{pl}/demo-bad', user='root')
+    wp('plugin', 'deactivate', 'demo-bad', check=False)
+    scan()
+    ok = (recommended and add.returncode == 0 and gone and not active and len(group_rows) == 4 and not open_after and in_quar
+          and back.returncode == 0 and after_hash == before_hash and not active_after_restore and nested.returncode == 0 and nested_gone
+          and dele.returncode == 0 and all(v != 0 for v in refusals.values())
+          and {'quarantine_add_folder', 'quarantine_restore_folder', 'quarantine_delete_folder'}.issubset(set(log)))
+    return ok, (f'recommended={recommended} ({len(recs)} items); add exit={add.returncode}; folder gone={gone}; still active={active}; '
+                f'files in group={len(group_rows)}; open after rescan={len(open_after)}; in quarantine view={len(in_quar)}; '
+                f'put back exit={back.returncode}, identical={after_hash == before_hash}, active after put back={active_after_restore}; '
+                f'nested copy exit={nested.returncode} gone={nested_gone}; delete exit={dele.returncode}; refusal exit codes={refusals}; log={sorted(set(log))}')
+
+
 def t30_updater_fake_github():
     sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'updater-check.php'), f'{CT}:/tmp/updater-check.php'])
     out = wp('eval-file', '/tmp/updater-check.php').stdout
@@ -990,6 +1041,7 @@ def main():
         (35, 'Quarantine: own status, not reported again, delete resolves, restore reopens', t35_quarantine_status),
         (36, 'Plugins and themes: verdict per component, added and missing files, quarantine of added files', t36_component_verdicts),
         (37, 'Plugins and themes: several warning signs raise one cluster finding, a real update does not', t37_component_cluster),
+        (40, 'Whole plugin to quarantine in one step: recommended, deactivated, put back, nested copy, refusals', t40_whole_plugin_quarantine),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

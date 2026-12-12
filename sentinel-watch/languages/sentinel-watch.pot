@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T15:22:00+00:00\n"
-"Project-Id-Version: Sentinel Watch 0.4.1\n"
+"POT-Creation-Date: 2026-12-12T10:21:44+00:00\n"
+"Project-Id-Version: Sentinel Watch 0.4.2\n"
 "Report-Msgid-Bugs-To: \n"
 "X-Domain: sentinel-watch\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -62,8 +62,8 @@ msgstr ""
 
 #: admin/views/components.php:85
 #: admin/views/components.php:157
-#: admin/views/finding-detail.php:190
-#: includes/admin/class-admin.php:70
+#: admin/views/finding-detail.php:199
+#: includes/admin/class-admin.php:72
 #: includes/scanners/class-components-scanner.php:54
 msgid "Plugins and themes"
 msgstr ""
@@ -132,6 +132,7 @@ msgstr[1] ""
 
 #: admin/views/components.php:160
 #: admin/views/findings.php:117
+#: admin/views/quarantine.php:38
 msgid "Plugin or theme"
 msgstr ""
 
@@ -189,11 +190,28 @@ msgid "Treat this component as compromised until you have checked it."
 msgstr ""
 
 #: admin/views/components.php:232
-msgid "If you do not know this plugin, move its files to quarantine and change all passwords."
+msgid "If you do not know this plugin, move it to quarantine and change all passwords."
+msgstr ""
+
+#: admin/views/components.php:235
+#: admin/views/finding-detail.php:193
+msgid "Move the whole theme to quarantine"
+msgstr ""
+
+#: admin/views/components.php:235
+#: admin/views/finding-detail.php:193
+msgid "Move the whole plugin to quarantine"
+msgstr ""
+
+#: admin/views/components.php:235
+#: admin/views/dashboard.php:87
+#: admin/views/finding-detail.php:193
+#: admin/views/finding-detail.php:213
+msgid "Yes, move to quarantine"
 msgstr ""
 
 #. translators: %d: number of files.
-#: admin/views/components.php:245
+#: admin/views/components.php:248
 #, php-format
 msgid "Move the %d added file to quarantine…"
 msgid_plural "Move the %d added files to quarantine…"
@@ -201,33 +219,33 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: version.
-#: admin/views/components.php:256
+#: admin/views/components.php:259
 #, php-format
 msgid "Reinstall a clean copy of version %s: delete the plugin under Plugins and install it again, or run the command below."
 msgstr ""
 
-#: admin/views/components.php:263
+#: admin/views/components.php:266
 msgid "Run a new scan. The verdict should then be \"Matches the official version\"."
 msgstr ""
 
-#: admin/views/components.php:266
+#: admin/views/components.php:269
 msgid "Download a fresh copy of the same version from the vendor and replace the folder. Compare first with File history to see which files changed."
 msgstr ""
 
-#: admin/views/components.php:268
+#: admin/views/components.php:271
 msgid "No action needed."
 msgstr ""
 
-#: admin/views/components.php:270
+#: admin/views/components.php:273
 msgid "Must-use plugins run on every page. Check that you know every file in this folder."
 msgstr ""
 
-#: admin/views/components.php:272
+#: admin/views/components.php:275
 msgid "No open findings. Changes are tracked with the baseline."
 msgstr ""
 
 #. translators: %s: date and time.
-#: admin/views/components.php:287
+#: admin/views/components.php:290
 #, php-format
 msgid "Based on the scan of %s."
 msgstr ""
@@ -249,7 +267,7 @@ msgid "Read-only checks of files, configuration and the REST API. Scans never ch
 msgstr ""
 
 #: admin/views/dashboard.php:41
-#: includes/admin/class-admin.php:132
+#: includes/admin/class-admin.php:134
 msgid "files"
 msgstr ""
 
@@ -261,242 +279,292 @@ msgstr ""
 msgid "You can leave this page; the scan continues in the background via WP-Cron."
 msgstr ""
 
-#: admin/views/dashboard.php:47
+#: admin/views/dashboard.php:50
+msgid "Recommended actions"
+msgstr ""
+
+#. translators: %d: number of items.
+#: admin/views/dashboard.php:54
+#, php-format
+msgid "Sentinel Watch found %d thing that is best taken off your website now."
+msgid_plural "Sentinel Watch found %d things that are best taken off your website now."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/dashboard.php:56
+msgid "Nothing is deleted: everything is kept in quarantine and can be put back with one click."
+msgstr ""
+
+#. translators: %d: number of items.
+#: admin/views/dashboard.php:62
+#, php-format
+msgid "Move all %d to quarantine"
+msgstr ""
+
+#: admin/views/dashboard.php:62
+msgid "Yes, move all to quarantine"
+msgstr ""
+
+#. translators: %s: plugin or theme name.
+#: admin/views/dashboard.php:76
+#, php-format
+msgid "Theme \"%s\""
+msgstr ""
+
+#: admin/views/dashboard.php:76
+#, php-format
+msgid "Plugin \"%s\""
+msgstr ""
+
+#: admin/views/dashboard.php:87
+#: admin/views/quarantine-bulk.php:210
+#: admin/views/quarantine-confirm.php:19
+#: admin/views/quarantine-confirm.php:76
+msgid "Move to quarantine"
+msgstr ""
+
+#: admin/views/dashboard.php:87
+#: admin/views/finding-detail.php:213
+msgid "Move file to quarantine"
+msgstr ""
+
+#: admin/views/dashboard.php:94
 msgid "Overview"
 msgstr ""
 
-#: admin/views/dashboard.php:49
+#: admin/views/dashboard.php:96
 msgid "Security Score"
 msgstr ""
 
-#: admin/views/dashboard.php:59
+#: admin/views/dashboard.php:106
 msgid "Incomplete scan"
 msgstr ""
 
-#: admin/views/dashboard.php:68
+#: admin/views/dashboard.php:115
 msgid "How is the score calculated?"
 msgstr ""
 
 #. translators: 1-4: points subtracted for critical, high, medium and low findings.
-#: admin/views/dashboard.php:73
+#: admin/views/dashboard.php:120
 #, php-format
 msgid "Start at 100. Each open finding subtracts points: CRITICAL %1$d, HIGH %2$d, MEDIUM %3$d, LOW %4$d, INFORMATIONAL 0. Findings marked as trusted or ignored do not count. While a CRITICAL finding is open the score is at most 49. The score never goes below 0."
 msgstr ""
 
-#: admin/views/dashboard.php:90
+#: admin/views/dashboard.php:137
 msgid "Critical"
 msgstr ""
 
-#: admin/views/dashboard.php:96
+#: admin/views/dashboard.php:143
 #: includes/admin/class-ui.php:199
 msgid "High risk"
 msgstr ""
 
-#: admin/views/dashboard.php:102
+#: admin/views/dashboard.php:149
 msgid "Warnings"
 msgstr ""
 
-#: admin/views/dashboard.php:108
+#: admin/views/dashboard.php:155
 msgid "Changed since baseline"
 msgstr ""
 
-#: admin/views/dashboard.php:108
+#: admin/views/dashboard.php:155
 msgid "Changed files (last scan)"
 msgstr ""
 
-#: admin/views/dashboard.php:124
+#: admin/views/dashboard.php:171
 msgid "View history"
 msgstr ""
 
-#: admin/views/dashboard.php:127
+#: admin/views/dashboard.php:174
 msgid "Nothing open"
 msgstr ""
 
-#: admin/views/dashboard.php:130
+#: admin/views/dashboard.php:177
 msgid "Review needed"
 msgstr ""
 
-#: admin/views/dashboard.php:138
+#: admin/views/dashboard.php:185
 msgid "Last scan"
 msgstr ""
 
 #. translators: 1: date, 2: number of files, 3: duration.
-#: admin/views/dashboard.php:147
+#: admin/views/dashboard.php:194
 #, php-format
 msgid "%1$s · %2$s files · %3$s"
 msgstr ""
 
-#: admin/views/dashboard.php:156
+#: admin/views/dashboard.php:203
 msgid "Never"
 msgstr ""
 
-#: admin/views/dashboard.php:157
+#: admin/views/dashboard.php:204
 msgid "Start your first scan to see results."
 msgstr ""
 
-#: admin/views/dashboard.php:167
+#: admin/views/dashboard.php:214
 msgid "Baseline"
 msgstr ""
 
 #. translators: 1: date, 2: number of files.
-#: admin/views/dashboard.php:173
+#: admin/views/dashboard.php:220
 #, php-format
 msgid "Locked on %1$s with %2$s files. Changes after this moment are reported as new or changed files."
 msgstr ""
 
-#: admin/views/dashboard.php:180
+#: admin/views/dashboard.php:227
 msgid "Not locked yet. The first scan is not treated as clean automatically: review the findings, mark what you trust, then lock the baseline."
 msgstr ""
 
-#: admin/views/dashboard.php:186
+#: admin/views/dashboard.php:233
 msgid "Lock the baseline again at the current state"
 msgstr ""
 
-#: admin/views/dashboard.php:186
+#: admin/views/dashboard.php:233
 msgid "Lock the baseline"
 msgstr ""
 
 #. translators: %s: number of open findings.
-#: admin/views/dashboard.php:197
+#: admin/views/dashboard.php:244
 #, php-format
 msgid "%s finding still needs review. Locking does not mark it as trusted; it stays open."
 msgid_plural "%s findings still need review. Locking does not mark them as trusted; they stay open."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/dashboard.php:201
+#: admin/views/dashboard.php:248
 msgid "All findings have been reviewed."
 msgstr ""
 
-#: admin/views/dashboard.php:207
+#: admin/views/dashboard.php:254
 #: admin/views/finding-detail.php:174
-#: admin/views/quarantine-bulk.php:170
+#: admin/views/quarantine-bulk.php:203
 #: admin/views/quarantine-confirm.php:72
 #: admin/views/repair-confirm.php:170
 #: admin/views/repair.php:107
 msgid "Reason (optional, stored in the review log)"
 msgstr ""
 
-#: admin/views/dashboard.php:211
+#: admin/views/dashboard.php:258
 msgid "I have reviewed the files and want to use the current state as the trusted baseline."
 msgstr ""
 
-#: admin/views/dashboard.php:213
+#: admin/views/dashboard.php:260
 msgid "Lock baseline"
 msgstr ""
 
-#: admin/views/dashboard.php:220
+#: admin/views/dashboard.php:267
 msgid "Scan modules"
 msgstr ""
 
-#: admin/views/dashboard.php:226
+#: admin/views/dashboard.php:273
 msgid "Failed during the last scan"
 msgstr ""
 
-#: admin/views/dashboard.php:230
+#: admin/views/dashboard.php:277
 msgid "Not scanned yet"
 msgstr ""
 
 #. translators: 1: number of findings, 2: highest risk.
-#: admin/views/dashboard.php:235
+#: admin/views/dashboard.php:282
 #, php-format
 msgid "%1$d to review (highest: %2$s)"
 msgid_plural "%1$d to review (highest: %2$s)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/dashboard.php:241
+#: admin/views/dashboard.php:288
 #, php-format
 msgid "In order · %d notice"
 msgid_plural "In order · %d notices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/dashboard.php:242
+#: admin/views/dashboard.php:289
 msgid "In order"
 msgstr ""
 
-#: admin/views/dashboard.php:257
+#: admin/views/dashboard.php:304
 msgid "Recent scans"
 msgstr ""
 
-#: admin/views/dashboard.php:259
+#: admin/views/dashboard.php:306
 msgid "No scans yet."
 msgstr ""
 
-#: admin/views/dashboard.php:265
+#: admin/views/dashboard.php:312
 msgid "Started"
 msgstr ""
 
-#: admin/views/dashboard.php:266
+#: admin/views/dashboard.php:313
 msgid "Trigger"
 msgstr ""
 
-#: admin/views/dashboard.php:267
+#: admin/views/dashboard.php:314
 #: admin/views/findings.php:84
 #: admin/views/findings.php:253
-#: admin/views/quarantine.php:53
+#: admin/views/quarantine.php:39
+#: admin/views/quarantine.php:121
 #: admin/views/repair.php:126
 #: includes/admin/class-export.php:40
 msgid "Status"
 msgstr ""
 
-#: admin/views/dashboard.php:268
-#: admin/views/quarantine-bulk.php:72
+#: admin/views/dashboard.php:315
+#: admin/views/quarantine-bulk.php:97
 msgid "Files"
 msgstr ""
 
-#: admin/views/dashboard.php:269
+#: admin/views/dashboard.php:316
 #: includes/admin/class-history-data.php:33
 msgid "Changed"
 msgstr ""
 
-#: admin/views/dashboard.php:270
+#: admin/views/dashboard.php:317
 msgid "New findings"
 msgstr ""
 
-#: admin/views/dashboard.php:271
+#: admin/views/dashboard.php:318
 msgid "Score"
 msgstr ""
 
-#: admin/views/dashboard.php:272
+#: admin/views/dashboard.php:319
 msgid "Duration"
 msgstr ""
 
-#: admin/views/dashboard.php:278
+#: admin/views/dashboard.php:325
 msgid "Running"
 msgstr ""
 
-#: admin/views/dashboard.php:279
+#: admin/views/dashboard.php:326
 msgid "Completed"
 msgstr ""
 
-#: admin/views/dashboard.php:280
+#: admin/views/dashboard.php:327
 msgid "Incomplete"
 msgstr ""
 
-#: admin/views/dashboard.php:281
+#: admin/views/dashboard.php:328
 msgid "Failed"
 msgstr ""
 
-#: admin/views/dashboard.php:284
+#: admin/views/dashboard.php:331
 msgid "Manual"
 msgstr ""
 
-#: admin/views/dashboard.php:285
+#: admin/views/dashboard.php:332
 msgid "Scheduled"
 msgstr ""
 
-#: admin/views/dashboard.php:286
+#: admin/views/dashboard.php:333
 msgid "WP-CLI"
 msgstr ""
 
-#: admin/views/dashboard.php:308
+#: admin/views/dashboard.php:355
 msgid "Scheduled scans are switched off."
 msgstr ""
 
 #. translators: %s: date and time.
-#: admin/views/dashboard.php:311
+#: admin/views/dashboard.php:358
 #, php-format
 msgid "Next scheduled scan: %s (WP-Cron runs when your site gets visits)."
 msgstr ""
@@ -594,7 +662,7 @@ msgstr ""
 
 #. translators: %s: reason.
 #: admin/views/finding-detail.php:154
-#: admin/views/quarantine.php:76
+#: admin/views/quarantine.php:144
 #, php-format
 msgid "Reason: %s"
 msgstr ""
@@ -642,116 +710,124 @@ msgid "Trust applies to this exact file version. If the file changes later, it i
 msgstr ""
 
 #: admin/views/finding-detail.php:191
-msgid "See the verdict of this component, which files differ from the official version and the advice for a clean reinstall."
+msgid "Take this theme off the website"
+msgstr ""
+
+#: admin/views/finding-detail.php:191
+msgid "Take this plugin off the website"
 msgstr ""
 
 #: admin/views/finding-detail.php:192
-#: admin/views/quarantine-bulk.php:103
-msgid "Open Plugins and themes"
+msgid "Moves the whole folder to quarantine in one step. The website no longer uses it, and you can put it back with one click."
+msgstr ""
+
+#: admin/views/finding-detail.php:200
+msgid "See the verdict of this component, which files differ from the official version and the advice for a clean reinstall."
 msgstr ""
 
 #: admin/views/finding-detail.php:201
+#: admin/views/quarantine-bulk.php:128
+msgid "Open Plugins and themes"
+msgstr ""
+
+#: admin/views/finding-detail.php:210
 #: admin/views/quarantine.php:21
-#: includes/admin/class-admin.php:72
+#: includes/admin/class-admin.php:74
 msgid "Quarantine"
 msgstr ""
 
-#: admin/views/finding-detail.php:203
+#: admin/views/finding-detail.php:212
 msgid "Move this file to a protected folder. A checked copy is made first, and you can restore it with one click."
 msgstr ""
 
-#: admin/views/finding-detail.php:204
-msgid "Move to quarantine…"
-msgstr ""
-
-#: admin/views/finding-detail.php:228
+#: admin/views/finding-detail.php:237
 #: admin/views/repair.php:26
 #: admin/views/repair.php:125
-#: includes/admin/class-admin.php:73
+#: includes/admin/class-admin.php:75
 msgid "Repair"
 msgstr ""
 
-#: admin/views/finding-detail.php:230
+#: admin/views/finding-detail.php:239
 msgid "After a break-in, new salts make every stolen login cookie worthless. A checked backup is made first."
 msgstr ""
 
-#: admin/views/finding-detail.php:243
-#: admin/views/quarantine-bulk.php:114
+#: admin/views/finding-detail.php:252
+#: admin/views/quarantine-bulk.php:139
 #: admin/views/repair.php:65
 msgid "New salts…"
 msgstr ""
 
-#: admin/views/finding-detail.php:245
+#: admin/views/finding-detail.php:254
 msgid "Put back only the standard WordPress rules. You see every line that goes before you confirm, and a checked backup is made first."
 msgstr ""
 
-#: admin/views/finding-detail.php:258
+#: admin/views/finding-detail.php:267
 #: admin/views/repair.php:85
 msgid "Clean .htaccess…"
 msgstr ""
 
-#: admin/views/finding-detail.php:264
+#: admin/views/finding-detail.php:273
 #: admin/views/history-detail.php:91
 msgid "Facts"
 msgstr ""
 
-#: admin/views/finding-detail.php:266
+#: admin/views/finding-detail.php:275
 #: admin/views/history-detail.php:102
 msgid "First seen"
 msgstr ""
 
-#: admin/views/finding-detail.php:268
+#: admin/views/finding-detail.php:277
 msgid "Last confirmed"
 msgstr ""
 
-#: admin/views/finding-detail.php:270
+#: admin/views/finding-detail.php:279
 #: includes/admin/class-export.php:35
 msgid "Rule"
 msgstr ""
 
-#: admin/views/finding-detail.php:273
+#: admin/views/finding-detail.php:282
 #: admin/views/quarantine-confirm.php:39
 #: admin/views/repair-confirm.php:63
 msgid "File SHA-256"
 msgstr ""
 
-#: admin/views/finding-detail.php:277
+#: admin/views/finding-detail.php:286
 #: admin/views/findings.php:43
 #: admin/views/findings.php:90
 #: includes/admin/class-ui.php:95
 msgid "Resolved"
 msgstr ""
 
-#: admin/views/finding-detail.php:278
+#: admin/views/finding-detail.php:287
 msgid "No longer detected in a later scan."
 msgstr ""
 
-#: admin/views/finding-detail.php:284
+#: admin/views/finding-detail.php:293
 msgid "Review log"
 msgstr ""
 
-#: admin/views/finding-detail.php:289
+#: admin/views/finding-detail.php:298
 msgid "No decisions yet."
 msgstr ""
 
-#: admin/views/finding-detail.php:294
+#: admin/views/finding-detail.php:303
 msgid "Marked as trusted"
 msgstr ""
 
-#: admin/views/finding-detail.php:295
+#: admin/views/finding-detail.php:304
 msgid "Marked as ignored"
 msgstr ""
 
-#: admin/views/finding-detail.php:296
+#: admin/views/finding-detail.php:305
 msgid "Set to review again"
 msgstr ""
 
-#: admin/views/finding-detail.php:303
+#: admin/views/finding-detail.php:312
 msgid "unknown user"
 msgstr ""
 
 #: admin/views/findings.php:35
-#: includes/admin/class-admin.php:69
+#: includes/admin/class-admin.php:71
 msgid "Findings"
 msgstr ""
 
@@ -914,7 +990,7 @@ msgid "Reason (optional)"
 msgstr ""
 
 #: admin/views/findings.php:210
-#: admin/views/quarantine.php:44
+#: admin/views/quarantine.php:112
 msgid "Apply"
 msgstr ""
 
@@ -949,7 +1025,7 @@ msgid "Tip: hold Shift while clicking a checkbox to select a range."
 msgstr ""
 
 #: admin/views/findings.php:246
-#: admin/views/quarantine.php:51
+#: admin/views/quarantine.php:119
 msgid "Select all"
 msgstr ""
 
@@ -1070,7 +1146,7 @@ msgstr ""
 
 #: admin/views/history-detail.php:99
 #: admin/views/history.php:76
-#: admin/views/quarantine-bulk.php:78
+#: admin/views/quarantine-bulk.php:103
 #: admin/views/quarantine-confirm.php:37
 msgid "Size"
 msgstr ""
@@ -1092,7 +1168,7 @@ msgid "Earlier changes"
 msgstr ""
 
 #: admin/views/history.php:24
-#: includes/admin/class-admin.php:71
+#: includes/admin/class-admin.php:73
 msgid "File history"
 msgstr ""
 
@@ -1135,16 +1211,16 @@ msgid "No changes recorded. Changes appear from the second scan onwards."
 msgstr ""
 
 #: admin/views/history.php:74
-#: admin/views/quarantine-bulk.php:77
+#: admin/views/quarantine-bulk.php:102
 #: admin/views/quarantine-confirm.php:33
-#: admin/views/quarantine.php:52
+#: admin/views/quarantine.php:120
 #: admin/views/repair-confirm.php:57
 #: admin/views/repair.php:124
 msgid "File"
 msgstr ""
 
 #: admin/views/quarantine-bulk.php:16
-#: admin/views/quarantine-bulk.php:177
+#: admin/views/quarantine-bulk.php:210
 msgid "Move files to quarantine"
 msgstr ""
 
@@ -1159,24 +1235,47 @@ msgid "← Back to the findings"
 msgstr ""
 
 #: admin/views/quarantine-bulk.php:23
-#: includes/admin/class-admin.php:551
+#: includes/admin/class-admin.php:602
 msgid "This selection has expired. Select the findings again."
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:38
+#: admin/views/quarantine-bulk.php:39
 msgid "Summary"
 msgstr ""
 
+#. translators: 1: plugin or theme folder name, 2: number of files.
+#: admin/views/quarantine-bulk.php:48
+#, php-format
+msgid "The whole theme %1$s (%2$d file) is taken off the website and kept in quarantine."
+msgid_plural "The whole theme %1$s (%2$d files) is taken off the website and kept in quarantine."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/quarantine-bulk.php:48
+#, php-format
+msgid "The whole plugin %1$s (%2$d file) is taken off the website and kept in quarantine."
+msgid_plural "The whole plugin %1$s (%2$d files) is taken off the website and kept in quarantine."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/quarantine-bulk.php:56
+msgid "It is switched off first, without running its own code."
+msgstr ""
+
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:43
+#: admin/views/quarantine-bulk.php:64
 #, php-format
 msgid "%d file will be moved to quarantine."
 msgid_plural "%d files will be moved to quarantine."
 msgstr[0] ""
 msgstr[1] ""
 
+#: admin/views/quarantine-bulk.php:69
+msgid "Nothing is deleted: you can put everything back with one click under Sentinel Watch > Quarantine, or delete it there for good."
+msgstr ""
+
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:50
+#: admin/views/quarantine-bulk.php:75
 #, php-format
 msgid "%d file matches the official WordPress.org checksum and is skipped, unless you tick the box below."
 msgid_plural "%d files match the official WordPress.org checksums and are skipped, unless you tick the box below."
@@ -1184,77 +1283,84 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:58
+#: admin/views/quarantine-bulk.php:83
 #, php-format
 msgid "%d file cannot be quarantined and is skipped (see the list)."
 msgid_plural "%d files cannot be quarantined and are skipped (see the list)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/quarantine-bulk.php:64
+#: admin/views/quarantine-bulk.php:89
 msgid "Files that match the official checksums are exactly the files published on WordPress.org. Findings in them are almost always normal code of that plugin (for example a bundled library). Quarantining them usually breaks the plugin without removing malware."
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:67
+#: admin/views/quarantine-bulk.php:92
 msgid "Some files belong to a plugin or theme. That plugin or theme may stop working, or break pages, until you restore the files or reinstall it from a trusted source. To remove a whole plugin you trust, deleting and reinstalling it is usually better."
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:79
+#: admin/views/quarantine-bulk.php:104
 #: admin/views/quarantine-confirm.php:53
 msgid "What happens"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:85
+#: admin/views/quarantine-bulk.php:110
 msgid "no finding"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:86
+#: admin/views/quarantine-bulk.php:111
 msgid "folder"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:90
+#: admin/views/quarantine-bulk.php:115
 msgid "Skipped:"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:114
+#: admin/views/quarantine-bulk.php:139
 msgid "Clean this .htaccess…"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:117
+#. translators: %d: number of files.
+#: admin/views/quarantine-bulk.php:145
+#, php-format
+msgid "Whole folder to quarantine (%d file)"
+msgid_plural "Whole folder to quarantine (%d files)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/quarantine-bulk.php:150
 msgid "Skipped unless ticked: matches the official checksum"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:119
+#: admin/views/quarantine-bulk.php:152
 msgid "Moved to quarantine"
 msgstr ""
 
 #. translators: %d: number of files not shown.
-#: admin/views/quarantine-bulk.php:132
+#: admin/views/quarantine-bulk.php:165
 #, php-format
 msgid "And %d more files."
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:139
+#: admin/views/quarantine-bulk.php:172
 msgid "Confirm"
 msgstr ""
 
 #. translators: %s: plugin or theme.
-#: admin/views/quarantine-bulk.php:157
+#: admin/views/quarantine-bulk.php:190
 #, php-format
 msgid "Also include the files without findings of %s…"
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:174
+#: admin/views/quarantine-bulk.php:207
 msgid "Also quarantine the files that match the official checksums (not recommended)."
 msgstr ""
 
-#: admin/views/quarantine-bulk.php:176
-msgid "I understand that these files are removed from the website and kept in quarantine."
+#: admin/views/quarantine-bulk.php:209
+msgid "Yes, take this off the website and keep it in quarantine."
 msgstr ""
 
-#: admin/views/quarantine-confirm.php:19
-#: admin/views/quarantine-confirm.php:76
-msgid "Move to quarantine"
+#: admin/views/quarantine-bulk.php:209
+msgid "I understand that these files are removed from the website and kept in quarantine."
 msgstr ""
 
 #: admin/views/quarantine-confirm.php:21
@@ -1311,61 +1417,92 @@ msgid "The quarantine folder is inside the website folder, because the folder ab
 msgstr ""
 
 #: admin/views/quarantine.php:32
-msgid "No files have been quarantined. Open a finding to move its file here."
-msgstr ""
-
-#: admin/views/quarantine.php:38
-msgid "Action for the selected files"
+#: admin/views/quarantine.php:35
+msgid "Plugins and themes in quarantine"
 msgstr ""
 
 #: admin/views/quarantine.php:40
-msgid "Restore the selected files"
-msgstr ""
-
-#: admin/views/quarantine.php:41
-msgid "Delete the selected copies permanently"
-msgstr ""
-
-#: admin/views/quarantine.php:43
-msgid "Confirm permanent deletion"
-msgstr ""
-
-#: admin/views/quarantine.php:48
-msgid "Quarantined files"
-msgstr ""
-
-#: admin/views/quarantine.php:54
+#: admin/views/quarantine.php:122
 msgid "Moved"
 msgstr ""
 
-#: admin/views/quarantine.php:55
+#: admin/views/quarantine.php:41
+#: admin/views/quarantine.php:123
 #: admin/views/repair.php:128
 msgid "By"
 msgstr ""
 
-#: admin/views/quarantine.php:56
+#: admin/views/quarantine.php:42
+#: admin/views/quarantine.php:124
 #: admin/views/repair.php:129
 msgid "Actions"
 msgstr ""
 
-#: admin/views/quarantine.php:90
-msgid "Restore"
+#. translators: 1: number of files, 2: size.
+#: admin/views/quarantine.php:55
+#, php-format
+msgid "%1$d file · %2$s"
+msgid_plural "%1$d files · %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/quarantine.php:69
+msgid "Put it back"
 msgstr ""
 
-#: admin/views/quarantine.php:95
+#: admin/views/quarantine.php:74
+#: admin/views/quarantine.php:163
 msgid "Delete copy…"
 msgstr ""
 
-#: admin/views/quarantine.php:95
+#: admin/views/quarantine.php:74
+#: admin/views/quarantine.php:163
 msgid "Delete permanently…"
 msgstr ""
 
-#: admin/views/quarantine.php:100
-msgid "Delete the quarantine copy. It cannot be restored afterwards."
+#: admin/views/quarantine.php:80
+msgid "Delete this plugin or theme for good. It cannot be put back afterwards."
 msgstr ""
 
-#: admin/views/quarantine.php:101
+#: admin/views/quarantine.php:81
+#: admin/views/quarantine.php:169
 msgid "Delete permanently"
+msgstr ""
+
+#: admin/views/quarantine.php:98
+msgid "No single files in quarantine."
+msgstr ""
+
+#: admin/views/quarantine.php:100
+msgid "No files have been quarantined. Open a finding to move its file here."
+msgstr ""
+
+#: admin/views/quarantine.php:106
+msgid "Action for the selected files"
+msgstr ""
+
+#: admin/views/quarantine.php:108
+msgid "Restore the selected files"
+msgstr ""
+
+#: admin/views/quarantine.php:109
+msgid "Delete the selected copies permanently"
+msgstr ""
+
+#: admin/views/quarantine.php:111
+msgid "Confirm permanent deletion"
+msgstr ""
+
+#: admin/views/quarantine.php:116
+msgid "Quarantined files"
+msgstr ""
+
+#: admin/views/quarantine.php:158
+msgid "Restore"
+msgstr ""
+
+#: admin/views/quarantine.php:168
+msgid "Delete the quarantine copy. It cannot be restored afterwards."
 msgstr ""
 
 #: admin/views/repair-confirm.php:20
@@ -1570,7 +1707,7 @@ msgid "Put old version back"
 msgstr ""
 
 #: admin/views/settings.php:20
-#: includes/admin/class-admin.php:74
+#: includes/admin/class-admin.php:76
 msgid "Settings"
 msgstr ""
 
@@ -1712,105 +1849,114 @@ msgstr ""
 msgid "Save settings"
 msgstr ""
 
-#: includes/admin/class-admin.php:68
-#: includes/admin/class-admin.php:84
+#: includes/admin/class-admin.php:70
+#: includes/admin/class-admin.php:86
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin/class-admin.php:128
+#: includes/admin/class-admin.php:130
 msgid "Starting scan…"
 msgstr ""
 
-#: includes/admin/class-admin.php:129
+#: includes/admin/class-admin.php:131
 msgid "Scan running"
 msgstr ""
 
-#: includes/admin/class-admin.php:130
+#: includes/admin/class-admin.php:132
 msgid "Scan finished. Reloading the results…"
 msgstr ""
 
-#: includes/admin/class-admin.php:131
+#: includes/admin/class-admin.php:133
 msgid "The scan could not continue. It will resume automatically via WP-Cron, or start it again."
 msgstr ""
 
-#: includes/admin/class-admin.php:133
+#: includes/admin/class-admin.php:135
 msgid "Select at least one finding."
 msgstr ""
 
-#: includes/admin/class-admin.php:154
+#: includes/admin/class-admin.php:156
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/admin/class-admin.php:293
+#: includes/admin/class-admin.php:295
 msgid "The scan has started. It continues in the background; reload this page to see progress."
 msgstr ""
 
-#: includes/admin/class-admin.php:338
+#: includes/admin/class-admin.php:340
 msgid "Tick the confirmation box to lock the baseline."
 msgstr ""
 
-#: includes/admin/class-admin.php:363
-#: includes/admin/class-admin.php:956
+#: includes/admin/class-admin.php:365
+#: includes/admin/class-admin.php:1037
 msgid "Finding not found."
 msgstr ""
 
-#: includes/admin/class-admin.php:368
+#: includes/admin/class-admin.php:370
 msgid "Tick the confirmation box to move the file to quarantine."
 msgstr ""
 
-#: includes/admin/class-admin.php:374
+#: includes/admin/class-admin.php:376
 #: includes/admin/class-rest-controller.php:265
 msgid "The file changed after you opened the confirmation. Nothing was changed; check it again."
 msgstr ""
 
-#: includes/admin/class-admin.php:395
+#: includes/admin/class-admin.php:396
 msgid "This plugin has no files that differ from its official version (any more). Run a new scan."
 msgstr ""
 
-#: includes/admin/class-admin.php:401
+#: includes/admin/class-admin.php:402
 msgid "This plugin has no added files. Modified files are best fixed with a clean reinstall."
 msgstr ""
 
-#: includes/admin/class-admin.php:415
+#: includes/admin/class-admin.php:416
 msgid "The update check is switched off in the settings."
 msgstr ""
 
-#: includes/admin/class-admin.php:459
+#: includes/admin/class-admin.php:469
 msgid "None of the selected findings belongs to a file."
 msgstr ""
 
-#: includes/admin/class-admin.php:556
+#: includes/admin/class-admin.php:607
 msgid "Tick the confirmation box to move the files to quarantine."
 msgstr ""
 
 #. translators: 1: files moved, 2: files skipped, 3: files that failed.
-#: includes/admin/class-admin.php:577
+#: includes/admin/class-admin.php:632
 #, php-format
 msgid "%1$d files moved to quarantine, %2$d skipped, %3$d failed."
 msgstr ""
 
-#: includes/admin/class-admin.php:598
+#. translators: %d: number of plugins or themes.
+#: includes/admin/class-admin.php:635
+#, php-format
+msgid "%d plugin or theme was moved to quarantine as a whole and no longer runs on the website."
+msgid_plural "%d plugins or themes were moved to quarantine as a whole and no longer run on the website."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-admin.php:657
 msgid "Tick the confirmation box to delete the copies permanently."
 msgstr ""
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:614
+#: includes/admin/class-admin.php:673
 #, php-format
 msgid "%1$d copies deleted permanently, %2$d failed."
 msgstr ""
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:617
+#: includes/admin/class-admin.php:676
 #, php-format
 msgid "%1$d files restored, %2$d failed."
 msgstr ""
 
-#: includes/admin/class-admin.php:652
+#: includes/admin/class-admin.php:711
+#: includes/admin/class-admin.php:733
 msgid "Tick the confirmation box to delete the copy permanently."
 msgstr ""
 
-#: includes/admin/class-admin.php:720
-#: includes/admin/class-admin.php:756
+#: includes/admin/class-admin.php:801
+#: includes/admin/class-admin.php:837
 msgid "Tick the confirmation box first."
 msgstr ""
 
@@ -1860,6 +2006,40 @@ msgstr ""
 
 #: includes/admin/class-history-data.php:35
 msgid "Changed by update"
+msgstr ""
+
+#: includes/admin/class-quick-actions.php:63
+msgid "Several warning signs in this plugin or theme together."
+msgstr ""
+
+#: includes/admin/class-quick-actions.php:63
+msgid "Hidden from the plugin list or not a normal plugin."
+msgstr ""
+
+#: includes/admin/class-quick-actions.php:125
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/admin/class-quick-actions.php:141
+msgid "Nothing to do any more: run a new scan for an up-to-date list."
+msgstr ""
+
+#: includes/admin/class-quick-actions.php:150
+msgid "One-click action with confirmation."
+msgstr ""
+
+#. translators: 1: items moved, 2: items that failed.
+#: includes/admin/class-quick-actions.php:163
+#, php-format
+msgid "%1$d taken off the website and kept in quarantine, %2$d failed."
+msgstr ""
+
+#: includes/admin/class-quick-actions.php:229
+msgid "Sure?"
+msgstr ""
+
+#: includes/admin/class-quick-actions.php:231
+msgid "Cancel"
 msgstr ""
 
 #: includes/admin/class-rest-controller.php:225
@@ -2053,6 +2233,7 @@ msgstr ""
 
 #: includes/core/class-quarantine.php:227
 #: includes/core/class-quarantine.php:258
+#: includes/core/class-quarantine.php:506
 msgid "Only files inside the WordPress folder can be quarantined."
 msgstr ""
 
@@ -2065,6 +2246,7 @@ msgid "This is a WordPress core file. Reinstall WordPress via Dashboard > Update
 msgstr ""
 
 #: includes/core/class-quarantine.php:240
+#: includes/core/class-quarantine.php:509
 msgid "Sentinel Watch does not quarantine its own files."
 msgstr ""
 
@@ -2073,6 +2255,8 @@ msgid "This file is already in the quarantine folder."
 msgstr ""
 
 #: includes/core/class-quarantine.php:248
+#: includes/core/class-quarantine.php:414
+#: includes/core/class-quarantine.php:499
 msgid "Links are not quarantined."
 msgstr ""
 
@@ -2081,91 +2265,151 @@ msgid "This is a folder (a whole plugin or theme), not a file. Sentinel Watch qu
 msgstr ""
 
 #: includes/core/class-quarantine.php:254
+#: includes/core/class-quarantine.php:417
 msgid "The file no longer exists."
 msgstr ""
 
 #: includes/core/class-quarantine.php:261
+#: includes/core/class-quarantine.php:420
 msgid "The file is too large to quarantine (more than 32 MB)."
 msgstr ""
 
-#: includes/core/class-quarantine.php:301
+#: includes/core/class-quarantine.php:305
 msgid "The file changed after the last scan. Run a new scan first, so you know what you are moving."
 msgstr ""
 
-#: includes/core/class-quarantine.php:305
+#: includes/core/class-quarantine.php:309
 msgid "The file could not be read completely. Nothing was changed."
 msgstr ""
 
-#: includes/core/class-quarantine.php:311
+#: includes/core/class-quarantine.php:315
 msgid "The quarantine copy could not be written. Nothing was changed."
 msgstr ""
 
-#: includes/core/class-quarantine.php:319
+#: includes/core/class-quarantine.php:323
 msgid "The quarantine copy did not match the original. Nothing was changed."
 msgstr ""
 
-#: includes/core/class-quarantine.php:327
+#: includes/core/class-quarantine.php:331
 msgid "The original file could not be removed (no permission). Nothing was changed."
 msgstr ""
 
-#: includes/core/class-quarantine.php:361
+#: includes/core/class-quarantine.php:369
+#: includes/core/class-quarantine.php:609
 msgid "Moved to quarantine."
 msgstr ""
 
 #. translators: %s: file path.
-#: includes/core/class-quarantine.php:379
+#: includes/core/class-quarantine.php:395
 #, php-format
 msgid "%s was moved to quarantine. You can restore it at any time."
 msgstr ""
 
-#: includes/core/class-quarantine.php:399
+#: includes/core/class-quarantine.php:495
+msgid "Only the folder of one plugin or theme can be moved to quarantine as a whole."
+msgstr ""
+
+#: includes/core/class-quarantine.php:502
+msgid "This folder no longer exists."
+msgstr ""
+
+#: includes/core/class-quarantine.php:512
+msgid "This is the theme your website uses now. Switch to another theme under Appearance > Themes first."
+msgstr ""
+
+#: includes/core/class-quarantine.php:516
+msgid "This folder contains links to other places. It was not moved; remove the plugin via Plugins instead."
+msgstr ""
+
+#: includes/core/class-quarantine.php:519
+msgid "This folder is empty."
+msgstr ""
+
+#: includes/core/class-quarantine.php:522
+msgid "This folder has more than 5,000 files, too many to move safely in one go. Remove the plugin via Plugins instead."
+msgstr ""
+
+#. translators: 1: file path, 2: reason.
+#: includes/core/class-quarantine.php:594
+#, php-format
+msgid "%1$s could not be moved (%2$s). Everything was put back; nothing was changed."
+msgstr ""
+
+#. translators: 1: folder, 2: number of files.
+#: includes/core/class-quarantine.php:630
+#, php-format
+msgid "%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine."
+msgid_plural "%1$s (%2$d files) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/core/class-quarantine.php:699
+msgid "This plugin or theme is not in quarantine."
+msgstr ""
+
+#. translators: 1: folder, 2: number of files not restored, 3: first reason.
+#: includes/core/class-quarantine.php:725
+#, php-format
+msgid "%1$s was put back, except %2$d files: %3$s"
+msgstr ""
+
+#. translators: %s: folder.
+#: includes/core/class-quarantine.php:736
+#, php-format
+msgid "%s was put back. A plugin stays switched off: activate it again under Plugins only if you trust it. Run a scan to check it."
+msgstr ""
+
+#: includes/core/class-quarantine.php:752
+#: includes/core/class-quarantine.php:872
+msgid "This quarantine copy does not exist any more."
+msgstr ""
+
+#. translators: %s: folder.
+#. translators: %s: file path.
+#: includes/core/class-quarantine.php:772
+#: includes/core/class-quarantine.php:902
+#, php-format
+msgid "The quarantine copy of %s was deleted permanently."
+msgstr ""
+
+#: includes/core/class-quarantine.php:793
 msgid "This file is not in quarantine."
 msgstr ""
 
 #. translators: 1: path, 2: hash of the file now in place, 3: hash of the quarantined file.
-#: includes/core/class-quarantine.php:409
+#: includes/core/class-quarantine.php:803
 #, php-format
 msgid "There is already a file at %1$s (SHA-256 %2$s). The quarantined version (SHA-256 %3$s) was not restored, so nothing was overwritten. Move or remove the current file first."
 msgstr ""
 
-#: includes/core/class-quarantine.php:418
+#: includes/core/class-quarantine.php:812
 msgid "The quarantine copy is missing or damaged. Nothing was restored."
 msgstr ""
 
-#: includes/core/class-quarantine.php:422
+#: includes/core/class-quarantine.php:816
 msgid "The original folder could not be created. Nothing was restored."
 msgstr ""
 
-#: includes/core/class-quarantine.php:426
+#: includes/core/class-quarantine.php:820
 msgid "The file could not be written back. Check the folder permissions."
 msgstr ""
 
-#: includes/core/class-quarantine.php:438
+#: includes/core/class-quarantine.php:832
 msgid "Restored from quarantine."
 msgstr ""
 
 #. translators: %s: file path.
-#: includes/core/class-quarantine.php:455
+#: includes/core/class-quarantine.php:855
 #, php-format
 msgid "%s was restored. Its findings need review again; run a scan to check it."
 msgstr ""
 
-#: includes/core/class-quarantine.php:471
-msgid "This quarantine copy does not exist any more."
-msgstr ""
-
-#: includes/core/class-quarantine.php:474
+#: includes/core/class-quarantine.php:875
 msgid "WordPress cannot write files directly on this server."
 msgstr ""
 
-#: includes/core/class-quarantine.php:479
+#: includes/core/class-quarantine.php:880
 msgid "The quarantine copy was deleted permanently."
-msgstr ""
-
-#. translators: %s: file path.
-#: includes/core/class-quarantine.php:495
-#, php-format
-msgid "The quarantine copy of %s was deleted permanently."
 msgstr ""
 
 #: includes/core/class-repair.php:86

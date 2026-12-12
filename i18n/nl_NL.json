@@ -1015,5 +1015,72 @@
  "Usernames are now hidden from visitors who are not logged in. Run a new scan to update the finding.": "Gebruikersnamen zijn nu verborgen voor bezoekers die niet zijn ingelogd. Start een nieuwe scan om de bevinding bij te werken.",
  "Usernames are visible again as in standard WordPress.": "Gebruikersnamen zijn weer zichtbaar, zoals standaard in WordPress.",
  "This is a folder (a whole plugin or theme), not a file. Sentinel Watch quarantines single files: the files in it that have a finding are listed separately. To replace the whole plugin, see Plugins and themes.": "Dit is een map (een hele plugin of thema), geen bestand. Sentinel Watch zet losse bestanden in quarantaine: de bestanden in deze map met een bevinding staan apart in de lijst. Wil je de hele plugin vervangen, kijk dan bij Plugins en thema's.",
- "Use Sentinel Watch > Repair > Hide usernames from visitors (or the same option in another security plugin), rename an account called admin, and use strong passwords with two-factor authentication.": "Gebruik Sentinel Watch > Herstel > Gebruikersnamen verbergen voor bezoekers (of dezelfde optie in een andere beveiligingsplugin), hernoem een account met de naam admin en gebruik sterke wachtwoorden met tweestapsverificatie."
+ "Use Sentinel Watch > Repair > Hide usernames from visitors (or the same option in another security plugin), rename an account called admin, and use strong passwords with two-factor authentication.": "Gebruik Sentinel Watch > Herstel > Gebruikersnamen verbergen voor bezoekers (of dezelfde optie in een andere beveiligingsplugin), hernoem een account met de naam admin en gebruik sterke wachtwoorden met tweestapsverificatie.",
+ "If you do not know this plugin, move it to quarantine and change all passwords.": "Ken je deze plugin niet? Zet hem in quarantaine en wijzig alle wachtwoorden.",
+ "Move the whole theme to quarantine": "Hele thema in quarantaine zetten",
+ "Move the whole plugin to quarantine": "Hele plugin in quarantaine zetten",
+ "Yes, move to quarantine": "Ja, in quarantaine zetten",
+ "Recommended actions": "Aanbevolen acties",
+ "Sentinel Watch found %d thing that is best taken off your website now.": [
+  "Sentinel Watch vond %d ding dat je het best nu van je website haalt.",
+  "Sentinel Watch vond %d dingen die je het best nu van je website haalt."
+ ],
+ "Nothing is deleted: everything is kept in quarantine and can be put back with one click.": "Er wordt niets verwijderd: alles wordt bewaard in quarantaine en kan met één klik terug.",
+ "Move all %d to quarantine": "Alle %d in quarantaine zetten",
+ "Yes, move all to quarantine": "Ja, alles in quarantaine zetten",
+ "Theme \"%s\"": "Thema \"%s\"",
+ "Plugin \"%s\"": "Plugin \"%s\"",
+ "Move file to quarantine": "Bestand in quarantaine zetten",
+ "Take this theme off the website": "Dit thema van de website halen",
+ "Take this plugin off the website": "Deze plugin van de website halen",
+ "Moves the whole folder to quarantine in one step. The website no longer uses it, and you can put it back with one click.": "Zet de hele map in één stap in quarantaine. De website gebruikt hem daarna niet meer, en je kunt hem met één klik terugzetten.",
+ "The whole theme %1$s (%2$d file) is taken off the website and kept in quarantine.": [
+  "Het hele thema %1$s (%2$d bestand) wordt van de website gehaald en bewaard in quarantaine.",
+  "Het hele thema %1$s (%2$d bestanden) wordt van de website gehaald en bewaard in quarantaine."
+ ],
+ "The whole plugin %1$s (%2$d file) is taken off the website and kept in quarantine.": [
+  "De hele plugin %1$s (%2$d bestand) wordt van de website gehaald en bewaard in quarantaine.",
+  "De hele plugin %1$s (%2$d bestanden) wordt van de website gehaald en bewaard in quarantaine."
+ ],
+ "It is switched off first, without running its own code.": "Hij wordt eerst uitgeschakeld, zonder zijn eigen code uit te voeren.",
+ "Nothing is deleted: you can put everything back with one click under Sentinel Watch > Quarantine, or delete it there for good.": "Er wordt niets verwijderd: onder Sentinel Watch > Quarantaine zet je alles met één klik terug, of verwijder je het daar definitief.",
+ "Whole folder to quarantine (%d file)": [
+  "Hele map naar quarantaine (%d bestand)",
+  "Hele map naar quarantaine (%d bestanden)"
+ ],
+ "Yes, take this off the website and keep it in quarantine.": "Ja, haal dit van de website en bewaar het in quarantaine.",
+ "Plugins and themes in quarantine": "Plugins en thema's in quarantaine",
+ "%1$d file · %2$s": [
+  "%1$d bestand · %2$s",
+  "%1$d bestanden · %2$s"
+ ],
+ "Delete this plugin or theme for good. It cannot be put back afterwards.": "Deze plugin of dit thema definitief verwijderen. Daarna kan het niet meer terug.",
+ "No single files in quarantine.": "Geen losse bestanden in quarantaine.",
+ "%d plugin or theme was moved to quarantine as a whole and no longer runs on the website.": [
+  "%d plugin of thema is als geheel in quarantaine gezet en draait niet meer op de website.",
+  "%d plugins of thema's zijn als geheel in quarantaine gezet en draaien niet meer op de website."
+ ],
+ "Several warning signs in this plugin or theme together.": "Meerdere waarschuwingssignalen samen in deze plugin of dit thema.",
+ "Hidden from the plugin list or not a normal plugin.": "Verborgen in de pluginlijst of geen normale plugin.",
+ "You do not have permission to do this.": "Je hebt geen toestemming om dit te doen.",
+ "Nothing to do any more: run a new scan for an up-to-date list.": "Er is niets meer te doen: start een nieuwe scan voor een actuele lijst.",
+ "%1$d taken off the website and kept in quarantine, %2$d failed.": "%1$d van de website gehaald en bewaard in quarantaine, %2$d mislukt.",
+ "Sure?": "Zeker weten?",
+ "Cancel": "Annuleren",
+ "Only the folder of one plugin or theme can be moved to quarantine as a whole.": "Alleen de map van één plugin of thema kan als geheel in quarantaine.",
+ "This folder no longer exists.": "Deze map bestaat niet meer.",
+ "This is the theme your website uses now. Switch to another theme under Appearance > Themes first.": "Dit is het thema dat je website nu gebruikt. Schakel eerst over naar een ander thema onder Weergave > Thema's.",
+ "This folder contains links to other places. It was not moved; remove the plugin via Plugins instead.": "Deze map bevat links naar andere plekken. Hij is niet verplaatst; verwijder de plugin via Plugins.",
+ "This folder is empty.": "Deze map is leeg.",
+ "This folder has more than 5,000 files, too many to move safely in one go. Remove the plugin via Plugins instead.": "Deze map heeft meer dan 5.000 bestanden, te veel om veilig in één keer te verplaatsen. Verwijder de plugin via Plugins.",
+ "%1$s could not be moved (%2$s). Everything was put back; nothing was changed.": "%1$s kon niet worden verplaatst (%2$s). Alles is teruggezet; er is niets veranderd.",
+ "%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine.": [
+  "%1$s (%2$d bestand) staat nu in quarantaine. De website gebruikt het niet meer. Je kunt het terugzetten onder Sentinel Watch > Quarantaine.",
+  "%1$s (%2$d bestanden) staat nu in quarantaine. De website gebruikt het niet meer. Je kunt het terugzetten onder Sentinel Watch > Quarantaine."
+ ],
+ "This plugin or theme is not in quarantine.": "Deze plugin of dit thema staat niet in quarantaine.",
+ "%1$s was put back, except %2$d files: %3$s": "%1$s is teruggezet, behalve %2$d bestanden: %3$s",
+ "%s was put back. A plugin stays switched off: activate it again under Plugins only if you trust it. Run a scan to check it.": "%s is teruggezet. Een plugin blijft uitgeschakeld: activeer hem onder Plugins alleen als je hem vertrouwt. Start een scan om hem te controleren.",
+ "Put it back": "Terugzetten",
+ "One-click action with confirmation.": "Actie met één klik en bevestiging."
 }

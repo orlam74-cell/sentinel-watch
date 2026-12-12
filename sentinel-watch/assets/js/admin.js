@@ -198,4 +198,30 @@
 			}
 		} );
 	} );
+
+	// Quick quarantine: the first click asks "Sure?" on the page itself, the second click does it.
+	// Without JavaScript the form opens the normal confirmation screen.
+	document.querySelectorAll( '[data-sntw-quick]' ).forEach( function ( form ) {
+		var start = form.querySelector( '[data-sntw-quick-start]' );
+		var ask = form.querySelector( '[data-sntw-quick-ask]' );
+		var flag = form.querySelector( '[data-sntw-quick-confirmed]' );
+		form.addEventListener( 'submit', function ( event ) {
+			if ( '1' !== flag.value ) {
+				event.preventDefault();
+				start.hidden = true;
+				ask.hidden = false;
+				form.querySelector( '[data-sntw-quick-yes]' ).focus();
+			}
+		} );
+		form.querySelector( '[data-sntw-quick-yes]' ).addEventListener( 'click', function ( event ) {
+			flag.value = '1';
+			event.target.disabled = true;
+			form.submit();
+		} );
+		form.querySelector( '[data-sntw-quick-no]' ).addEventListener( 'click', function () {
+			ask.hidden = true;
+			start.hidden = false;
+			start.focus();
+		} );
+	} );
 }() );

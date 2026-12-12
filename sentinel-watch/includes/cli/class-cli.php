@@ -357,10 +357,13 @@ final class Cli {
 	 *   - add
 	 *   - restore
 	 *   - delete
+	 *   - add-folder
+	 *   - restore-folder
+	 *   - delete-folder
 	 * ---
 	 *
 	 * [<id>...]
-	 * : One or more finding ids for add; quarantine ids for restore and delete.
+	 * : One or more finding ids for add; quarantine ids for restore and delete; a plugin or theme folder for add-folder; a group id (from list) for restore-folder and delete-folder.
 	 *
 	 * [--reason=<reason>]
 	 * : Reason stored in the review log.
@@ -398,13 +401,35 @@ final class Cli {
 				$rows[] = array(
 					'id'      => (int) $row->id,
 					'path'    => (string) $row->path,
+					'group'   => (string) $row->group_id,
 					'status'  => (string) $row->status,
 					'size'    => (int) $row->size,
 					'sha256'  => (string) $row->sha256,
 					'created' => (string) $row->created_at,
 				);
 			}
-			\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'path', 'status', 'size', 'sha256', 'created' ) );
+			\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'path', 'group', 'status', 'size', 'sha256', 'created' ) );
+			return;
+		}
+		if ( in_array( $action, array( 'add-folder', 'restore-folder', 'delete-folder' ), true ) ) {
+			$target = (string) ( $args[1] ?? '' );
+			if ( '' === $target ) {
+				\WP_CLI::error( 'add-folder needs a plugin or theme folder; restore-folder and delete-folder need a group id from `quarantine list`.' );
+			}
+			if ( 'add-folder' === $action ) {
+				$refusal = Quarantine::folder_refusal( $target );
+				if ( '' !== $refusal ) {
+					\WP_CLI::error( $refusal );
+				}
+				\WP_CLI::confirm( sprintf( 'Move the whole folder %s to quarantine? It is taken off the website and can be put back later.', $target ), $assoc_args );
+				$result = Quarantine::place_folder( $target, $reason );
+			} elseif ( 'restore-folder' === $action ) {
+				$result = Quarantine::restore_group( sanitize_key( $target ), $reason );
+			} else {
+				\WP_CLI::confirm( 'Delete the quarantine copy of this plugin or theme permanently? It cannot be put back afterwards.', $assoc_args );
+				$result = Quarantine::delete_group( sanitize_key( $target ), $reason );
+			}
+			$result['ok'] ? \WP_CLI::success( $result['message'] ) : \WP_CLI::error( $result['message'] );
 			return;
 		}
 		$ids = array_values( array_unique( array_filter( array_map( 'absint', array_slice( $args, 1 ) ) ) ) );

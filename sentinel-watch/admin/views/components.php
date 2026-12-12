@@ -229,7 +229,10 @@ endif;
 						<p><strong><?php esc_html_e( 'Treat this component as compromised until you have checked it.', 'sentinel-watch' ); ?></strong></p>
 					<?php endif; ?>
 					<?php if ( ! empty( $sntw_item['hidden'] ) ) : ?>
-						<p><?php esc_html_e( 'If you do not know this plugin, move its files to quarantine and change all passwords.', 'sentinel-watch' ); ?></p>
+						<p><?php esc_html_e( 'If you do not know this plugin, move it to quarantine and change all passwords.', 'sentinel-watch' ); ?></p>
+					<?php endif; ?>
+					<?php if ( in_array( $sntw_item['kind'], array( 'plugin', 'theme' ), true ) && ( ! empty( $sntw_item['cluster'] ) || ! empty( $sntw_item['hidden'] ) || array_sum( (array) $sntw_item['open'] ) > 0 ) && \NalO\SentinelWatch\Core\Quarantine::component_folder( (string) $sntw_item['prefix'] ) ) : ?>
+						<?php \NalO\SentinelWatch\Admin\Quick_Actions::render_form( array( 'd:' . (string) $sntw_item['prefix'] ), 'theme' === $sntw_item['kind'] ? __( 'Move the whole theme to quarantine', 'sentinel-watch' ) : __( 'Move the whole plugin to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), ! empty( $sntw_item['cluster'] ) || ! empty( $sntw_item['hidden'] ) ); ?>
 					<?php endif; ?>
 					<?php if ( Component_Report::MODIFIED === $sntw_item['verdict'] ) : ?>
 						<ol>

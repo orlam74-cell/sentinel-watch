@@ -49,12 +49,14 @@ final class Admin {
 		add_action( 'admin_post_sntw_quarantine', array( self::class, 'handle_quarantine' ) );
 		add_action( 'admin_post_sntw_quarantine_restore', array( self::class, 'handle_quarantine_restore' ) );
 		add_action( 'admin_post_sntw_quarantine_delete', array( self::class, 'handle_quarantine_delete' ) );
+		add_action( 'admin_post_sntw_quarantine_group', array( self::class, 'handle_quarantine_group' ) );
 		add_action( 'admin_post_sntw_quarantine_bulk', array( self::class, 'handle_quarantine_bulk' ) );
 		add_action( 'admin_post_sntw_quarantine_list_bulk', array( self::class, 'handle_quarantine_list_bulk' ) );
 		add_action( 'admin_post_sntw_repair', array( self::class, 'handle_repair' ) );
 		add_action( 'admin_post_sntw_repair_restore', array( self::class, 'handle_repair_restore' ) );
 		add_action( 'admin_post_sntw_hide_users', array( self::class, 'handle_hide_users' ) );
 		add_action( 'admin_post_sntw_component_added', array( self::class, 'handle_component_added' ) );
+		add_action( 'admin_post_sntw_quick_quarantine', array( Quick_Actions::class, 'handle' ) );
 		add_action( 'admin_post_sntw_update_check', array( self::class, 'handle_update_check' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( SNTW_FILE ), array( self::class, 'action_links' ) );
 	}
@@ -382,8 +384,7 @@ final class Admin {
 	}
 
 	/**
-	 * Form: move the files that are not part of the official version of a plugin to quarantine
-	 * (through the normal bulk confirmation screen).
+	 * Form: move the added files of a plugin to quarantine (through the bulk confirmation screen).
 	 */
 	public static function handle_component_added(): void {
 		self::require_cap();
@@ -420,6 +421,15 @@ final class Admin {
 		}
 		wp_safe_redirect( self::url( self::PAGE_SETTINGS ) );
 		exit;
+	}
+
+	/**
+	 * Remember a list of files for bulk quarantine and open its confirmation screen.
+	 *
+	 * @param string[] $paths Relative paths.
+	 */
+	public static function start_bulk_for( array $paths ): void {
+		self::start_bulk_paths( $paths );
 	}
 
 	/**
@@ -490,27 +500,68 @@ final class Admin {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function bulk_plan( array $paths, string $component, bool $include_folder ): array {
-		$list = array_fill_keys( $paths, true );
-		// A finding about a whole folder (for example a plugin): add the files in it that have a finding.
+		$list    = array_fill_keys( $paths, true );
+		$folders = array();
+		// A finding about a whole plugin or theme folder: the folder is moved as a whole, with one confirmation.
+		// Only when that is not possible are the files in it with a finding listed one by one.
 		foreach ( $paths as $path ) {
-			$abs = Paths::absolute( (string) $path );
-			if ( is_dir( $abs ) && ! is_link( $abs ) ) {
-				foreach ( Findings_Repo::open_paths_under( (string) $path ) as $inner ) {
-					if ( ! isset( $list[ $inner ] ) && is_file( Paths::absolute( $inner ) ) ) {
-						$list[ $inner ] = true;
-					}
+			$path = (string) $path;
+			$abs  = Paths::absolute( $path );
+			if ( ! is_dir( $abs ) || is_link( $abs ) ) {
+				continue;
+			}
+			$refusal = Quarantine::folder_refusal( $path );
+			if ( '' === $refusal ) {
+				$folders[ $path ] = '';
+				continue;
+			}
+			$folders[ $path ] = $refusal;
+			foreach ( Findings_Repo::open_paths_under( $path ) as $inner ) {
+				if ( ! isset( $list[ $inner ] ) && is_file( Paths::absolute( $inner ) ) ) {
+					$list[ $inner ] = true;
 				}
 			}
 		}
 		if ( $include_folder && '' !== $component ) {
 			foreach ( array_keys( \NalO\SentinelWatch\Storage\Files_Repo::hashes_under( $component ) ) as $path ) {
-				$list[ (string) $path ] = false;
+				if ( ! isset( $list[ (string) $path ] ) ) {
+					$list[ (string) $path ] = false;
+				}
+			}
+		}
+		// Files inside a folder that moves as a whole are covered by that folder.
+		foreach ( array_keys( $list ) as $path ) {
+			foreach ( $folders as $folder => $refusal ) {
+				if ( '' === $refusal && str_starts_with( (string) $path, $folder . '/' ) ) {
+					unset( $list[ $path ] );
+					break;
+				}
 			}
 		}
 		$records = \NalO\SentinelWatch\Storage\Files_Repo::get_many( array_keys( $list ) );
 		$out     = array();
 		foreach ( $list as $path => $has_finding ) {
-			$path   = (string) $path;
+			$path = (string) $path;
+			if ( isset( $folders[ $path ] ) ) {
+				$files = '' === $folders[ $path ] ? Quarantine::folder_files( $path ) : array(
+					'files' => array(),
+					'size'  => 0,
+				);
+				$info  = Quarantine::component_folder( $path );
+				$out[] = array(
+					'path'      => $path,
+					'finding'   => true,
+					'refusal'   => $folders[ $path ],
+					'verified'  => false,
+					'extension' => true,
+					'size'      => (int) $files['size'],
+					'is_dir'    => true,
+					'files'     => count( $files['files'] ),
+					'type'      => $info ? $info['type'] : '',
+					'active'    => Quarantine::active_plugins_in( $path ),
+				);
+				continue;
+			}
 			$record = $records[ $path ] ?? null;
 			$abs    = Paths::absolute( $path );
 			$out[]  = array(
@@ -520,7 +571,7 @@ final class Admin {
 				'verified'  => $record && 'match' === (string) $record->checksum_status,
 				'extension' => Quarantine::in_extension( $path ),
 				'size'      => is_file( $abs ) ? (int) filesize( $abs ) : 0,
-				'is_dir'    => is_dir( $abs ) && ! is_link( $abs ),
+				'is_dir'    => false,
 			);
 		}
 		return $out;
@@ -558,6 +609,7 @@ final class Admin {
 			exit;
 		}
 		$moved   = 0;
+		$folders = 0;
 		$skipped = 0;
 		$failed  = array();
 		foreach ( self::bulk_plan( (array) $data['paths'], (string) $data['component'], $folder ) as $item ) {
@@ -565,8 +617,11 @@ final class Admin {
 				++$skipped;
 				continue;
 			}
-			$result = Quarantine::place( $item['path'], $reason );
-			if ( $result['ok'] ) {
+			$result = $item['is_dir'] ? Quarantine::place_folder( $item['path'], $reason ) : Quarantine::place( $item['path'], $reason );
+			if ( $result['ok'] && $item['is_dir'] ) {
+				++$folders;
+				$moved += (int) ( $result['count'] ?? 0 );
+			} elseif ( $result['ok'] ) {
 				++$moved;
 			} else {
 				$failed[] = $item['path'] . ': ' . $result['message'];
@@ -575,6 +630,10 @@ final class Admin {
 		delete_transient( self::bulk_key( $token ) );
 		/* translators: 1: files moved, 2: files skipped, 3: files that failed. */
 		$message = sprintf( __( '%1$d files moved to quarantine, %2$d skipped, %3$d failed.', 'sentinel-watch' ), $moved, $skipped, count( $failed ) );
+		if ( $folders ) {
+			/* translators: %d: number of plugins or themes. */
+			$message = sprintf( _n( '%d plugin or theme was moved to quarantine as a whole and no longer runs on the website.', '%d plugins or themes were moved to quarantine as a whole and no longer run on the website.', $folders, 'sentinel-watch' ), $folders ) . ' ' . $message;
+		}
 		if ( $failed ) {
 			$message .= ' ' . implode( ' · ', array_slice( $failed, 0, 5 ) );
 		}
@@ -639,6 +698,28 @@ final class Admin {
 
 	/**
 	 * Form: delete a quarantine copy permanently (requires a second confirmation).
+	 */
+	public static function handle_quarantine_group(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_quarantine_group' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
+		$group     = isset( $_POST['group'] ) ? sanitize_key( wp_unslash( $_POST['group'] ) ) : '';
+		$do        = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
+		$confirmed = ! empty( $_POST['confirm'] );
+		// phpcs:enable
+		if ( 'delete' === $do && ! $confirmed ) {
+			self::flash( __( 'Tick the confirmation box to delete the copy permanently.', 'sentinel-watch' ), 'error' );
+			wp_safe_redirect( self::url( self::PAGE_QUAR ) );
+			exit;
+		}
+		$result = 'delete' === $do ? Quarantine::delete_group( $group ) : Quarantine::restore_group( $group );
+		self::flash( $result['message'], $result['ok'] ? 'success' : 'error' );
+		wp_safe_redirect( self::url( self::PAGE_QUAR ) );
+		exit;
+	}
+
+	/**
+	 * Form: delete a quarantine copy permanently.
 	 */
 	public static function handle_quarantine_delete(): void {
 		self::require_cap();
@@ -973,7 +1054,8 @@ final class Admin {
 		self::view(
 			'quarantine',
 			array(
-				'rows'         => Quarantine::all(),
+				'rows'         => array_values( array_filter( Quarantine::all( '', 500 ), static fn( $r ) => '' === (string) $r->group_id ) ),
+				'groups'       => Quarantine::groups(),
 				'availability' => Quarantine::availability(),
 				'dir'          => (string) get_option( Quarantine::DIR_OPTION, '' ),
 				'inside_root'  => Quarantine::dir_inside_root(),

@@ -1122,3 +1122,14 @@ a.sntw-card:focus {
 .sntw-inline-form {
 	margin: 0 0 6px;
 }
+
+/* Recommended actions on the dashboard (0.4.2). */
+.sntw-actions { border-left: 4px solid #b32d2e; }
+.sntw-actions .sntw-card-title { display: flex; align-items: center; gap: 8px; }
+.sntw-action-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.sntw-action-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid #e0e0e0; flex-wrap: wrap; }
+.sntw-action-list li > div { flex: 1 1 320px; }
+.sntw-action-list .sntw-row-meta { display: block; }
+.sntw-quick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sntw-quick-confirm { display: inline-flex; align-items: center; gap: 8px; }
+.sntw-quick-confirm[hidden], .sntw-quick [hidden] { display: none; }

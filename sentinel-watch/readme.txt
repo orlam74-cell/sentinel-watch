@@ -4,7 +4,7 @@ Tags: security, malware, scanner, file integrity, checksums
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,12 @@ Yes, with WP-CLI:
 By default the scan history, baseline and review log are kept, so nothing is lost if you reinstall. Enable "Delete all data" in the settings before uninstalling to remove all tables, options and scheduled tasks. The quarantine folder (with the repair backups) is always kept, with a manifest.json that lists the stored files. Deactivating never deletes data.
 
 == Changelog ==
+
+= 0.4.2 =
+* New on the dashboard: Recommended actions. Suspicious plugins and files are listed in plain language, each with one button and an on-page "Sure?" step, plus "Move all to quarantine".
+* A whole plugin or theme (also in a nested copy of WordPress) can be moved to quarantine in one step: an active plugin is switched off first without running its own code, and the folder is put back or deleted permanently as one item under Quarantine.
+* The same one-step button on Plugins and themes and on findings about a plugin or theme; the quarantine button on a finding no longer opens a separate page.
+* WP-CLI: `wp sentinel-watch quarantine add-folder|restore-folder|delete-folder`.
 
 = 0.4.1 =
 * Settings show the result of the last update check (newest version, update available, GitHub not reachable, no release) and a link "Check for updates now".

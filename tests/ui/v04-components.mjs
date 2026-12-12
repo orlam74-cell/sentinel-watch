@@ -37,7 +37,7 @@ await page.screenshot({ path: `${shots}/c02-by-publisher.png`, fullPage: false }
 
 await page.goto(admin('&verdict=cluster'));
 const row = page.locator(`tr[data-sntw-component="${folder}"]`);
-const btn = row.locator('form button');
+const btn = row.locator('form:has(input[value="sntw_component_added"]) button');
 step('Modified plugin offers quarantine of its added files', (await btn.count()) === 1, await row.innerText().then(t => t.slice(0, 120)));
 await btn.click();
 await page.waitForLoadState('networkidle');

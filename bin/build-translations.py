@@ -31,7 +31,7 @@ mapping = json.load(open(SRC, encoding='utf-8'))
 
 po = polib.POFile()
 po.metadata = {
-    'Project-Id-Version': 'Sentinel Watch 0.4.1',
+    'Project-Id-Version': 'Sentinel Watch 0.4.2',
     'Language': 'nl_NL',
     'MIME-Version': '1.0',
     'Content-Type': 'text/plain; charset=UTF-8',

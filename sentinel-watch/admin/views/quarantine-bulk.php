@@ -29,7 +29,8 @@ endif;
 $sntw_plan     = $sntw['plan'];
 $sntw_refused  = array_filter( $sntw_plan, static fn( $i ) => '' !== $i['refusal'] );
 $sntw_verified = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && $i['verified'] );
-$sntw_movable  = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && ! $i['verified'] );
+$sntw_movable  = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && ! $i['verified'] && empty( $i['is_dir'] ) );
+$sntw_folders  = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && ! empty( $i['is_dir'] ) );
 $sntw_ext      = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && $i['extension'] );
 $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['component'] ] ?? null ) : null;
 ?>
@@ -37,12 +38,36 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 <section class="sntw-card">
 	<h2 class="sntw-card-title"><?php esc_html_e( 'Summary', 'sentinel-watch' ); ?></h2>
 	<ul>
+		<?php foreach ( $sntw_folders as $sntw_f ) : ?>
+			<li>
+				<strong>
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: plugin or theme folder name, 2: number of files. */
+						'theme' === $sntw_f['type'] ? _n( 'The whole theme %1$s (%2$d file) is taken off the website and kept in quarantine.', 'The whole theme %1$s (%2$d files) is taken off the website and kept in quarantine.', (int) $sntw_f['files'], 'sentinel-watch' ) : _n( 'The whole plugin %1$s (%2$d file) is taken off the website and kept in quarantine.', 'The whole plugin %1$s (%2$d files) is taken off the website and kept in quarantine.', (int) $sntw_f['files'], 'sentinel-watch' ),
+						basename( (string) $sntw_f['path'] ),
+						(int) $sntw_f['files']
+					)
+				);
+				?>
+				</strong>
+				<?php if ( ! empty( $sntw_f['active'] ) ) : ?>
+					<?php esc_html_e( 'It is switched off first, without running its own code.', 'sentinel-watch' ); ?>
+				<?php endif; ?>
+			</li>
+		<?php endforeach; ?>
+		<?php if ( $sntw_movable || ! $sntw_folders ) : ?>
 		<li>
 			<?php
 			/* translators: %d: number of files. */
 			echo esc_html( sprintf( _n( '%d file will be moved to quarantine.', '%d files will be moved to quarantine.', count( $sntw_movable ), 'sentinel-watch' ), count( $sntw_movable ) ) );
 			?>
 		</li>
+		<?php endif; ?>
+		<?php if ( $sntw_folders ) : ?>
+			<li><?php esc_html_e( 'Nothing is deleted: you can put everything back with one click under Sentinel Watch > Quarantine, or delete it there for good.', 'sentinel-watch' ); ?></li>
+		<?php endif; ?>
 		<?php if ( $sntw_verified ) : ?>
 			<li>
 				<?php
@@ -63,7 +88,7 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 	<?php if ( $sntw_verified ) : ?>
 		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'Files that match the official checksums are exactly the files published on WordPress.org. Findings in them are almost always normal code of that plugin (for example a bundled library). Quarantining them usually breaks the plugin without removing malware.', 'sentinel-watch' ); ?></span></p>
 	<?php endif; ?>
-	<?php if ( $sntw_ext ) : ?>
+	<?php if ( $sntw_ext && count( $sntw_ext ) > count( $sntw_folders ) ) : ?>
 		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'Some files belong to a plugin or theme. That plugin or theme may stop working, or break pages, until you restore the files or reinstall it from a trusted source. To remove a whole plugin you trust, deleting and reinstalling it is usually better.', 'sentinel-watch' ); ?></span></p>
 	<?php endif; ?>
 </section>
@@ -83,7 +108,7 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 				<?php foreach ( array_slice( $sntw_plan, 0, 500 ) as $sntw_item ) : ?>
 					<tr>
 						<td class="sntw-path"><code><?php echo esc_html( $sntw_item['path'] ); ?></code><?php echo $sntw_item['finding'] ? '' : ' <span class="sntw-row-meta">' . esc_html__( 'no finding', 'sentinel-watch' ) . '</span>'; ?></td>
-						<td><?php echo ! empty( $sntw_item['is_dir'] ) ? esc_html__( 'folder', 'sentinel-watch' ) : esc_html( size_format( (int) $sntw_item['size'], 1 ) ); ?></td>
+						<td><?php echo esc_html( ! empty( $sntw_item['is_dir'] ) && '' !== $sntw_item['refusal'] ? __( 'folder', 'sentinel-watch' ) : size_format( (int) $sntw_item['size'], 1 ) ); ?></td>
 						<td>
 							<?php
 							if ( '' !== $sntw_item['refusal'] ) {
@@ -113,6 +138,14 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 										)
 									) . '">' . esc_html( \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS === $sntw_rkind ? __( 'Clean this .htaccess…', 'sentinel-watch' ) : __( 'New salts…', 'sentinel-watch' ) ) . '</a>';
 								}
+							} elseif ( ! empty( $sntw_item['is_dir'] ) ) {
+								echo esc_html(
+									sprintf(
+										/* translators: %d: number of files. */
+										_n( 'Whole folder to quarantine (%d file)', 'Whole folder to quarantine (%d files)', (int) $sntw_item['files'], 'sentinel-watch' ),
+										(int) $sntw_item['files']
+									)
+								);
 							} elseif ( $sntw_item['verified'] ) {
 								esc_html_e( 'Skipped unless ticked: matches the official checksum', 'sentinel-watch' );
 							} else {
@@ -173,7 +206,7 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 		<?php if ( $sntw_verified ) : ?>
 			<p><label><input type="checkbox" name="include_verified" value="1"> <?php esc_html_e( 'Also quarantine the files that match the official checksums (not recommended).', 'sentinel-watch' ); ?></label></p>
 		<?php endif; ?>
-		<p><label><input type="checkbox" name="confirm" value="1" required> <?php esc_html_e( 'I understand that these files are removed from the website and kept in quarantine.', 'sentinel-watch' ); ?></label></p>
-		<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Move files to quarantine', 'sentinel-watch' ); ?></button></p>
+		<p><label><input type="checkbox" name="confirm" value="1" required> <?php echo esc_html( $sntw_folders ? __( 'Yes, take this off the website and keep it in quarantine.', 'sentinel-watch' ) : __( 'I understand that these files are removed from the website and kept in quarantine.', 'sentinel-watch' ) ); ?></label></p>
+		<p><button type="submit" class="button button-primary"><?php echo esc_html( $sntw_folders ? __( 'Move to quarantine', 'sentinel-watch' ) : __( 'Move files to quarantine', 'sentinel-watch' ) ); ?></button></p>
 	</form>
 </section>

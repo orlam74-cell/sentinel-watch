@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Schema {
 
-	public const DB_VERSION        = '3';
+	public const DB_VERSION        = '4';
 	public const DB_VERSION_OPTION = 'sntw_db_version';
 
 	/**
@@ -211,6 +211,8 @@ final class Schema {
 			mtime bigint(20) NOT NULL DEFAULT 0,
 			stored_name varchar(80) NOT NULL,
 			finding_ids text NULL,
+			group_id varchar(32) NOT NULL DEFAULT '',
+			group_path text NULL,
 			status varchar(20) NOT NULL DEFAULT 'quarantined',
 			reason text NULL,
 			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -219,7 +221,8 @@ final class Schema {
 			deleted_at datetime NULL,
 			PRIMARY KEY  (id),
 			KEY path_hash (path_hash),
-			KEY status (status)
+			KEY status (status),
+			KEY group_id (group_id)
 		) {$charset};";
 
 		$sql[] = "CREATE TABLE {$backups} (
