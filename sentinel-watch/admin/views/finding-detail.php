@@ -210,7 +210,13 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 				<h2 class="sntw-card-title"><?php esc_html_e( 'Quarantine', 'sentinel-watch' ); ?></h2>
 				<?php if ( '' === $sntw_q_refusal ) : ?>
 					<p><?php esc_html_e( 'Move this file to a protected folder. A checked copy is made first, and you can restore it with one click.', 'sentinel-watch' ); ?></p>
-					<?php \NalO\SentinelWatch\Admin\Quick_Actions::render_form( array( 'n:' . (int) $sntw_row->id ), __( 'Move file to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), true ); ?>
+					<?php $sntw_single = \NalO\SentinelWatch\Core\Host_Files::single_only( (string) $sntw_row->path ); ?>
+					<?php if ( '' !== $sntw_single ) : ?>
+						<p class="sntw-muted"><?php echo esc_html( $sntw_single ); ?></p>
+						<p><a class="button" href="<?php echo esc_url( Admin::url( Admin::PAGE_QUAR, array( 'confirm' => (int) $sntw_row->id ) ) ); ?>"><?php esc_html_e( 'Check and quarantine…', 'sentinel-watch' ); ?></a></p>
+					<?php else : ?>
+						<?php \NalO\SentinelWatch\Admin\Quick_Actions::render_form( array( 'n:' . (int) $sntw_row->id ), __( 'Move file to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), true ); ?>
+					<?php endif; ?>
 				<?php else : ?>
 					<p class="sntw-muted"><?php echo esc_html( $sntw_q_refusal ); ?></p>
 				<?php endif; ?>

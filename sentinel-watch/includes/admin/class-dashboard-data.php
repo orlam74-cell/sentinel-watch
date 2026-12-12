@@ -54,15 +54,22 @@ final class Dashboard_Data {
 			$running->stalled = true;
 		}
 		$counts = Findings_Repo::open_counts();
-		$score  = $latest ? Score::calculate( $counts ) : null;
+		$score  = $latest ? Score::calculate( Findings_Repo::score_counts() ) : null;
 		$band   = null === $score ? 'none' : Score::band( $score );
 
 		$incomplete = array();
+		$scan_notes = array();
 		if ( $latest && ! empty( $latest->incomplete ) ) {
 			$reasons = json_decode( (string) $latest->incomplete, true );
 			foreach ( (array) $reasons as $reason ) {
 				$text = Scan_Runner::reason_text( (array) $reason );
-				if ( '' !== $text ) {
+				if ( '' === $text ) {
+					continue;
+				}
+				// Notes such as "large image not read" do not make a scan incomplete.
+				if ( ! empty( $reason['info'] ) ) {
+					$scan_notes[] = $text;
+				} else {
 					$incomplete[] = $text;
 				}
 			}
@@ -110,6 +117,7 @@ final class Dashboard_Data {
 			'band'        => $band,
 			'weights'     => Score::weights(),
 			'incomplete'  => $incomplete,
+			'scan_notes'  => $scan_notes,
 			'modules'     => $modules,
 			'baseline'    => $baseline,
 			'changed'     => $changed,

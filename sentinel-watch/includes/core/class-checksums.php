@@ -220,6 +220,38 @@ final class Checksums {
 	}
 
 	/**
+	 * Plugin folders whose readme.txt has the WordPress.org layout ("=== Name ===" and a
+	 * "Stable tag:" line). Read as text only.
+	 *
+	 * @param string $abs_plugins_dir Absolute plugins directory.
+	 * @return string[] Slugs.
+	 */
+	public static function wporg_style_plugins_in( string $abs_plugins_dir ): array {
+		$out  = array();
+		$dirs = glob( $abs_plugins_dir . '/*', GLOB_ONLYDIR );
+		foreach ( array_slice( is_array( $dirs ) ? $dirs : array(), 0, 300 ) as $dir ) {
+			$slug = basename( $dir );
+			if ( is_link( $dir ) || ! preg_match( '/^[a-z0-9._-]+$/i', $slug ) ) {
+				continue;
+			}
+			$readme = $dir . '/readme.txt';
+			if ( ! is_file( $readme ) || is_link( $readme ) ) {
+				continue;
+			}
+			$handle = @fopen( $readme, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.PHP.NoSilencedErrors.Discouraged
+			if ( ! $handle ) {
+				continue;
+			}
+			$head = (string) fread( $handle, 4096 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			if ( preg_match( '/^\s*===.+===/', $head ) && preg_match( '/^\s*Stable tag:\s*\S+/mi', $head ) ) {
+				$out[] = $slug;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Version of a plugin in a directory, read from the plugin headers as text.
 	 *
 	 * @param string $abs_dir Absolute plugin directory.

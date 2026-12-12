@@ -20,7 +20,7 @@ final class Rules {
 	/**
 	 * Bump when detection logic changes, so unchanged files are analyzed again.
 	 */
-	public const VERSION = '0.4.0';
+	public const VERSION = '0.4.2';
 
 	/**
 	 * Cached catalog.
@@ -610,7 +610,7 @@ final class Rules {
 			),
 			'core.nested_install'         => self::r(
 				__( 'Another WordPress installation inside this site', 'sentinel-watch' ),
-				__( 'A folder contains a complete second WordPress installation. Its files are scanned with their own layout and, when possible, compared with the official checksums for its version. Its findings are grouped under this folder.', 'sentinel-watch' ),
+				__( 'A folder contains a complete second WordPress installation. Its files are scanned with their own layout and, when possible, compared with the official checksums for its version. Its findings are grouped under this folder and count as this one finding in the Security Score. The severity is higher when visitors can open the copy or when it runs an older WordPress version.', 'sentinel-watch' ),
 				__( 'Forgotten copies and old staging sites are rarely updated and are a common way in. A copy with an unfamiliar name can also be placed by an attacker.', 'sentinel-watch' ),
 				__( 'Check whether you know this folder and whether it is still needed.', 'sentinel-watch' ),
 				__( 'Remove copies you no longer use (after a backup), or keep them updated and protected with a password.', 'sentinel-watch' )
