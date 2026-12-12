@@ -1082,5 +1082,47 @@
  "%1$s was put back, except %2$d files: %3$s": "%1$s is teruggezet, behalve %2$d bestanden: %3$s",
  "%s was put back. A plugin stays switched off: activate it again under Plugins only if you trust it. Run a scan to check it.": "%s is teruggezet. Een plugin blijft uitgeschakeld: activeer hem onder Plugins alleen als je hem vertrouwt. Start een scan om hem te controleren.",
  "Put it back": "Terugzetten",
- "One-click action with confirmation.": "Actie met één klik en bevestiging."
+ "One-click action with confirmation.": "Actie met één klik en bevestiging.",
+ "Must-use plugins and files in the main WordPress folder often come from your host. Check those one at a time.": "Must-use plugins en bestanden in de hoofdmap van WordPress komen vaak van je hostingpartij. Bekijk die één voor één.",
+ "Check and quarantine…": "Bekijken en in quarantaine…",
+ "Scan complete.": "Scan voltooid.",
+ "%d of them is not part of a plugin or theme.": [
+  "Daarvan hoort %d bestand niet bij een plugin of thema.",
+  "Daarvan horen %d bestanden niet bij een plugin of thema."
+ ],
+ "%d must-use plugin or file in the main WordPress folder is left in place: these often come from your host and are only quarantined one at a time.": [
+  "%d must-use plugin of bestand in de hoofdmap van WordPress blijft staan: zulke bestanden komen vaak van je hostingpartij en gaan alleen één voor één in quarantaine.",
+  "%d must-use plugins of bestanden in de hoofdmap van WordPress blijven staan: zulke bestanden komen vaak van je hostingpartij en gaan alleen één voor één in quarantaine."
+ ],
+ "This is a known file of your hosting package (%s).": "Dit is een bekend bestand van je hostingpakket (%s).",
+ "Only quarantine it if your host confirms it is not theirs.": "Zet het alleen in quarantaine als je hostingpartij bevestigt dat het niet van hen is.",
+ "This is a must-use plugin: WordPress always loads it. Hosts often place such files (for updates, backups or security). Check that it is not from your host before you quarantine it.": "Dit is een must-use plugin: WordPress laadt die altijd. Hostingpartijen plaatsen zulke bestanden vaak (voor updates, back-ups of beveiliging). Controleer of het niet van je hostingpartij is voordat je het in quarantaine zet.",
+ "This file is in the main WordPress folder. Hosts and installers sometimes place files here. Check that it is not from your host before you quarantine it.": "Dit bestand staat in de hoofdmap van WordPress. Hostingpartijen en installatieprogramma's zetten hier soms bestanden neer. Controleer of het niet van je hostingpartij is voordat je het in quarantaine zet.",
+ "Must-use plugins and files in the main folder are quarantined one at a time: open the finding.": "Must-use plugins en bestanden in de hoofdmap gaan één voor één in quarantaine: open de bevinding.",
+ "%d must-use plugin or file in the main folder was left in place: quarantine those one at a time.": [
+  "%d must-use plugin of bestand in de hoofdmap is blijven staan: zet zulke bestanden één voor één in quarantaine.",
+  "%d must-use plugins of bestanden in de hoofdmap zijn blijven staan: zet zulke bestanden één voor één in quarantaine."
+ ],
+ "This is a temporary security patch from your host. In quarantine, your site loses that protection.": "Dit is een tijdelijke beveiligingspatch van je hostingpartij. In quarantaine verliest je site die bescherming.",
+ "It switches on automatic updates for WordPress, plugins and themes. In quarantine, those automatic updates stop.": "Het zet automatische updates aan voor WordPress, plugins en thema's. In quarantaine stoppen die automatische updates.",
+ "It lets your hosting control panel (Installatron) run updates and backups. In quarantine, those stop working.": "Hiermee voert het beheerpaneel van je hosting (Installatron) updates en back-ups uit. In quarantaine werkt dat niet meer.",
+ "It holds the settings with which your hosting control panel (Installatron) manages this installation. Without it, the control panel no longer recognises the site.": "Het bevat de instellingen waarmee het beheerpaneel van je hosting (Installatron) deze installatie beheert. Zonder dit bestand herkent het beheerpaneel de site niet meer.",
+ "It is a temporary worker of your hosting control panel; the host places it again when needed.": "Het is een tijdelijk hulpbestand van het beheerpaneel van je hosting; de hostingpartij zet het opnieuw neer als dat nodig is.",
+ "The name and content fit a known file of %s, but this finding describes attack code. Check the file carefully.": "Naam en inhoud passen bij een bekend bestand van %s, maar deze bevinding beschrijft aanvalscode. Controleer het bestand goed.",
+ "Known hosting file (%s).": "Bekend hostingbestand (%s).",
+ "Known hosting file (%s). Not moved in a bulk action; open the finding if you really want to quarantine it.": "Bekend hostingbestand (%s). Gaat niet mee in een bulkactie; open de bevinding als je het echt in quarantaine wilt zetten.",
+ "Must-use plugin: these often come from your host. Not moved in a bulk action; open the finding to quarantine it on its own.": "Must-use plugin: die komen vaak van je hostingpartij. Gaat niet mee in een bulkactie; open de bevinding om het los in quarantaine te zetten.",
+ "File in the main WordPress folder: these often come from your host. Not moved in a bulk action; open the finding to quarantine it on its own.": "Bestand in de hoofdmap van WordPress: die komen vaak van je hostingpartij. Gaat niet mee in een bulkactie; open de bevinding om het los in quarantaine te zetten.",
+ "%d large file (image, video or archive) was checked for changes but its content was not read.": [
+  "%d groot bestand (afbeelding, video of archief) is gecontroleerd op wijzigingen, maar de inhoud is niet bekeken.",
+  "%d grote bestanden (afbeeldingen, video's of archieven) zijn gecontroleerd op wijzigingen, maar de inhoud is niet bekeken."
+ ],
+ "A folder contains a complete second WordPress installation. Its files are scanned with their own layout and, when possible, compared with the official checksums for its version. Its findings are grouped under this folder and count as this one finding in the Security Score. The severity is higher when visitors can open the copy or when it runs an older WordPress version.": "Een map bevat een volledige tweede WordPress-installatie. De bestanden worden gescand volgens hun eigen indeling en waar mogelijk vergeleken met de officiële checksums van die versie. De bevindingen staan gegroepeerd onder deze map en tellen in de Security Score als deze ene bevinding. De ernst is hoger als bezoekers de kopie kunnen openen of als er een oudere WordPress-versie op draait.",
+ "publicly reachable over the web": "publiek bereikbaar via internet",
+ "not reachable over the web": "niet bereikbaar via internet",
+ "outdated (current: %s)": "verouderd (actueel: %s)",
+ "%d open finding in this copy; together they count as this one finding in the Security Score.": [
+  "%d open bevinding in deze kopie; die telt in de Security Score mee als deze ene bevinding.",
+  "%d open bevindingen in deze kopie; samen tellen ze in de Security Score mee als deze ene bevinding."
+ ]
 }

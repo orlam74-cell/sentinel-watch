@@ -68,7 +68,7 @@ final class Quick_Actions {
 		global $wpdb;
 		$table = esc_sql( Schema::table( 'findings' ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
-		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT path, rule_id, severity, evidence, context FROM {$table} WHERE resolved_scan_id IS NULL AND status = 'open' AND severity IN ( %s, %s ) AND path <> '' AND path NOT LIKE %s ORDER BY FIELD( severity, %s, %s ), id LIMIT 2000", Severity::CRITICAL, Severity::HIGH, $wpdb->esc_like( '/' ) . '%', Severity::CRITICAL, Severity::HIGH ) );
+		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, path, rule_id, severity, evidence, context FROM {$table} WHERE resolved_scan_id IS NULL AND status = 'open' AND severity IN ( %s, %s ) AND path <> '' AND path NOT LIKE %s ORDER BY FIELD( severity, %s, %s ), id LIMIT 2000", Severity::CRITICAL, Severity::HIGH, $wpdb->esc_like( '/' ) . '%', Severity::CRITICAL, Severity::HIGH ) );
 		$files = array();
 		foreach ( $rows as $row ) {
 			$path = (string) $row->path;
@@ -84,7 +84,7 @@ final class Quick_Actions {
 			if ( str_ends_with( (string) $row->rule_id, '.modified' ) ) {
 				continue;
 			}
-			if ( preg_match( '/strato/i', (string) $row->evidence . ' ' . (string) $row->context ) ) {
+			if ( preg_match( '/strato/i', (string) $row->evidence . ' ' . (string) $row->context ) || \NalO\SentinelWatch\Core\Host_Files::recognise( $path ) ) {
 				continue;
 			}
 			$files[ $path ] = $row;
@@ -111,6 +111,9 @@ final class Quick_Actions {
 				'install'  => '',
 				'why'      => Rules::get( (string) $row->rule_id )['title'],
 				'severity' => (string) $row->severity,
+				// Must-use plugins and files in the main folder often come from the host: one at a time only.
+				'single'   => '' !== \NalO\SentinelWatch\Core\Host_Files::single_only( (string) $path ),
+				'finding'  => (int) $row->id,
 			);
 		}
 		return array_slice( $items, 0, self::MAX_ITEMS );
@@ -145,6 +148,22 @@ final class Quick_Actions {
 		if ( ! $confirmed ) {
 			Admin::start_bulk_for( array_column( $chosen, 'path' ) );
 		}
+		// Several at once: must-use plugins, files in the main folder and known hosting files stay.
+		$held = array();
+		if ( count( $chosen ) > 1 ) {
+			foreach ( $chosen as $i => $item ) {
+				if ( ! $item['folder'] && '' !== \NalO\SentinelWatch\Core\Host_Files::single_only( $item['path'] ) ) {
+					$held[] = $item['path'];
+					unset( $chosen[ $i ] );
+				}
+			}
+			$chosen = array_values( $chosen );
+		}
+		if ( ! $chosen ) {
+			Admin::flash( __( 'Must-use plugins and files in the main folder are quarantined one at a time: open the finding.', 'sentinel-watch' ), 'error' );
+			wp_safe_redirect( Admin::url( Admin::PAGE_DASH ) );
+			exit;
+		}
 		$moved  = 0;
 		$failed = array();
 		$reason = __( 'One-click action with confirmation.', 'sentinel-watch' );
@@ -164,6 +183,10 @@ final class Quick_Actions {
 		}
 		if ( $failed ) {
 			$message .= ' ' . implode( ' · ', array_slice( $failed, 0, 3 ) );
+		}
+		if ( $held ) {
+			/* translators: %d: number of files. */
+			$message .= ' ' . sprintf( _n( '%d must-use plugin or file in the main folder was left in place: quarantine those one at a time.', '%d must-use plugins or files in the main folder were left in place: quarantine those one at a time.', count( $held ), 'sentinel-watch' ), count( $held ) );
 		}
 		Admin::flash( $message, $failed ? 'error' : 'success' );
 		$back = wp_get_referer();

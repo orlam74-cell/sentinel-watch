@@ -111,6 +111,11 @@ By default the scan history, baseline and review log are kept, so nothing is los
 * A whole plugin or theme (also in a nested copy of WordPress) can be moved to quarantine in one step: an active plugin is switched off first without running its own code, and the folder is put back or deleted permanently as one item under Quarantine.
 * The same one-step button on Plugins and themes and on findings about a plugin or theme; the quarantine button on a finding no longer opens a separate page.
 * WP-CLI: `wp sentinel-watch quarantine add-folder|restore-folder|delete-folder`.
+* Known hosting files (IONOS/Strato must-use plugins, Installatron files) are recognised on their place, name AND content and labelled "Known hosting file". Their findings are LOW, except findings that only attack code has. They are never recommended for quarantine, and the confirmation screen says what stops working without them.
+* Must-use plugins and files in the main folder of an installation are no longer moved in a bulk action or "Move all to quarantine"; they are quarantined one at a time. The bulk confirmation shows how many files are not part of a plugin or theme.
+* Plugins inside nested copies (staging sites) are also verified with the official WordPress.org checksums when the main site no longer has them, so their bundled libraries no longer raise findings.
+* A large image, video or archive no longer makes a scan "incomplete": it is hashed (and images are read at the start and end); the dashboard says "Scan complete" with a note. Large code files still make a scan incomplete.
+* A nested copy of WordPress is MEDIUM when visitors can open it or it runs an older version, and HIGH when both. Its file findings count as that one finding in the Security Score.
 
 = 0.4.1 =
 * Settings show the result of the last update check (newest version, update available, GitHub not reachable, no release) and a link "Check for updates now".

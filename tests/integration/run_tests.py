@@ -776,6 +776,141 @@ def t40_whole_plugin_quarantine():
                 f'nested copy exit={nested.returncode} gone={nested_gone}; delete exit={dele.returncode}; refusal exit codes={refusals}; log={sorted(set(log))}')
 
 
+def ctx_of(path, rule):
+    code = ('global $wpdb; echo (string) $wpdb->get_var( $wpdb->prepare( "SELECT context FROM {$wpdb->prefix}sntw_findings WHERE path = %s AND rule_id = %s AND resolved_scan_id IS NULL ORDER BY id DESC LIMIT 1", '
+            + json.dumps(path) + ', ' + json.dumps(rule) + ' ) );')
+    out = wp('eval', code).stdout.strip()
+    try:
+        return json.loads(out) if out else {}
+    except ValueError:
+        return {}
+
+
+HOST_FILES = {
+    'wp-content/mu-plugins/000-ionos-wp-template-guard.php':
+        "<?php\n/**\n * Plugin Name: IONOS WP template guard\n * Temporary mitigation for CVE-2026-87902 by IONOS.\n * Remove after updating WordPress and verifying the upstream fix.\n */\n$sntw_fixture = 'inert';\n",
+    'wp-content/mu-plugins/WordPressSecureMode.php':
+        "<?php\n/* Inert test fixture modelled on a host must-use plugin. */\nadd_filter( 'auto_update_core', '__return_true' );\nadd_filter( 'auto_update_plugin', '__return_true' );\nadd_filter( 'auto_update_theme', '__return_true' );\n",
+    'wp-content/mu-plugins/automation-by-installatron.php':
+        "<?php\n/*\nPlugin Name: WordPress Automation by Installatron\nAuthor: Installatron\n*/\nadd_filter( 'auto_update_core', '__return_false' );\n",
+    '.htab12cd34.appconfig.php':
+        "<?php header(\"HTTP/1.0 404\"); exit; ?>\npid=1234567\nversion=7.2\n",
+    'it-api.php':
+        "<?php\n/* inert test fixture: hosting worker, STRATO-apps */\n$k = '-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsntwFixture\n-----END PUBLIC KEY-----';\nchdir( '/home/STRATO-apps/x' );\n$code = 'return 1;';\neval( $code );\n",
+}
+
+
+def t41_known_host_files():
+    """Host and installer files are recognised on name AND content, lowered to LOW, kept out of bulk; copies and attack code are not."""
+    tmp = '/tmp/sntw-host-fixture.txt'
+    for rel, text in HOST_FILES.items():
+        with open(tmp, 'w') as fh:
+            fh.write(text)
+        put(tmp, rel)
+    # Decoy: right name, wrong content (no Installatron text) in a nested copy; and a random mu-plugin.
+    with open(tmp, 'w') as fh:
+        fh.write("<?php\n/* inert decoy with a borrowed name */\n$sntw_fixture = 1;\n")
+    put(tmp, 'oldcopy/wp-content/mu-plugins/automation-by-installatron.php')
+    put(tmp, 'wp-content/mu-plugins/zz-unknown-helper.php')
+    scan()
+    items = findings('active')
+    on_host = [(f['rule'], f['path'], f['severity']) for f in items if f['path'] in HOST_FILES]
+    too_high = [x for x in on_host if x[2] not in ('LOW', 'INFO')]
+    unlabelled = [(rule, path) for rule, path, sev in on_host if sev == 'LOW' and not ctx_of(path, rule).get('host_file')]
+    labelled = not unlabelled
+    decoy = [f['severity'] for f in items if f['path'] == 'oldcopy/wp-content/mu-plugins/automation-by-installatron.php' and f['rule'] == 'plugin.mu_plugin']
+    recs = json.loads(wp('eval', 'echo wp_json_encode( array_column( \\NalO\\SentinelWatch\\Admin\\Quick_Actions::recommendations(), "path" ) );').stdout or '[]')
+    rec_host = [p for p in recs if p in HOST_FILES]
+    single = json.loads(wp('eval', 'echo wp_json_encode( array_map( static fn( $p ) => "" !== \\NalO\\SentinelWatch\\Core\\Host_Files::single_only( $p ), array( "wp-content/mu-plugins/zz-unknown-helper.php", "tool-api.php", "oldcopy/wp-content/mu-plugins/automation-by-installatron.php", "wp-content/plugins/akismet/akismet.php", "wp-content/uploads/x.php" ) ) );').stdout or '[]')
+    # Attack code added to a recognised file keeps its severity.
+    append('wp-content/mu-plugins/WordPressSecureMode.php', "eval( $_POST['sntw_fixture'] ?? '' );\n")
+    scan()
+    attack = [f['severity'] for f in findings('active') if f['path'] == 'wp-content/mu-plugins/WordPressSecureMode.php' and f['rule'] == 'php.eval_input']
+    for rel in list(HOST_FILES) + ['oldcopy/wp-content/mu-plugins/automation-by-installatron.php', 'wp-content/mu-plugins/zz-unknown-helper.php']:
+        dexec(f'rm -f "{WEB}/{rel}"', user='root')
+    scan()
+    ok = (len(on_host) >= 5 and not too_high and labelled and decoy and decoy[0] in ('MEDIUM', 'HIGH') and not rec_host
+          and single == [True, True, True, False, False] and attack and attack[0] in ('HIGH', 'CRITICAL'))
+    return ok, (f'findings on host files={sorted(on_host)}; above LOW={too_high}; unlabelled={unlabelled}; decoy mu-plugin={decoy}; '
+                f'host files recommended={rec_host}; single-only [mu, root, nested mu, plugin file, uploads]={single}; attack code added={attack}')
+
+
+def t42_bulk_holds_host_and_root_files():
+    """Bulk quarantine skips must-use plugins and root files; one at a time still works."""
+    tmp = '/tmp/sntw-host-fixture.txt'
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-input.php'), 'wp-content/mu-plugins/zz-bad-mu.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-input.php'), 'sntw-bad-root.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-input.php'), 'wp-content/plugins/demo-lib/bad.php')
+    scan()
+    code = ('$p = array( "wp-content/mu-plugins/zz-bad-mu.php", "sntw-bad-root.php", "wp-content/plugins/demo-lib/bad.php" );'
+            '$m = new ReflectionMethod( "NalO\\SentinelWatch\\Admin\\Admin", "bulk_plan" ); $m->setAccessible( true );'
+            'echo wp_json_encode( array_map( static fn( $i ) => array( $i["path"], "" !== $i["single"] ), $m->invoke( null, $p, "", false ) ) );')
+    plan = json.loads(wp('eval', code).stdout or '[]')
+    recs = json.loads(wp('eval', 'echo wp_json_encode( array_map( static fn( $r ) => array( $r["path"], ! empty( $r["single"] ) ), \\NalO\\SentinelWatch\\Admin\\Quick_Actions::recommendations() ) );').stdout or '[]')
+    rec_map = {p: s for p, s in recs}
+    mu = [f for f in findings('active') if f['path'] == 'wp-content/mu-plugins/zz-bad-mu.php']
+    single = wp('sentinel-watch', 'quarantine', 'add', str(mu[0]['id']) if mu else '0', '--yes', '--reason=test', check=False)
+    gone = dexec(f'test -e {WEB}/wp-content/mu-plugins/zz-bad-mu.php && echo yes || echo no').stdout.strip() == 'no'
+    rows = json.loads(wp('sentinel-watch', 'quarantine', 'list', '--format=json').stdout)
+    for r in rows:
+        if r['path'] == 'wp-content/mu-plugins/zz-bad-mu.php' and r['status'] == 'quarantined':
+            wp('sentinel-watch', 'quarantine', 'delete', str(r['id']), '--yes', check=False)
+    for rel in ('sntw-bad-root.php', 'wp-content/plugins/demo-lib/bad.php'):
+        dexec(f'rm -f "{WEB}/{rel}"', user='root')
+    scan()
+    want_plan = [['wp-content/mu-plugins/zz-bad-mu.php', True], ['sntw-bad-root.php', True], ['wp-content/plugins/demo-lib/bad.php', False]]
+    ok = (sorted(plan) == sorted(want_plan) and rec_map.get('wp-content/mu-plugins/zz-bad-mu.php') is True
+          and rec_map.get('sntw-bad-root.php') is True and rec_map.get('wp-content/plugins/demo-lib/bad.php') is False
+          and single.returncode == 0 and gone)
+    return ok, f'bulk plan (path, single only)={plan}; recommendations={recs}; one at a time exit={single.returncode} gone={gone}'
+
+
+def t43_large_files():
+    """A large image (read at start and end) or archive (hashed, noted) does not make a scan incomplete; a large script does."""
+    dexec(f'mkdir -p {WEB}/wp-content/uploads/2022/08 && head -c 6000000 /dev/urandom > {WEB}/wp-content/uploads/2022/08/big-photo.jpg && head -c 6000000 /dev/urandom > {WEB}/wp-content/uploads/2022/08/big-backup.zip')
+    scan()
+    st1 = json.loads(wp('sentinel-watch', 'status', '--format=json').stdout)
+    dexec(f'head -c 6000000 /dev/zero | tr "\\0" "a" > {WEB}/wp-content/uploads/2022/08/big-script.js')
+    scan()
+    st2 = json.loads(wp('sentinel-watch', 'status', '--format=json').stdout)
+    dexec(f'rm -f {WEB}/wp-content/uploads/2022/08/big-photo.jpg {WEB}/wp-content/uploads/2022/08/big-backup.zip {WEB}/wp-content/uploads/2022/08/big-script.js', user='root')
+    scan()
+    st3 = json.loads(wp('sentinel-watch', 'status', '--format=json').stdout)
+    ok = ('incomplete' not in st1 and '1 large file' in st1.get('scan_notes', '') and 'larger than the size limit' in st2.get('incomplete', '')
+          and 'incomplete' not in st3)
+    return ok, f"image only: last={st1.get('last_scan')} incomplete={st1.get('incomplete')} notes={st1.get('scan_notes')}; with large script: incomplete={st2.get('incomplete')}; after removal: incomplete={st3.get('incomplete')}"
+
+
+def t44_nested_weight_and_score():
+    """A reachable, outdated copy weighs more; its file findings count once in the score; its wp.org plugins are verified."""
+    dexec(f"sed -i \"s/^\\$wp_version = .*/\\$wp_version = '6.4.1';/\" {WEB}/oldcopy/wp-includes/version.php", user='root')
+    dexec(f'printf "Require all denied\\n" > {WEB}/staging02/.htaccess', user='root')
+    # A WordPress.org plugin that is only in a nested copy (not on the main site any more).
+    wp('plugin', 'install', 'classic-editor', '--version=1.6.7', check=False)
+    dexec(f'cp -a {WEB}/wp-content/plugins/classic-editor {WEB}/staging02/wp-content/plugins/ && rm -rf {WEB}/wp-content/plugins/classic-editor', user='root')
+    wp('eval', 'delete_site_transient( "update_plugins" ); wp_update_plugins();')
+    for i in range(6):
+        put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-input.php'), f'oldcopy/wp-content/uploads/n{i}.php')
+    scan()
+    items = findings('active')
+    sev = {f['path']: f['severity'] for f in items if f['rule'] == 'core.nested_install'}
+    in_copy = [f for f in items if f['path'].startswith('oldcopy/')]
+    score_counts = json.loads(wp('eval', 'echo wp_json_encode( NalO\\SentinelWatch\\Storage\\Findings_Repo::score_counts() );').stdout)
+    all_counts = json.loads(wp('eval', 'echo wp_json_encode( NalO\\SentinelWatch\\Storage\\Findings_Repo::open_counts() );').stdout)
+    note = ctx_of('oldcopy', 'core.nested_install').get('notes', [])
+    verified = wp('db', 'query', "SELECT COUNT(*) FROM wp_sntw_files WHERE path LIKE 'staging02/wp-content/plugins/classic-editor/%' AND checksum_status='match' AND deleted_at IS NULL", '--skip-column-names').stdout.strip()
+    for i in range(6):
+        dexec(f'rm -f {WEB}/oldcopy/wp-content/uploads/n{i}.php', user='root')
+    dexec(f'rm -rf {WEB}/staging02/.htaccess {WEB}/staging02/wp-content/plugins/classic-editor', user='root')
+    dexec(f"cp {WEB}/wp-includes/version.php {WEB}/oldcopy/wp-includes/version.php", user='root')
+    scan()
+    high_in_copy = len([f for f in in_copy if f['severity'] in ('HIGH', 'CRITICAL')])
+    ok = (sev.get('oldcopy') == 'HIGH' and sev.get('staging02') in ('LOW', 'MEDIUM') and high_in_copy >= 6
+          and score_counts['high'] + 6 <= all_counts['high'] and note and int(verified or 0) > 0)
+    return ok, (f'nested severities={sev}; HIGH/CRITICAL findings inside oldcopy={high_in_copy}; score counts={score_counts} all open={all_counts}; '
+                f'note={note}; classic-editor files verified in staging02={verified}')
+
+
 def t30_updater_fake_github():
     sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'updater-check.php'), f'{CT}:/tmp/updater-check.php'])
     out = wp('eval-file', '/tmp/updater-check.php').stdout
@@ -1042,6 +1177,10 @@ def main():
         (36, 'Plugins and themes: verdict per component, added and missing files, quarantine of added files', t36_component_verdicts),
         (37, 'Plugins and themes: several warning signs raise one cluster finding, a real update does not', t37_component_cluster),
         (40, 'Whole plugin to quarantine in one step: recommended, deactivated, put back, nested copy, refusals', t40_whole_plugin_quarantine),
+        (41, 'Known hosting files: recognised on name and content, LOW, not recommended; decoys and attack code are not', t41_known_host_files),
+        (42, 'Bulk quarantine holds must-use plugins and root files; one at a time still works', t42_bulk_holds_host_and_root_files),
+        (43, 'Large image is a note, large script makes the scan incomplete', t43_large_files),
+        (44, 'Nested copy: weight by reachability and age, counted once in the score, its wp.org plugins verified', t44_nested_weight_and_score),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

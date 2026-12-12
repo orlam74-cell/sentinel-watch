@@ -14,6 +14,7 @@ use NalO\SentinelWatch\Core\Finding;
 use NalO\SentinelWatch\Core\Paths;
 use NalO\SentinelWatch\Core\Scan_Context;
 use NalO\SentinelWatch\Core\Severity;
+use NalO\SentinelWatch\Storage\Findings_Repo;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -127,7 +128,29 @@ final class Core_Integrity_Scanner extends Abstract_Scanner {
 			} else {
 				$text .= ' · ' . __( 'core not compared: no official checksums available for this version', 'sentinel-watch' );
 			}
-			$findings[] = new Finding( $this->id(), 'core.nested_install', Severity::LOW, (string) $dir, 0, $text, array( 'key' => $version ) );
+			// A copy that visitors can open, or that runs an older WordPress, is a real way in.
+			$public   = self::publicly_reachable( (string) $dir );
+			$outdated = '' !== $version && version_compare( $version, self::current_wp_version(), '<' );
+			if ( null !== $public ) {
+				$text .= ' · ' . ( $public ? __( 'publicly reachable over the web', 'sentinel-watch' ) : __( 'not reachable over the web', 'sentinel-watch' ) );
+			}
+			if ( $outdated ) {
+				/* translators: %s: WordPress version. */
+				$text .= ' · ' . sprintf( __( 'outdated (current: %s)', 'sentinel-watch' ), self::current_wp_version() );
+			}
+			$severity = Severity::LOW;
+			if ( $public && $outdated ) {
+				$severity = Severity::HIGH;
+			} elseif ( $public || $outdated ) {
+				$severity = Severity::MEDIUM;
+			}
+			$open    = Findings_Repo::open_count_under( (string) $dir );
+			$context = array( 'key' => $version );
+			if ( $open ) {
+				/* translators: %d: number of findings. */
+				$context['notes'] = array( sprintf( _n( '%d open finding in this copy; together they count as this one finding in the Security Score.', '%d open findings in this copy; together they count as this one finding in the Security Score.', $open, 'sentinel-watch' ), $open ) );
+			}
+			$findings[] = new Finding( $this->id(), 'core.nested_install', $severity, (string) $dir, 0, $text, $context );
 		}
 
 		// Available updates, from data WordPress already stores.
@@ -194,5 +217,93 @@ final class Core_Integrity_Scanner extends Abstract_Scanner {
 			}
 		}
 		return $findings;
+	}
+
+	/**
+	 * Newest WordPress version this site knows of: its own, or a newer one offered as update.
+	 */
+	public static function current_wp_version(): string {
+		$current = (string) get_bloginfo( 'version' );
+		$core    = get_site_transient( 'update_core' );
+		if ( is_object( $core ) && ! empty( $core->updates ) && is_array( $core->updates ) ) {
+			foreach ( $core->updates as $offer ) {
+				if ( isset( $offer->current ) && version_compare( (string) $offer->current, $current, '>' ) ) {
+					$current = (string) $offer->current;
+				}
+			}
+		}
+		return $current;
+	}
+
+	/**
+	 * Can visitors open the copy's login page? One request to this site itself. 401, 403,
+	 * 404 and 410 mean it is closed; any other answer (also a server error, which means its
+	 * code ran) means it is reachable. Null when the site could not reach itself.
+	 *
+	 * @param string $dir Relative directory of the copy.
+	 */
+	public static function publicly_reachable( string $dir ): ?bool {
+		$segments = array_map( 'rawurlencode', array_filter( explode( '/', $dir ), 'strlen' ) );
+		if ( ! $segments ) {
+			return null;
+		}
+		$url = trailingslashit( site_url() ) . implode( '/', $segments ) . '/wp-login.php';
+		/**
+		 * Filter the reachability of a nested installation (tests, or sites that cannot call themselves).
+		 *
+		 * @param bool|null $reachable Null to check over HTTP.
+		 * @param string    $dir       Relative directory.
+		 * @param string    $url       Login URL of the copy.
+		 */
+		$pre = apply_filters( 'sntw_nested_install_reachable', null, $dir, $url );
+		if ( null !== $pre ) {
+			return (bool) $pre;
+		}
+		/** This filter is documented in wp-includes/class-wp-http-streams.php */
+		$sslverify = apply_filters( 'https_local_ssl_verify', false ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter.
+		$response  = wp_remote_head(
+			$url,
+			array(
+				'timeout'     => 5,
+				'redirection' => 0,
+				'cookies'     => array(),
+				'sslverify'   => $sslverify,
+				'user-agent'  => 'SentinelWatch/' . SNTW_VERSION . ' (self-check)',
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return null;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( $code >= 300 && $code < 400 ) {
+			// Only a redirect to the same login page (for example to https) is followed, once.
+			// A redirect elsewhere (home page, another site) means the copy itself is not served.
+			$location = (string) wp_remote_retrieve_header( $response, 'location' );
+			$path     = (string) wp_parse_url( $location, PHP_URL_PATH );
+			if ( '' === $location || ! str_ends_with( $path, '/' . implode( '/', $segments ) . '/wp-login.php' ) ) {
+				return false;
+			}
+			$response = wp_remote_head(
+				$location,
+				array(
+					'timeout'     => 5,
+					'redirection' => 0,
+					'cookies'     => array(),
+					'sslverify'   => $sslverify,
+					'user-agent'  => 'SentinelWatch/' . SNTW_VERSION . ' (self-check)',
+				)
+			);
+			if ( is_wp_error( $response ) ) {
+				return null;
+			}
+			$code = (int) wp_remote_retrieve_response_code( $response );
+			if ( $code >= 300 && $code < 400 ) {
+				return false;
+			}
+		}
+		if ( $code <= 0 ) {
+			return null;
+		}
+		return ! in_array( $code, array( 401, 403, 404, 410 ), true );
 	}
 }

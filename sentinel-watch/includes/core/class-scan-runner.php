@@ -169,6 +169,7 @@ final class Scan_Runner {
 				'deleted'       => 0,
 				'analyzed'      => 0,
 				'skipped_large' => 0,
+				'large_media'   => 0,
 				'unreadable'    => 0,
 			),
 			'cursor'       => 0,
@@ -477,9 +478,19 @@ final class Scan_Runner {
 				);
 			}
 			// Copies of WordPress.org plugins inside nested installations, by their own version.
+			// Besides the plugins this site knows from WordPress.org, a plugin whose readme.txt has
+			// the WordPress.org layout is looked up too: staging copies often hold plugins that are
+			// no longer installed on the main site. Only its slug and version are sent, as WordPress
+			// itself does for update checks; an unknown plugin simply gets "not found".
 			$known = Checksums::wporg_slugs();
 			foreach ( array_keys( $cs['nested'] ) as $dir ) {
-				foreach ( array_keys( $known ) as $slug ) {
+				$slugs = array_keys( $known );
+				foreach ( Checksums::wporg_style_plugins_in( Paths::absolute( $dir . '/wp-content/plugins' ) ) as $slug ) {
+					if ( ! isset( $known[ $slug ] ) ) {
+						$slugs[] = $slug;
+					}
+				}
+				foreach ( array_slice( $slugs, 0, 200 ) as $slug ) {
 					$abs = Paths::absolute( $dir . '/wp-content/plugins/' . $slug );
 					if ( ! is_dir( $abs ) ) {
 						continue;
@@ -588,11 +599,16 @@ final class Scan_Runner {
 			}
 			$prev = $existing[ $rel ] ?? null;
 			if ( $size > $max && ! $this->has_official_checksum( $rel ) ) {
-				++$this->state['counts']['skipped_large'];
-				if ( $prev ) {
-					$touch[] = (int) $prev->id;
+				// A large image, video or archive cannot run as code here: it is hashed (so a change
+				// is still noticed) and does not make the scan incomplete. Large code files and
+				// files too large to hash are a real gap.
+				if ( self::is_code_path( $rel ) || $size > self::HASH_LIMIT ) {
+					++$this->state['counts']['skipped_large'];
+					if ( $prev ) {
+						$touch[] = (int) $prev->id;
+					}
+					continue;
 				}
-				continue;
 			}
 			$file = $this->process_file( $abs, $rel, (int) $size, $prev, $now );
 			if ( 'touch' === $file && $prev ) {
@@ -822,7 +838,9 @@ final class Scan_Runner {
 			if ( Quarantine::is_quarantined_and_gone( $finding->path ) ) {
 				continue;
 			}
-			$result = Findings_Repo::upsert( $finding, $this->scan_id );
+			// Known hosting files get their label and a lower severity (never for attack code).
+			$finding = Host_Files::adjust( $finding );
+			$result  = Findings_Repo::upsert( $finding, $this->scan_id );
 			if ( $result['new'] ) {
 				$this->unresolved[ $finding->module ][ Files_Repo::path_hash( $finding->path ) ] = true;
 			}
@@ -945,10 +963,17 @@ final class Scan_Runner {
 			$rel                   = (string) $row->path;
 			$abs                   = Paths::absolute( $rel );
 			$skip                  = File_Context::CHECKSUM_MATCH === $row->checksum_status || $this->ctx->is_self( $rel );
+			$large                 = false;
 			if ( ! $skip && (int) $row->size > $max ) {
-				// Hashed and compared with the official checksum, but too large to analyse.
-				++$this->state['counts']['skipped_large'];
-				$skip = true;
+				if ( self::is_code_path( $rel ) ) {
+					// Hashed and compared with the official checksum, but too large to analyse.
+					++$this->state['counts']['skipped_large'];
+					$skip = true;
+				} else {
+					// A large image or video: only scanners that read a slice of it (start and end)
+					// look at it. When none does, it is listed as a note, not as a gap.
+					$large = true;
+				}
 			}
 			if ( ! $skip && is_file( $abs ) ) {
 				$origin  = Paths::classify( $rel );
@@ -970,10 +995,12 @@ final class Scan_Runner {
 				// The file may have changed between walk and analysis; findings must match what was read.
 				$actual = @hash_file( 'sha256', $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 				if ( $actual === $row->sha256 ) {
+					$read = false;
 					foreach ( $this->scanners as $scanner ) {
 						if ( ! $scanner->wants_content( $context ) ) {
 							continue;
 						}
+						$read   = true;
 						$module = $scanner->id();
 						try {
 							$this->store_findings( $scanner->scan_content( $context, $this->ctx ) );
@@ -982,6 +1009,9 @@ final class Scan_Runner {
 							continue;
 						}
 						$this->resolve_if_needed( $rel, $module, 'content' );
+					}
+					if ( $large && ! $read ) {
+						++$this->state['counts']['large_media'];
 					}
 				}
 				$context->free();
@@ -1029,9 +1059,10 @@ final class Scan_Runner {
 	 */
 	private function phase_finalize( bool $failed = false ): void {
 		$counts     = Findings_Repo::open_counts();
-		$score      = Score::calculate( $counts );
+		$score      = Score::calculate( Findings_Repo::score_counts() );
 		$incomplete = $this->incomplete_reasons();
-		$status     = $failed ? 'failed' : ( $incomplete ? 'incomplete' : 'completed' );
+		$gaps       = array_filter( $incomplete, static fn( $r ) => empty( $r['info'] ) );
+		$status     = $failed ? 'failed' : ( $gaps ? 'incomplete' : 'completed' );
 		$new        = Findings_Repo::count_new( $this->scan_id );
 
 		Scans_Repo::update(
@@ -1063,6 +1094,27 @@ final class Scan_Runner {
 	}
 
 	/**
+	 * Files larger than this are not even hashed.
+	 */
+	private const HASH_LIMIT = 268435456;
+
+	/**
+	 * Could this file be run or served as code (PHP, scripts, server settings)? Those files are
+	 * never skipped silently.
+	 *
+	 * @param string $rel Relative path.
+	 */
+	public static function is_code_path( string $rel ): bool {
+		$name = strtolower( basename( $rel ) );
+		if ( str_starts_with( $name, '.ht' ) || in_array( $name, array( '.user.ini', 'php.ini' ), true ) ) {
+			return true;
+		}
+		$ext = strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
+		$non = array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'heic', 'bmp', 'tif', 'tiff', 'ico', 'mp3', 'mp4', 'm4a', 'm4v', 'mov', 'webm', 'ogg', 'ogv', 'wav', 'avi', 'mkv', 'pdf', 'zip', 'gz', 'tgz', 'tar', 'rar', '7z', 'bz2', 'wpress', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'psd', 'ai', 'eps', 'docx', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'mo', 'po', 'pot' );
+		return ! in_array( $ext, $non, true );
+	}
+
+	/**
 	 * Reasons why this scan is incomplete.
 	 *
 	 * @return array<int,array{code:string,count?:int,module?:string}>
@@ -1089,6 +1141,14 @@ final class Scan_Runner {
 			$reasons[] = array(
 				'code'  => 'files_skipped',
 				'count' => (int) $this->state['counts']['skipped_large'],
+			);
+		}
+		if ( ! empty( $this->state['counts']['large_media'] ) ) {
+			// Not a gap: the scan is still complete.
+			$reasons[] = array(
+				'code'  => 'large_media',
+				'count' => (int) $this->state['counts']['large_media'],
+				'info'  => true,
 			);
 		}
 		if ( ! empty( $this->state['counts']['unreadable'] ) ) {
@@ -1177,6 +1237,9 @@ final class Scan_Runner {
 			case 'files_skipped':
 				/* translators: %d: number of files. */
 				return sprintf( _n( '%d file was skipped because it is larger than the size limit.', '%d files were skipped because they are larger than the size limit.', (int) $reason['count'], 'sentinel-watch' ), (int) $reason['count'] );
+			case 'large_media':
+				/* translators: %d: number of files. */
+				return sprintf( _n( '%d large file (image, video or archive) was checked for changes but its content was not read.', '%d large files (images, videos or archives) were checked for changes but their content was not read.', (int) $reason['count'], 'sentinel-watch' ), (int) $reason['count'] );
 			case 'unreadable':
 				/* translators: %d: number of files or folders. */
 				return sprintf( _n( '%d file or folder could not be read.', '%d files or folders could not be read.', (int) $reason['count'], 'sentinel-watch' ), (int) $reason['count'] );

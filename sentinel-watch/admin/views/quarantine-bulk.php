@@ -28,8 +28,10 @@ endif;
 
 $sntw_plan     = $sntw['plan'];
 $sntw_refused  = array_filter( $sntw_plan, static fn( $i ) => '' !== $i['refusal'] );
-$sntw_verified = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && $i['verified'] );
-$sntw_movable  = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && ! $i['verified'] && empty( $i['is_dir'] ) );
+$sntw_single   = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && '' !== $i['single'] );
+$sntw_verified = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && '' === $i['single'] && $i['verified'] );
+$sntw_movable  = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && '' === $i['single'] && ! $i['verified'] && empty( $i['is_dir'] ) );
+$sntw_outside  = array_filter( $sntw_movable, static fn( $i ) => ! $i['extension'] );
 $sntw_folders  = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && ! empty( $i['is_dir'] ) );
 $sntw_ext      = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && $i['extension'] );
 $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['component'] ] ?? null ) : null;
@@ -64,6 +66,24 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 			echo esc_html( sprintf( _n( '%d file will be moved to quarantine.', '%d files will be moved to quarantine.', count( $sntw_movable ), 'sentinel-watch' ), count( $sntw_movable ) ) );
 			?>
 		</li>
+		<?php endif; ?>
+		<?php if ( $sntw_outside ) : ?>
+			<li>
+				<strong>
+				<?php
+				/* translators: %d: number of files. */
+				echo esc_html( sprintf( _n( '%d of them is not part of a plugin or theme.', '%d of them are not part of a plugin or theme.', count( $sntw_outside ), 'sentinel-watch' ), count( $sntw_outside ) ) );
+				?>
+				</strong>
+			</li>
+		<?php endif; ?>
+		<?php if ( $sntw_single ) : ?>
+			<li>
+				<?php
+				/* translators: %d: number of files. */
+				echo esc_html( sprintf( _n( '%d must-use plugin or file in the main WordPress folder is left in place: these often come from your host and are only quarantined one at a time.', '%d must-use plugins or files in the main WordPress folder are left in place: these often come from your host and are only quarantined one at a time.', count( $sntw_single ), 'sentinel-watch' ), count( $sntw_single ) ) );
+				?>
+			</li>
 		<?php endif; ?>
 		<?php if ( $sntw_folders ) : ?>
 			<li><?php esc_html_e( 'Nothing is deleted: you can put everything back with one click under Sentinel Watch > Quarantine, or delete it there for good.', 'sentinel-watch' ); ?></li>
@@ -138,6 +158,8 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 										)
 									) . '">' . esc_html( \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS === $sntw_rkind ? __( 'Clean this .htaccess…', 'sentinel-watch' ) : __( 'New salts…', 'sentinel-watch' ) ) . '</a>';
 								}
+							} elseif ( '' !== $sntw_item['single'] ) {
+								echo esc_html( __( 'Skipped:', 'sentinel-watch' ) . ' ' . $sntw_item['single'] );
 							} elseif ( ! empty( $sntw_item['is_dir'] ) ) {
 								echo esc_html(
 									sprintf(

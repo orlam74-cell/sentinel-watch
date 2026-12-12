@@ -559,6 +559,7 @@ final class Admin {
 					'files'     => count( $files['files'] ),
 					'type'      => $info ? $info['type'] : '',
 					'active'    => Quarantine::active_plugins_in( $path ),
+					'single'    => '',
 				);
 				continue;
 			}
@@ -572,6 +573,8 @@ final class Admin {
 				'extension' => Quarantine::in_extension( $path ),
 				'size'      => is_file( $abs ) ? (int) filesize( $abs ) : 0,
 				'is_dir'    => false,
+				// Must-use plugins, files in the main folder and known hosting files: one at a time only.
+				'single'    => \NalO\SentinelWatch\Core\Host_Files::single_only( $path ),
 			);
 		}
 		return $out;
@@ -613,7 +616,7 @@ final class Admin {
 		$skipped = 0;
 		$failed  = array();
 		foreach ( self::bulk_plan( (array) $data['paths'], (string) $data['component'], $folder ) as $item ) {
-			if ( '' !== $item['refusal'] || ( $item['verified'] && ! $verified ) ) {
+			if ( '' !== $item['refusal'] || '' !== $item['single'] || ( $item['verified'] && ! $verified ) ) {
 				++$skipped;
 				continue;
 			}
@@ -1047,6 +1050,8 @@ final class Admin {
 					)['rows'] : array(),
 					'extension'    => '' !== $path && Quarantine::in_extension( $path ),
 					'verified'     => $rec && 'match' === (string) $rec->checksum_status,
+					'host'         => '' !== $path ? \NalO\SentinelWatch\Core\Host_Files::recognise( $path ) : null,
+					'single'       => '' !== $path ? \NalO\SentinelWatch\Core\Host_Files::single_only( $path ) : '',
 				)
 			);
 			return;
