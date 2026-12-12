@@ -1046,3 +1046,90 @@ a.sntw-card:focus {
 	display: inline-block;
 	margin: 0 8px 8px 0;
 }
+
+/* Repair */
+.sntw-diff-flag {
+	margin-left: 6px;
+	padding: 0 6px;
+	border-radius: 4px;
+	color: var(--sntw-crit-fg);
+	background: var(--sntw-crit-bg);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 11px;
+}
+
+.sntw-block-option {
+	display: inline-block;
+	margin: 4px 0;
+}
+
+/* Status views above the findings list. The current view is bold and underlined, not only coloured. */
+.sntw-status-views ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+.sntw-status-views a {
+	text-decoration: none;
+}
+.sntw-status-views a.current {
+	font-weight: 600;
+	color: #1d2327;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.sntw-status-views .count {
+	color: var(--sntw-muted);
+}
+
+/* Plugins and themes: verdict badges always carry an icon and text. */
+.sntw-verdict {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 600;
+}
+.sntw-verdict .sntw-icon {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+.sntw-verdict-official {
+	color: #00663a;
+}
+.sntw-verdict-modified,
+.sntw-verdict-hidden {
+	color: #8a4b00;
+}
+.sntw-verdict-cluster {
+	color: #a00;
+}
+.sntw-verdict-unverifiable {
+	color: #3c434a;
+}
+.sntw-table-components td {
+	vertical-align: top;
+}
+.sntw-advice ol {
+	margin: 0 0 0 18px;
+}
+.sntw-advice code {
+	word-break: break-all;
+}
+.sntw-inline-form {
+	margin: 0 0 6px;
+}
+
+/* Recommended actions on the dashboard (0.4.2). */
+.sntw-actions { border-left: 4px solid #b32d2e; }
+.sntw-actions .sntw-card-title { display: flex; align-items: center; gap: 8px; }
+.sntw-action-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.sntw-action-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid #e0e0e0; flex-wrap: wrap; }
+.sntw-action-list li > div { flex: 1 1 320px; }
+.sntw-action-list .sntw-row-meta { display: block; }
+.sntw-quick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sntw-quick-confirm { display: inline-flex; align-items: center; gap: 8px; }
+.sntw-quick-confirm[hidden], .sntw-quick [hidden] { display: none; }

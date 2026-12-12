@@ -28,15 +28,19 @@ $sntw_qdir = get_option( 'sntw_quarantine_dir', '' );
 if ( is_string( $sntw_qdir ) && '' !== $sntw_qdir && is_dir( $sntw_qdir ) ) {
 	$sntw_qtable = $wpdb->prefix . 'sntw_quarantine';
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed table name.
-	$sntw_qrows = $wpdb->get_results( $wpdb->prepare( "SELECT path, status, sha256, size, perms, mtime, stored_name, created_at FROM `{$sntw_qtable}` WHERE status IN ( %s, %s )", 'quarantined', 'restored' ), ARRAY_A );
-	if ( $sntw_qrows ) {
+	$sntw_qrows  = $wpdb->get_results( $wpdb->prepare( "SELECT path, status, sha256, size, perms, mtime, stored_name, created_at FROM `{$sntw_qtable}` WHERE status IN ( %s, %s )", 'quarantined', 'restored' ), ARRAY_A );
+	$sntw_btable = $wpdb->prefix . 'sntw_backups';
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed table name.
+	$sntw_brows = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $sntw_btable ) ) ? $wpdb->get_results( "SELECT kind, path, status, sha256_before, sha256_after, stored_name, created_at FROM `{$sntw_btable}` WHERE stored_name <> ''", ARRAY_A ) : array();
+	if ( $sntw_qrows || $sntw_brows ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- one small file during uninstall.
 		file_put_contents(
 			$sntw_qdir . '/manifest.json',
 			wp_json_encode(
 				array(
-					'note'  => 'Sentinel Watch was uninstalled. Each file is stored gzip-compressed as <sha256>.gz. Unpack it with gunzip and copy it back to "path" (relative to the WordPress folder).',
-					'files' => $sntw_qrows,
+					'note'    => 'Sentinel Watch was uninstalled. Each file is stored gzip-compressed as <sha256>.gz. Unpack it with gunzip and copy it back to "path" (relative to the WordPress folder). Backups of wp-config.php and .htaccess made by the repair actions are in the backups folder.',
+					'files'   => $sntw_qrows,
+					'backups' => $sntw_brows,
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 			)
@@ -44,7 +48,7 @@ if ( is_string( $sntw_qdir ) && '' !== $sntw_qdir && is_dir( $sntw_qdir ) ) {
 	}
 }
 
-foreach ( array( 'scans', 'files', 'file_events', 'findings', 'file_contents', 'trust_rules', 'audit_log', 'quarantine' ) as $sntw_table ) {
+foreach ( array( 'scans', 'files', 'file_events', 'findings', 'file_contents', 'trust_rules', 'audit_log', 'quarantine', 'backups' ) as $sntw_table ) {
 	$sntw_name = $wpdb->prefix . 'sntw_' . $sntw_table;
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed table names.
 	$wpdb->query( "DROP TABLE IF EXISTS `{$sntw_name}`" );

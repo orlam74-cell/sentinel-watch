@@ -44,6 +44,53 @@ echo Ui::header( __( 'Security dashboard', 'sentinel-watch' ), __( 'Read-only ch
 	<p class="sntw-muted" data-sntw-progress-note aria-live="polite"><?php esc_html_e( 'You can leave this page; the scan continues in the background via WP-Cron.', 'sentinel-watch' ); ?></p>
 </div>
 
+<?php $sntw_recs = $sntw_running ? array() : \NalO\SentinelWatch\Admin\Quick_Actions::recommendations(); ?>
+<?php if ( $sntw_recs ) : ?>
+<section class="sntw-card sntw-actions" id="sntw-actions" aria-labelledby="sntw-actions-title">
+	<h2 class="sntw-card-title" id="sntw-actions-title"><?php Ui::out( Ui::icon( 'critical' ) ); ?> <?php esc_html_e( 'Recommended actions', 'sentinel-watch' ); ?></h2>
+	<p>
+		<?php
+		/* translators: %d: number of items. */
+		echo esc_html( sprintf( _n( 'Sentinel Watch found %d thing that is best taken off your website now.', 'Sentinel Watch found %d things that are best taken off your website now.', count( $sntw_recs ), 'sentinel-watch' ), count( $sntw_recs ) ) );
+		?>
+		<?php esc_html_e( 'Nothing is deleted: everything is kept in quarantine and can be put back with one click.', 'sentinel-watch' ); ?>
+	</p>
+	<?php
+	$sntw_quick_form = array( \NalO\SentinelWatch\Admin\Quick_Actions::class, 'render_form' );
+	if ( count( $sntw_recs ) > 1 ) {
+		/* translators: %d: number of items. */
+		$sntw_quick_form( array_column( $sntw_recs, 'key' ), sprintf( __( 'Move all %d to quarantine', 'sentinel-watch' ), count( $sntw_recs ) ), __( 'Yes, move all to quarantine', 'sentinel-watch' ), true );
+	}
+	?>
+	<ul class="sntw-action-list">
+		<?php foreach ( $sntw_recs as $sntw_rec ) : ?>
+			<li>
+				<div>
+					<?php Ui::out( Ui::severity_badge( (string) $sntw_rec['severity'] ) ); ?>
+					<strong>
+					<?php
+					if ( $sntw_rec['folder'] ) {
+						echo esc_html(
+							sprintf(
+								/* translators: %s: plugin or theme name. */
+								'theme' === $sntw_rec['type'] ? __( 'Theme "%s"', 'sentinel-watch' ) : __( 'Plugin "%s"', 'sentinel-watch' ),
+								$sntw_rec['name']
+							)
+						);
+					} else {
+						echo esc_html( $sntw_rec['name'] );
+					}
+					?>
+					</strong>
+					<span class="sntw-row-meta"><?php echo esc_html( $sntw_rec['why'] ); ?> <code><?php echo esc_html( $sntw_rec['path'] ); ?></code></span>
+				</div>
+				<?php $sntw_quick_form( array( $sntw_rec['key'] ), $sntw_rec['folder'] ? __( 'Move to quarantine', 'sentinel-watch' ) : __( 'Move file to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), false ); ?>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+</section>
+<?php endif; ?>
+
 <section class="sntw-grid sntw-grid-hero" aria-label="<?php esc_attr_e( 'Overview', 'sentinel-watch' ); ?>">
 	<div class="sntw-card sntw-score-card">
 		<h2 class="sntw-card-title"><?php esc_html_e( 'Security Score', 'sentinel-watch' ); ?></h2>

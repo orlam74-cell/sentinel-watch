@@ -11,6 +11,7 @@ namespace NalO\SentinelWatch\Admin;
 use NalO\SentinelWatch\Core\Baseline;
 use NalO\SentinelWatch\Core\Paths;
 use NalO\SentinelWatch\Core\Quarantine;
+use NalO\SentinelWatch\Core\Repair;
 use NalO\SentinelWatch\Core\Scan_Runner;
 use NalO\SentinelWatch\Storage\Findings_Repo;
 use NalO\SentinelWatch\Storage\Scans_Repo;
@@ -146,6 +147,92 @@ final class Rest_Controller {
 				),
 			)
 		);
+		register_rest_route(
+			self::NAMESPACE,
+			'/repair',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( self::class, 'repair' ),
+				'permission_callback' => $perm,
+				'args'                => array(
+					'action'  => array(
+						'type'     => 'string',
+						'enum'     => array( 'preview', 'salts', 'htaccess', 'restore' ),
+						'required' => true,
+					),
+					'kind'    => array(
+						'type'    => 'string',
+						'enum'    => array( '', 'salts', 'htaccess' ),
+						'default' => '',
+					),
+					'install' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'id'      => array(
+						'type'    => 'integer',
+						'default' => 0,
+					),
+					'sha256'  => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'keep'    => array(
+						'type'    => 'array',
+						'items'   => array( 'type' => 'string' ),
+						'default' => array(),
+					),
+					'create'  => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'confirm' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'reason'  => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Repair actions. "preview" changes nothing; "salts" and "htaccess" need confirm=true and the
+	 * SHA-256 of the file as it was previewed; "restore" puts a backup back.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 */
+	public static function repair( \WP_REST_Request $request ): \WP_REST_Response {
+		$action  = (string) $request['action'];
+		$install = Paths::normalize( sanitize_text_field( (string) $request['install'] ) );
+		$options = array(
+			'keep'   => null === $request['keep'] ? null : array_map( 'sanitize_text_field', array_map( 'strval', (array) $request['keep'] ) ),
+			'create' => true === $request['create'],
+			'reason' => sanitize_textarea_field( (string) $request['reason'] ),
+		);
+		if ( 'preview' === $action ) {
+			$plan = Repair::preview( (string) $request['kind'], $install, $options );
+			unset( $plan['new'] );
+			return new \WP_REST_Response( $plan, $plan['ok'] ? 200 : 409 );
+		}
+		if ( true !== $request['confirm'] ) {
+			return new \WP_REST_Response(
+				array(
+					'ok'      => false,
+					'message' => __( 'Confirmation is required.', 'sentinel-watch' ),
+				),
+				400
+			);
+		}
+		if ( 'restore' === $action ) {
+			$result = Repair::restore( (int) $request['id'], $options['reason'] );
+		} else {
+			$result = Repair::apply( $action, $install, sanitize_key( (string) $request['sha256'] ), $options );
+		}
+		return new \WP_REST_Response( $result, $result['ok'] ? 200 : 409 );
 	}
 
 	/**

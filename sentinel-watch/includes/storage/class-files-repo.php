@@ -208,4 +208,18 @@ final class Files_Repo {
 		}
 		return $out;
 	}
+
+	/**
+	 * Paths under a folder with a given checksum status (for example 'extra': not in the official version).
+	 *
+	 * @param string $dir    Relative folder.
+	 * @param string $status Checksum status.
+	 * @return string[]
+	 */
+	public static function paths_with_checksum_under( string $dir, string $status ): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'files' ) );
+		$like  = $wpdb->esc_like( rtrim( $dir, '/' ) . '/' ) . '%';
+		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT path FROM {$table} WHERE deleted_at IS NULL AND checksum_status = %s AND path LIKE %s ORDER BY path", $status, $like ) ) );
+	}
 }

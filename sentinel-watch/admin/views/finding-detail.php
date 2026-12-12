@@ -11,6 +11,7 @@ use NalO\SentinelWatch\Admin\Admin;
 use NalO\SentinelWatch\Admin\Review_Service;
 use NalO\SentinelWatch\Admin\Ui;
 use NalO\SentinelWatch\Core\Quarantine;
+use NalO\SentinelWatch\Core\Repair;
 use NalO\SentinelWatch\Core\Redactor;
 use NalO\SentinelWatch\Core\Severity;
 use NalO\SentinelWatch\Detection\Rules;
@@ -33,7 +34,7 @@ $sntw_rule    = Rules::get( (string) $sntw_row->rule_id );
 $sntw_modules = Registry::labels();
 $sntw_context = json_decode( (string) $sntw_row->context, true );
 $sntw_context = is_array( $sntw_context ) ? $sntw_context : array();
-$sntw_is_file = Review_Service::is_file_path( (string) $sntw_row->path );
+$sntw_is_file = Review_Service::is_file_path( (string) $sntw_row->path ) && 'component.cluster' !== (string) $sntw_row->rule_id;
 $sntw_dir     = $sntw_is_file ? dirname( (string) $sntw_row->path ) : '';
 $sntw_dir     = '.' === $sntw_dir ? '' : $sntw_dir;
 $sntw_kind    = (string) $sntw_row->kind;
@@ -56,13 +57,38 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 				<dd>
 					<p><?php echo esc_html( $sntw_rule['title'] ); ?>.
 					<?php
-					if ( ! empty( $sntw_context['count'] ) && (int) $sntw_context['count'] > 1 ) {
+					$sntw_users_rule = 'rest.users_exposed' === (string) $sntw_row->rule_id;
+					if ( ! $sntw_users_rule && ! empty( $sntw_context['count'] ) && (int) $sntw_context['count'] > 1 ) {
 						/* translators: %d: number of occurrences. */
 						echo ' ' . esc_html( sprintf( __( 'Seen %d times in this file.', 'sentinel-watch' ), (int) $sntw_context['count'] ) );
 					}
 					?>
 					</p>
-					<?php if ( '' !== (string) $sntw_row->evidence ) : ?>
+					<?php if ( $sntw_users_rule ) : ?>
+						<?php $sntw_names = array_filter( array_map( 'trim', explode( ',', (string) $sntw_row->evidence ) ) ); ?>
+						<p>
+							<?php
+							/* translators: %s: address of the REST API route. */
+							echo esc_html( sprintf( __( 'Anyone can open %s and see these usernames:', 'sentinel-watch' ), home_url( '/wp-json/wp/v2/users' ) ) );
+							?>
+						</p>
+						<?php if ( $sntw_names ) : ?>
+							<ul class="sntw-list">
+								<?php foreach ( $sntw_names as $sntw_name ) : ?>
+									<li><code><?php echo esc_html( $sntw_name ); ?></code></li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+						<?php if ( (int) ( $sntw_context['count'] ?? 0 ) > count( $sntw_names ) ) : ?>
+							<p class="sntw-muted">
+								<?php
+								/* translators: %d: number of users. */
+								echo esc_html( sprintf( __( '%d users in total; the first 10 are shown.', 'sentinel-watch' ), (int) $sntw_context['count'] ) );
+								?>
+							</p>
+						<?php endif; ?>
+						<p><a class="button button-primary" href="<?php echo esc_url( Admin::url( Admin::PAGE_REPAIR ) . '#sntw-hide-users' ); ?>"><?php esc_html_e( 'Hide usernames from visitors…', 'sentinel-watch' ); ?></a></p>
+					<?php elseif ( '' !== (string) $sntw_row->evidence ) : ?>
 						<p class="sntw-code-label"><?php esc_html_e( 'Exact code or text (shown as plain text, secrets hidden):', 'sentinel-watch' ); ?></p>
 						<pre class="sntw-code" tabindex="0"><code><?php echo esc_html( Redactor::redact( (string) $sntw_row->evidence ) ); ?></code></pre>
 					<?php endif; ?>
@@ -159,6 +185,23 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 			</form>
 		</section>
 
+		<?php if ( null === $sntw_row->resolved_scan_id && Quarantine::component_folder( (string) $sntw_row->path ) && is_dir( \NalO\SentinelWatch\Core\Paths::absolute( (string) $sntw_row->path ) ) ) : ?>
+			<?php $sntw_comp_info = Quarantine::component_folder( (string) $sntw_row->path ); ?>
+			<section class="sntw-card">
+				<h2 class="sntw-card-title"><?php echo esc_html( 'theme' === $sntw_comp_info['type'] ? __( 'Take this theme off the website', 'sentinel-watch' ) : __( 'Take this plugin off the website', 'sentinel-watch' ) ); ?></h2>
+				<p><?php esc_html_e( 'Moves the whole folder to quarantine in one step. The website no longer uses it, and you can put it back with one click.', 'sentinel-watch' ); ?></p>
+				<?php \NalO\SentinelWatch\Admin\Quick_Actions::render_form( array( 'd:' . (string) $sntw_row->path ), 'theme' === $sntw_comp_info['type'] ? __( 'Move the whole theme to quarantine', 'sentinel-watch' ) : __( 'Move the whole plugin to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), true ); ?>
+			</section>
+		<?php endif; ?>
+
+		<?php if ( 'component.cluster' === (string) $sntw_row->rule_id ) : ?>
+			<section class="sntw-card">
+				<h2 class="sntw-card-title"><?php esc_html_e( 'Plugins and themes', 'sentinel-watch' ); ?></h2>
+				<p><?php esc_html_e( 'See the verdict of this component, which files differ from the official version and the advice for a clean reinstall.', 'sentinel-watch' ); ?></p>
+				<p><a class="button" href="<?php echo esc_url( Admin::url( Admin::PAGE_COMPS, array( 'verdict' => 'cluster' ) ) ); ?>"><?php esc_html_e( 'Open Plugins and themes', 'sentinel-watch' ); ?></a></p>
+			</section>
+		<?php endif; ?>
+
 		<?php
 		$sntw_q_refusal = $sntw_is_file && null === $sntw_row->resolved_scan_id ? Quarantine::refusal( (string) $sntw_row->path ) : '';
 		if ( $sntw_is_file && null === $sntw_row->resolved_scan_id ) :
@@ -167,9 +210,61 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 				<h2 class="sntw-card-title"><?php esc_html_e( 'Quarantine', 'sentinel-watch' ); ?></h2>
 				<?php if ( '' === $sntw_q_refusal ) : ?>
 					<p><?php esc_html_e( 'Move this file to a protected folder. A checked copy is made first, and you can restore it with one click.', 'sentinel-watch' ); ?></p>
-					<p><a class="button" href="<?php echo esc_url( Admin::url( Admin::PAGE_QUAR, array( 'confirm' => (int) $sntw_row->id ) ) ); ?>"><?php esc_html_e( 'Move to quarantine…', 'sentinel-watch' ); ?></a></p>
+					<?php \NalO\SentinelWatch\Admin\Quick_Actions::render_form( array( 'n:' . (int) $sntw_row->id ), __( 'Move file to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), true ); ?>
 				<?php else : ?>
 					<p class="sntw-muted"><?php echo esc_html( $sntw_q_refusal ); ?></p>
+				<?php endif; ?>
+			</section>
+		<?php endif; ?>
+
+		<?php
+		$sntw_r_path    = (string) $sntw_row->path;
+		$sntw_r_folder  = dirname( $sntw_r_path );
+		$sntw_r_folder  = '.' === $sntw_r_folder ? '' : $sntw_r_folder;
+		$sntw_r_install = in_array( $sntw_r_folder, Repair::installs(), true ) ? $sntw_r_folder : null;
+		$sntw_r_kind    = '';
+		if ( '../wp-config.php' === $sntw_r_path ) {
+			$sntw_r_kind    = Repair::KIND_SALTS;
+			$sntw_r_install = '';
+		} elseif ( null !== $sntw_r_install && 'wp-config.php' === basename( $sntw_r_path ) ) {
+			$sntw_r_kind = Repair::KIND_SALTS;
+		} elseif ( null !== $sntw_r_install && '.htaccess' === basename( $sntw_r_path ) ) {
+			$sntw_r_kind = Repair::KIND_HTACCESS;
+		}
+		if ( '' !== $sntw_r_kind && null === $sntw_row->resolved_scan_id ) :
+			?>
+			<section class="sntw-card">
+				<h2 class="sntw-card-title"><?php esc_html_e( 'Repair', 'sentinel-watch' ); ?></h2>
+				<?php if ( Repair::KIND_SALTS === $sntw_r_kind ) : ?>
+					<p><?php esc_html_e( 'After a break-in, new salts make every stolen login cookie worthless. A checked backup is made first.', 'sentinel-watch' ); ?></p>
+					<p><a class="button" href="
+					<?php
+					echo esc_url(
+						Admin::url(
+							Admin::PAGE_REPAIR,
+							array(
+								'repair'  => Repair::KIND_SALTS,
+								'install' => (string) $sntw_r_install,
+							)
+						)
+					);
+					?>
+												"><?php esc_html_e( 'New salts…', 'sentinel-watch' ); ?></a></p>
+				<?php else : ?>
+					<p><?php esc_html_e( 'Put back only the standard WordPress rules. You see every line that goes before you confirm, and a checked backup is made first.', 'sentinel-watch' ); ?></p>
+					<p><a class="button" href="
+					<?php
+					echo esc_url(
+						Admin::url(
+							Admin::PAGE_REPAIR,
+							array(
+								'repair'  => Repair::KIND_HTACCESS,
+								'install' => (string) $sntw_r_install,
+							)
+						)
+					);
+					?>
+												"><?php esc_html_e( 'Clean .htaccess…', 'sentinel-watch' ); ?></a></p>
 				<?php endif; ?>
 			</section>
 		<?php endif; ?>

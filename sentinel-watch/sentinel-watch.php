@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Sentinel Watch
  * Plugin URI:        https://www.linkedin.com/in/olanbottenheft/
- * Description:       Security and malware scanner: file integrity monitoring, official checksum comparison, detection of suspicious code, .htaccess and wp-config changes and REST API exposure, with manual quarantine.
- * Version:           0.2.0
+ * Description:       Security and malware scanner: file integrity monitoring, official checksum comparison, detection of suspicious code, hidden plugins, .htaccess and wp-config changes and REST API exposure, with manual quarantine and repairs.
+ * Version:           0.4.2
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            NalO
@@ -12,6 +12,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       sentinel-watch
  * Domain Path:       /languages
+ * Update URI:        https://github.com/orlam74-cell/sentinel-watch
  *
  * @package NalO\SentinelWatch
  */
@@ -22,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * Product identity lives in this block only. Renaming the product means changing
  * these constants, the plugin header above and the text domain.
  */
-define( 'SNTW_VERSION', '0.2.0' );
+define( 'SNTW_VERSION', '0.4.2' );
 define( 'SNTW_PRODUCT_NAME', 'Sentinel Watch' );
 define( 'SNTW_SLUG', 'sentinel-watch' );
 define( 'SNTW_BRAND_LINE', 'Crafted by NalO · Design, Development & AI' );
@@ -32,6 +33,9 @@ define( 'SNTW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SNTW_URL', plugin_dir_url( __FILE__ ) );
 define( 'SNTW_MIN_PHP', '8.1' );
 define( 'SNTW_MIN_WP', '6.5' );
+if ( ! defined( 'SNTW_UPDATE_REPO' ) ) {
+	define( 'SNTW_UPDATE_REPO', 'orlam74-cell/sentinel-watch' );
+}
 
 if ( version_compare( PHP_VERSION, SNTW_MIN_PHP, '<' ) || version_compare( get_bloginfo( 'version' ), SNTW_MIN_WP, '<' ) ) {
 	add_action(

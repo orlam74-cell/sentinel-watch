@@ -12,11 +12,16 @@ use NalO\SentinelWatch\Admin\Review_Service;
 use NalO\SentinelWatch\Admin\Ui;
 use NalO\SentinelWatch\Core\Baseline;
 use NalO\SentinelWatch\Core\Lock;
+use NalO\SentinelWatch\Core\Paths;
 use NalO\SentinelWatch\Core\Quarantine;
+use NalO\SentinelWatch\Core\Redactor;
+use NalO\SentinelWatch\Core\Repair;
 use NalO\SentinelWatch\Core\Scan_Runner;
 use NalO\SentinelWatch\Core\Score;
 use NalO\SentinelWatch\Core\Severity;
 use NalO\SentinelWatch\Detection\Rules;
+use NalO\SentinelWatch\Storage\Component_Report;
+use NalO\SentinelWatch\Storage\Files_Repo;
 use NalO\SentinelWatch\Storage\Findings_Repo;
 use NalO\SentinelWatch\Storage\Scans_Repo;
 
@@ -169,7 +174,7 @@ final class Cli {
 	 * ---
 	 *
 	 * [--status=<status>]
-	 * : active (needs review, default), trusted, ignored, resolved or all.
+	 * : active (needs review, default), trusted, ignored, quarantined (in quarantine), resolved or all.
 	 * ---
 	 * default: active
 	 * ---
@@ -352,10 +357,13 @@ final class Cli {
 	 *   - add
 	 *   - restore
 	 *   - delete
+	 *   - add-folder
+	 *   - restore-folder
+	 *   - delete-folder
 	 * ---
 	 *
-	 * [<id>]
-	 * : Finding id for add; quarantine id for restore and delete.
+	 * [<id>...]
+	 * : One or more finding ids for add; quarantine ids for restore and delete; a plugin or theme folder for add-folder; a group id (from list) for restore-folder and delete-folder.
 	 *
 	 * [--reason=<reason>]
 	 * : Reason stored in the review log.
@@ -377,6 +385,7 @@ final class Cli {
 	 *
 	 *     wp sentinel-watch quarantine list
 	 *     wp sentinel-watch quarantine add 42 --reason="Unknown file" --yes
+	 *     wp sentinel-watch quarantine add 42 43 57 --yes
 	 *     wp sentinel-watch quarantine restore 3
 	 *     wp sentinel-watch quarantine delete 3 --yes
 	 *
@@ -385,7 +394,6 @@ final class Cli {
 	 */
 	public function quarantine( array $args, array $assoc_args ): void {
 		$action = $args[0] ?? 'list';
-		$id     = isset( $args[1] ) ? absint( $args[1] ) : 0;
 		$reason = sanitize_textarea_field( (string) ( $assoc_args['reason'] ?? '' ) );
 		if ( 'list' === $action ) {
 			$rows = array();
@@ -393,40 +401,348 @@ final class Cli {
 				$rows[] = array(
 					'id'      => (int) $row->id,
 					'path'    => (string) $row->path,
+					'group'   => (string) $row->group_id,
 					'status'  => (string) $row->status,
 					'size'    => (int) $row->size,
 					'sha256'  => (string) $row->sha256,
 					'created' => (string) $row->created_at,
 				);
 			}
-			\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'path', 'status', 'size', 'sha256', 'created' ) );
+			\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'path', 'group', 'status', 'size', 'sha256', 'created' ) );
 			return;
 		}
-		if ( ! $id ) {
+		if ( in_array( $action, array( 'add-folder', 'restore-folder', 'delete-folder' ), true ) ) {
+			$target = (string) ( $args[1] ?? '' );
+			if ( '' === $target ) {
+				\WP_CLI::error( 'add-folder needs a plugin or theme folder; restore-folder and delete-folder need a group id from `quarantine list`.' );
+			}
+			if ( 'add-folder' === $action ) {
+				$refusal = Quarantine::folder_refusal( $target );
+				if ( '' !== $refusal ) {
+					\WP_CLI::error( $refusal );
+				}
+				\WP_CLI::confirm( sprintf( 'Move the whole folder %s to quarantine? It is taken off the website and can be put back later.', $target ), $assoc_args );
+				$result = Quarantine::place_folder( $target, $reason );
+			} elseif ( 'restore-folder' === $action ) {
+				$result = Quarantine::restore_group( sanitize_key( $target ), $reason );
+			} else {
+				\WP_CLI::confirm( 'Delete the quarantine copy of this plugin or theme permanently? It cannot be put back afterwards.', $assoc_args );
+				$result = Quarantine::delete_group( sanitize_key( $target ), $reason );
+			}
+			$result['ok'] ? \WP_CLI::success( $result['message'] ) : \WP_CLI::error( $result['message'] );
+			return;
+		}
+		$ids = array_values( array_unique( array_filter( array_map( 'absint', array_slice( $args, 1 ) ) ) ) );
+		if ( ! $ids ) {
 			\WP_CLI::error( 'Give an id.' );
 		}
+
+		// Work out what each id points at before asking anything.
+		$targets = array();
+		foreach ( $ids as $id ) {
+			if ( 'add' === $action ) {
+				$finding = Findings_Repo::get( $id );
+				if ( ! $finding ) {
+					\WP_CLI::error( sprintf( 'Finding %d not found.', $id ) );
+				}
+				$path = (string) $finding->path;
+				if ( isset( $targets[ $path ] ) ) {
+					continue; // Several findings can point at one file.
+				}
+				$refusal = Quarantine::refusal( $path );
+				if ( '' !== $refusal ) {
+					\WP_CLI::error( $path . ': ' . $refusal );
+				}
+				$targets[ $path ] = $id;
+			} else {
+				$row               = Quarantine::get( $id );
+				$label             = $row ? (string) $row->path . ' #' . $id : '#' . $id;
+				$targets[ $label ] = $id;
+			}
+		}
+
+		$names = implode( ', ', array_keys( $targets ) );
 		if ( 'add' === $action ) {
-			$finding = Findings_Repo::get( $id );
-			if ( ! $finding ) {
-				\WP_CLI::error( sprintf( 'Finding %d not found.', $id ) );
+			\WP_CLI::confirm( sprintf( 'Move %s to quarantine? It is removed from the website and can be restored later.', $names ), $assoc_args );
+		} elseif ( 'delete' === $action ) {
+			\WP_CLI::confirm( sprintf( 'Delete the quarantine copy of %s permanently? It cannot be restored afterwards.', $names ), $assoc_args );
+		}
+
+		$failed = 0;
+		foreach ( $targets as $label => $id ) {
+			if ( 'add' === $action ) {
+				$result = Quarantine::place( (string) $label, $reason );
+			} elseif ( 'restore' === $action ) {
+				$result = Quarantine::restore( $id, $reason );
+			} else {
+				$result = Quarantine::delete( $id, $reason );
 			}
-			$refusal = Quarantine::refusal( (string) $finding->path );
-			if ( '' !== $refusal ) {
-				\WP_CLI::error( $refusal );
+			if ( $result['ok'] ) {
+				\WP_CLI::success( $result['message'] );
+			} else {
+				++$failed;
+				\WP_CLI::warning( $label . ': ' . $result['message'] );
 			}
-			\WP_CLI::confirm( sprintf( 'Move %s to quarantine? It is removed from the website and can be restored later.', (string) $finding->path ), $assoc_args );
-			$result = Quarantine::place( (string) $finding->path, $reason );
-		} elseif ( 'restore' === $action ) {
-			$result = Quarantine::restore( $id, $reason );
+		}
+		if ( $failed ) {
+			\WP_CLI::error( sprintf( '%1$d of %2$d failed.', $failed, count( $targets ) ) );
+		}
+	}
+
+	/**
+	 * Plugins and themes: one verdict per component from the latest scan, or move the files
+	 * that are not part of the official version of a plugin to quarantine.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<action>]
+	 * : What to do.
+	 * ---
+	 * default: list
+	 * options:
+	 *   - list
+	 *   - quarantine-added
+	 * ---
+	 *
+	 * [<folder>]
+	 * : Plugin folder for quarantine-added, as shown by list (for example wp-content/plugins/akismet).
+	 *
+	 * [--verdict=<verdict>]
+	 * : Only official, modified, unverifiable, cluster or hidden (list).
+	 *
+	 * [--reason=<reason>]
+	 * : Reason stored in the review log (quarantine-added).
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * [--format=<format>]
+	 * : Output format for list.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - json
+	 *   - csv
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp sentinel-watch components
+	 *     wp sentinel-watch components list --verdict=modified
+	 *     wp sentinel-watch components quarantine-added wp-content/plugins/akismet --yes
+	 *
+	 * @param array<int,string>    $args       Positional args.
+	 * @param array<string,string> $assoc_args Options.
+	 */
+	public function components( array $args, array $assoc_args ): void {
+		$action = $args[0] ?? 'list';
+		$report = Component_Report::get();
+		if ( ! $report['scan_id'] ) {
+			\WP_CLI::error( 'Run a scan first.' );
+		}
+		if ( 'quarantine-added' === $action ) {
+			$prefix = rtrim( (string) ( $args[1] ?? '' ), '/' );
+			$item   = $report['items'][ $prefix ] ?? null;
+			if ( ! $item || Component_Report::MODIFIED !== $item['verdict'] ) {
+				\WP_CLI::error( 'This folder is not a plugin that differs from its official version in the latest scan.' );
+			}
+			$paths = Files_Repo::paths_with_checksum_under( $prefix, 'extra' );
+			$paths = array_values(
+				array_filter(
+					$paths,
+					static function ( $path ) {
+						return '' === Quarantine::refusal( $path );
+					}
+				)
+			);
+			if ( ! $paths ) {
+				\WP_CLI::error( 'No added files that can be moved to quarantine.' );
+			}
+			\WP_CLI::confirm( sprintf( 'Move %1$d added file(s) of %2$s to quarantine? %3$s', count( $paths ), $prefix, implode( ', ', array_slice( $paths, 0, 10 ) ) ), $assoc_args );
+			$reason = sanitize_textarea_field( (string) ( $assoc_args['reason'] ?? '' ) );
+			$failed = 0;
+			foreach ( $paths as $path ) {
+				$result = Quarantine::place( $path, $reason );
+				if ( $result['ok'] ) {
+					\WP_CLI::success( $result['message'] );
+				} else {
+					++$failed;
+					\WP_CLI::warning( $path . ': ' . $result['message'] );
+				}
+			}
+			if ( $failed ) {
+				\WP_CLI::error( sprintf( '%1$d of %2$d failed.', $failed, count( $paths ) ) );
+			}
+			return;
+		}
+		$filter = (string) ( $assoc_args['verdict'] ?? '' );
+		$labels = Component_Report::verdict_labels();
+		$rows   = array();
+		foreach ( $report['items'] as $item ) {
+			if ( '' !== $filter && ! ( in_array( $filter, array( 'cluster', 'hidden' ), true ) ? ! empty( $item[ $filter ] ) : $item['verdict'] === $filter ) ) {
+				continue;
+			}
+			$rows[] = array(
+				'folder'   => (string) $item['prefix'],
+				'kind'     => (string) $item['kind'],
+				'name'     => (string) $item['name'],
+				'version'  => (string) $item['version'],
+				'author'   => (string) $item['author'],
+				'verdict'  => (string) $item['verdict'],
+				'label'    => $labels[ $item['verdict'] ] ?? '',
+				'modified' => (int) $item['mismatch'],
+				'added'    => (int) $item['extra'],
+				'missing'  => (int) $item['missing'],
+				'cluster'  => ! empty( $item['cluster'] ) ? 'yes' : 'no',
+				'hidden'   => ! empty( $item['hidden'] ) ? 'yes' : 'no',
+				'open'     => array_sum( (array) $item['open'] ),
+			);
+		}
+		\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'folder', 'kind', 'name', 'version', 'author', 'verdict', 'modified', 'added', 'missing', 'cluster', 'hidden', 'open' ) );
+	}
+
+	/**
+	 * Repairs that change a configuration file: new salts in wp-config.php or a clean .htaccess.
+	 * Also hide-users / show-users: hide usernames from visitors who are not logged in (REST API,
+	 * ?author= links, user sitemap). That is a setting; no file changes.
+	 * A checked backup is always made first; on a server error afterwards the backup is put back.
+	 * Salt values are never printed.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <action>
+	 * : What to do.
+	 * ---
+	 * options:
+	 *   - salts
+	 *   - htaccess
+	 *   - backups
+	 *   - restore
+	 *   - hide-users
+	 *   - show-users
+	 * ---
+	 *
+	 * [<id>]
+	 * : Backup id for restore.
+	 *
+	 * [--install=<folder>]
+	 * : Nested installation folder (default: the main site).
+	 *
+	 * [--keep=<blocks>]
+	 * : Comma-separated names of plugin blocks to keep in .htaccess (for example LSCACHE). Without it, complete plugin blocks without a finding are kept; give --keep= to keep none.
+	 *
+	 * [--create]
+	 * : Create .htaccess when it does not exist.
+	 *
+	 * [--dry-run]
+	 * : Only show what would change.
+	 *
+	 * [--reason=<reason>]
+	 * : Reason stored in the review log.
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * [--format=<format>]
+	 * : Output format for backups.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - json
+	 *   - csv
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp sentinel-watch repair salts --yes
+	 *     wp sentinel-watch repair htaccess --install=staging --keep=LiteSpeed --yes
+	 *     wp sentinel-watch repair backups
+	 *     wp sentinel-watch repair restore 2 --yes
+	 *     wp sentinel-watch repair hide-users --yes
+	 *
+	 * @param array<int,string>    $args       Positional args.
+	 * @param array<string,string> $assoc_args Options.
+	 */
+	public function repair( array $args, array $assoc_args ): void {
+		$action  = $args[0] ?? '';
+		$install = Paths::normalize( (string) ( $assoc_args['install'] ?? '' ) );
+		$options = array(
+			// Without --keep, complete plugin blocks without a finding are kept; --keep= keeps none.
+			'keep'   => array_key_exists( 'keep', $assoc_args ) ? array_values( array_filter( array_map( 'trim', explode( ',', (string) $assoc_args['keep'] ) ) ) ) : null,
+			'create' => ! empty( $assoc_args['create'] ),
+			'reason' => sanitize_textarea_field( (string) ( $assoc_args['reason'] ?? '' ) ),
+		);
+		if ( 'backups' === $action ) {
+			$rows = array();
+			foreach ( Repair::all() as $row ) {
+				$rows[] = array(
+					'id'            => (int) $row->id,
+					'kind'          => (string) $row->kind,
+					'path'          => (string) $row->path,
+					'status'        => (string) $row->status,
+					'sha256_before' => (string) $row->sha256_before,
+					'sha256_after'  => (string) $row->sha256_after,
+					'created'       => (string) $row->created_at,
+				);
+			}
+			\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'kind', 'path', 'status', 'sha256_before', 'sha256_after', 'created' ) );
+			return;
+		}
+		if ( 'hide-users' === $action || 'show-users' === $action ) {
+			$on = 'hide-users' === $action;
+			\WP_CLI::confirm( $on ? 'Hide usernames from visitors who are not logged in?' : 'Make usernames visible again as in standard WordPress?', $assoc_args );
+			$result = \NalO\SentinelWatch\Core\Hardening::set_hide_users( $on, $options['reason'] );
+			\WP_CLI::success( $result['message'] );
+			return;
+		}
+		if ( 'restore' === $action ) {
+			$id  = absint( $args[1] ?? 0 );
+			$row = Repair::get( $id );
+			if ( ! $row ) {
+				\WP_CLI::error( sprintf( 'Backup %d not found.', $id ) );
+			}
+			\WP_CLI::confirm( sprintf( 'Put the previous version of %s back?', (string) $row->path ), $assoc_args );
+			$result = Repair::restore( $id, $options['reason'] );
+			$result['ok'] ? \WP_CLI::success( $result['message'] ) : \WP_CLI::error( $result['message'] );
+			return;
+		}
+		$available = Repair::availability();
+		if ( ! $available['ok'] ) {
+			\WP_CLI::error( $available['message'] );
+		}
+		$plan = Repair::preview( $action, $install, $options );
+		if ( ! $plan['ok'] ) {
+			\WP_CLI::error( (string) $plan['message'] );
+		}
+		\WP_CLI::log( 'File: ' . $plan['path'] . ' (SHA-256 ' . ( '' !== $plan['sha256'] ? $plan['sha256'] : 'new file' ) . ')' );
+		if ( Repair::KIND_SALTS === $action ) {
+			foreach ( $plan['keys'] as $key => $how ) {
+				\WP_CLI::log( sprintf( '  %-17s %s  (%s)', $key, Redactor::MASK, 'add' === $how ? 'added' : 'new value' ) );
+			}
+			\WP_CLI::log( 'Everyone logged in to this installation will be logged out.' );
 		} else {
-			$row = Quarantine::get( $id );
-			\WP_CLI::confirm( sprintf( 'Delete the quarantine copy of %s permanently? It cannot be restored afterwards.', $row ? (string) $row->path : '#' . $id ), $assoc_args );
-			$result = Quarantine::delete( $id, $reason );
+			foreach ( $plan['blocks'] as $block ) {
+				\WP_CLI::log( sprintf( '  Block "%s" (%d lines): %s', $block['name'], $block['lines'], $block['kept'] ? 'kept' : 'removed' ) );
+			}
+			foreach ( $plan['diff'] as $op ) {
+				if ( ' ' !== $op['type'] ) {
+					\WP_CLI::log( $op['type'] . ' ' . $op['text'] );
+				}
+			}
+			if ( $plan['same'] ) {
+				\WP_CLI::success( 'The file already contains exactly these rules. Nothing to do.' );
+				return;
+			}
 		}
-		if ( ! $result['ok'] ) {
-			\WP_CLI::error( $result['message'] );
+		if ( ! empty( $assoc_args['dry-run'] ) ) {
+			\WP_CLI::success( 'Dry run: nothing was changed.' );
+			return;
 		}
-		\WP_CLI::success( $result['message'] );
+		\WP_CLI::confirm( sprintf( 'Change %s now? A backup is made first.', (string) $plan['path'] ), $assoc_args );
+		$result = Repair::apply( $action, $install, (string) $plan['sha256'], $options );
+		$result['ok'] ? \WP_CLI::success( $result['message'] ) : \WP_CLI::error( $result['message'] );
 	}
 
 	/**

@@ -56,6 +56,9 @@ endif;
 		<li><?php esc_html_e( 'Only when the copy is correct, the file is removed from its place.', 'sentinel-watch' ); ?></li>
 		<li><?php esc_html_e( 'The findings of this file are closed. You can restore the file at any time under Sentinel Watch > Quarantine.', 'sentinel-watch' ); ?></li>
 	</ol>
+	<?php if ( ! empty( $sntw['verified'] ) ) : ?>
+		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'This file matches the official WordPress.org checksum: it is exactly the file that was published. A finding in it is almost always normal code of that plugin. Quarantining it usually breaks the plugin without removing malware.', 'sentinel-watch' ); ?></span></p>
+	<?php endif; ?>
 	<?php if ( $sntw['extension'] ) : ?>
 		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'This file belongs to a plugin or theme. That plugin or theme may stop working, or break pages, until you restore the file or reinstall it from a trusted source.', 'sentinel-watch' ); ?></span></p>
 	<?php endif; ?>

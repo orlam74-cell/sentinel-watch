@@ -39,34 +39,30 @@ await page.screenshot({ path: `${shots}/q01-filter-nested.png`, fullPage: true }
 
 // 2. Refusal on wp-config.php.
 await page.goto(admin('sentinel-watch-findings', `&finding=${cfgId}`));
-const cfgCard = await page.locator('h2:has-text("Quarantine")').count();
-const cfgButton = await page.locator('a:has-text("Move to quarantine")').count();
+const cfgCard = await page.locator('h2:text-matches("Quarantine|Quarantaine")').count();
+const cfgButton = await page.locator('[data-sntw-quick-start]').count();
 step('wp-config.php finding: no quarantine button, explanation instead', cfgCard === 1 && cfgButton === 0);
 
 // 3. Move tool-api.php to quarantine.
 const before = await status(`${base}/tool-api.php`);
 await page.goto(admin('sentinel-watch-findings', `&finding=${itId}`));
-await page.click('a:has-text("Move to quarantine")');
-await page.waitForLoadState('networkidle');
+// 0.4.2: one click asks "Sure?" on the page, the second click moves the file.
+await page.click('[data-sntw-quick-start]');
+const asked = await page.locator('[data-sntw-quick-ask]').isVisible();
 await page.screenshot({ path: `${shots}/q02-confirm.png`, fullPage: true });
-const hasHash = await page.locator('text=/[a-f0-9]{64}/').count();
-await page.click('form button.button-primary');
-const stillConfirm = page.url().includes('confirm=');
-await page.check('input[name="confirm"]');
-await page.fill('#sntw-q-reason', 'UI test');
-await Promise.all([page.waitForNavigation(), page.click('form button.button-primary')]);
+await Promise.all([page.waitForNavigation(), page.click('[data-sntw-quick-yes]')]);
 const row = page.locator('tr', { hasText: 'tool-api.php' }).first();
 const rowText = await row.innerText();
 const after = await status(`${base}/tool-api.php`);
-step('Confirm screen shows the hash and requires the checkbox', hasHash > 0 && stillConfirm);
-step('File moved to quarantine from the browser', /quarantine/i.test(rowText) && before === 200 && after === 404, `HTTP before=${before} after=${after}; row="${rowText.replace(/\s+/g, ' ').slice(0, 120)}"`);
+step('First click only asks "Sure?" on the page', asked);
+step('File moved to quarantine from the browser', /quarant/i.test(rowText) && before === 200 && after === 404, `HTTP before=${before} after=${after}; row="${rowText.replace(/\s+/g, ' ').slice(0, 120)}"`);
 await page.screenshot({ path: `${shots}/q03-quarantine-list.png`, fullPage: true });
 
 // 4. Restore.
-await Promise.all([page.waitForNavigation(), row.locator('button:has-text("Restore")').click()]);
+await Promise.all([page.waitForNavigation(), row.locator("button").filter({ hasText: /Restore|Terugzetten|Herstellen/ }).click()]);
 const restored = await page.locator('tr', { hasText: 'tool-api.php' }).first().innerText();
 const back = await status(`${base}/tool-api.php`);
-step('Restore from the browser puts the file back', /restored/i.test(restored) && back === 200, `HTTP ${back}; row="${restored.replace(/\s+/g, ' ').slice(0, 120)}"`);
+step('Restore from the browser puts the file back', /restored|teruggezet|hersteld/i.test(restored) && back === 200, `HTTP ${back}; row="${restored.replace(/\s+/g, ' ').slice(0, 120)}"`);
 await page.screenshot({ path: `${shots}/q04-restored.png`, fullPage: true });
 
 step('No JavaScript errors', errors.length === 0, errors.slice(0, 3).join(' | '));

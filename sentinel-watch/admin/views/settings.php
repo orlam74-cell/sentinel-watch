@@ -44,6 +44,21 @@ settings_errors();
 			</td>
 		</tr>
 		<tr>
+			<th scope="row"><?php esc_html_e( 'Plugin updates', 'sentinel-watch' ); ?></th>
+			<td>
+				<label><input type="checkbox" name="<?php echo esc_attr( $sntw_name( 'update_check' ) ); ?>" value="1" <?php checked( ! empty( $sntw_s['update_check'] ) ); ?>> <?php esc_html_e( 'Check GitHub for new versions of Sentinel Watch', 'sentinel-watch' ); ?></label>
+				<p class="description"><?php esc_html_e( 'New versions then appear on the Plugins page and can be installed with one click. Only the public release list is read and the plugin version is sent as user agent: never your site address or other site data. An update is installed only when its SHA-256 checksum matches the one published with the release.', 'sentinel-watch' ); ?></p>
+				<?php $sntw_upd = \NalO\SentinelWatch\Core\Updater::status_text(); ?>
+				<p class="description">
+					<?php
+					/* translators: %s: version number. */
+					echo esc_html( sprintf( __( 'Installed version: %s.', 'sentinel-watch' ), SNTW_VERSION ) . ( '' !== $sntw_upd ? ' ' . $sntw_upd : '' ) );
+					?>
+					<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=sntw_update_check' ), 'sntw_update_check' ) ); ?>"><?php esc_html_e( 'Check for updates now', 'sentinel-watch' ); ?></a>
+				</p>
+			</td>
+		</tr>
+		<tr>
 			<th scope="row"><label for="sntw-excl"><?php esc_html_e( 'Excluded folders', 'sentinel-watch' ); ?></label></th>
 			<td>
 				<textarea id="sntw-excl" name="<?php echo esc_attr( $sntw_name( 'excluded_paths' ) ); ?>" rows="7" class="large-text code"><?php echo esc_textarea( implode( "\n", (array) $sntw_s['excluded_paths'] ) ); ?></textarea>

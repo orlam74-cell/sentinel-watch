@@ -38,6 +38,13 @@ final class Quarantine {
 	public const MAX_SIZE = 33554432;
 
 	/**
+	 * Was the web check done in this request?
+	 *
+	 * @var bool
+	 */
+	private static bool $checked_this_request = false;
+
+	/**
 	 * Can quarantine be used on this site? Returns the reason when it cannot.
 	 *
 	 * @return array{ok:bool,code:string,message:string}
@@ -219,8 +226,11 @@ final class Quarantine {
 		if ( '' === $rel || str_contains( $rel, '..' ) || str_starts_with( $rel, '/' ) ) {
 			return __( 'Only files inside the WordPress folder can be quarantined.', 'sentinel-watch' );
 		}
-		if ( 'wp-config.php' === $name || '.htaccess' === $name ) {
-			return __( 'This file is needed for the website to work. Remove the suspicious lines yourself (or ask your host) instead of quarantining the whole file.', 'sentinel-watch' );
+		$folder = dirname( $rel );
+		$folder = '.' === $folder ? '' : $folder;
+		// The main .htaccess of an installation is repaired, not quarantined; one in a sub-folder may go.
+		if ( 'wp-config.php' === $name || ( '.htaccess' === $name && ( '' === $folder || in_array( $folder, Paths::nested_installs(), true ) ) ) ) {
+			return __( 'This file is needed for the website to work. Use Sentinel Watch > Repair (new salts, clean .htaccess) or remove the suspicious lines yourself instead of quarantining the whole file.', 'sentinel-watch' );
 		}
 		if ( 'core' === $origin['source'] ) {
 			return __( 'This is a WordPress core file. Reinstall WordPress via Dashboard > Updates instead; that replaces core files with the official versions.', 'sentinel-watch' );
@@ -236,6 +246,9 @@ final class Quarantine {
 		$abs = Paths::absolute( $rel );
 		if ( is_link( $abs ) ) {
 			return __( 'Links are not quarantined.', 'sentinel-watch' );
+		}
+		if ( is_dir( $abs ) ) {
+			return __( 'This is a folder (a whole plugin or theme), not a file. Sentinel Watch quarantines single files: the files in it that have a finding are listed separately. To replace the whole plugin, see Plugins and themes.', 'sentinel-watch' );
 		}
 		if ( ! is_file( $abs ) ) {
 			return __( 'The file no longer exists.', 'sentinel-watch' );
@@ -262,20 +275,23 @@ final class Quarantine {
 	/**
 	 * Move a file into quarantine.
 	 *
-	 * @param string $rel    Relative path.
-	 * @param string $reason Reason (optional).
+	 * @param string $rel        Relative path.
+	 * @param string $reason     Reason (optional).
+	 * @param string $group_id   Group of a whole plugin or theme ('' for a single file).
+	 * @param string $group_path Folder of that group.
 	 * @return array{ok:bool,message:string,id?:int}
 	 */
-	public static function place( string $rel, string $reason = '' ): array {
-		// A folder inside the web root is checked again before every move: server rules can change.
-		if ( self::filesystem() && self::dir_inside_root() ) {
+	public static function place( string $rel, string $reason = '', string $group_id = '', string $group_path = '' ): array {
+		// A folder inside the web root is checked again before moving (once per request): server rules can change.
+		if ( ! self::$checked_this_request && self::filesystem() && self::dir_inside_root() ) {
 			self::check_public( self::dir() );
+			self::$checked_this_request = true;
 		}
 		$available = self::availability();
 		if ( ! $available['ok'] ) {
 			return self::fail( $available['message'] );
 		}
-		$refusal = self::refusal( $rel );
+		$refusal = '' === $group_id ? self::refusal( $rel ) : self::file_refusal_in_folder( $rel );
 		if ( '' !== $refusal ) {
 			return self::fail( $refusal );
 		}
@@ -283,7 +299,9 @@ final class Quarantine {
 		$abs    = Paths::absolute( $rel );
 		$record = Files_Repo::get_by_path( $rel );
 		$sha    = (string) hash_file( 'sha256', $abs );
-		if ( ! $record || null !== $record->deleted_at || ! hash_equals( (string) $record->sha256, $sha ) ) {
+		// A single file must be exactly what the last scan saw. For a whole plugin the administrator
+		// confirmed the folder as a whole, so files the scan skipped (or that changed) go along too.
+		if ( '' === $group_id && ( ! $record || null !== $record->deleted_at || ! hash_equals( (string) $record->sha256, $sha ) ) ) {
 			return self::fail( __( 'The file changed after the last scan. Run a new scan first, so you know what you are moving.', 'sentinel-watch' ) );
 		}
 		$content = $fs->get_contents( $abs );
@@ -328,6 +346,8 @@ final class Quarantine {
 				'mtime'       => $mtime,
 				'stored_name' => $stored,
 				'finding_ids' => wp_json_encode( $finding_ids ),
+				'group_id'    => $group_id,
+				'group_path'  => '' === $group_id ? null : $group_path,
 				'status'      => self::STATUS_QUARANTINED,
 				'reason'      => $reason,
 				'user_id'     => get_current_user_id(),
@@ -337,14 +357,25 @@ final class Quarantine {
 		$id = (int) $wpdb->insert_id;
 
 		// The file is gone on purpose: drop it from the baseline and close its findings.
-		Files_Repo::update(
-			(int) $record->id,
-			array(
-				'deleted_at'      => $now,
-				'baseline_sha256' => null,
-			)
-		);
+		if ( $record ) {
+			Files_Repo::update(
+				(int) $record->id,
+				array(
+					'deleted_at'      => $now,
+					'baseline_sha256' => null,
+				)
+			);
+		}
 		Findings_Repo::close_for_path( $rel, __( 'Moved to quarantine.', 'sentinel-watch' ) );
+		if ( '' !== $group_id ) {
+			// Part of a whole plugin or theme: one log entry for the folder is written by place_folder().
+			return array(
+				'ok'      => true,
+				'id'      => $id,
+				'message' => '',
+			);
+		}
+		self::quarantined_hashes( true );
 		Audit_Log::add(
 			'quarantine_add',
 			'quarantine',
@@ -368,13 +399,391 @@ final class Quarantine {
 	}
 
 	/**
+	 * Most files one whole plugin or theme may have to be quarantined in one go.
+	 */
+	public const FOLDER_MAX_FILES = 5000;
+
+	/**
+	 * Why a single file inside a plugin or theme folder cannot be moved ('' if it can).
+	 *
+	 * @param string $rel Relative path.
+	 */
+	private static function file_refusal_in_folder( string $rel ): string {
+		$abs = Paths::absolute( $rel );
+		if ( is_link( $abs ) ) {
+			return __( 'Links are not quarantined.', 'sentinel-watch' );
+		}
+		if ( ! is_file( $abs ) ) {
+			return __( 'The file no longer exists.', 'sentinel-watch' );
+		}
+		if ( (int) filesize( $abs ) > self::MAX_SIZE ) {
+			return __( 'The file is too large to quarantine (more than 32 MB).', 'sentinel-watch' );
+		}
+		return '';
+	}
+
+	/**
+	 * Is this path the folder of one plugin or theme (main site or a nested installation)?
+	 *
+	 * @param string $folder Relative folder.
+	 * @return array{install:string,type:string,name:string}|null
+	 */
+	public static function component_folder( string $folder ): ?array {
+		$folder  = trim( Paths::normalize( $folder ), '/' );
+		$parents = array(
+			trim( Paths::relative( WP_PLUGIN_DIR ), '/' ) => array( '', 'plugin' ),
+			trim( Paths::relative( get_theme_root() ), '/' ) => array( '', 'theme' ),
+		);
+		foreach ( Paths::nested_installs() as $install ) {
+			$parents[ $install . '/wp-content/plugins' ] = array( $install, 'plugin' );
+			$parents[ $install . '/wp-content/themes' ]  = array( $install, 'theme' );
+		}
+		$parent = dirname( $folder );
+		$name   = basename( $folder );
+		if ( '' === $folder || '.' === $parent || '' === $name || ! isset( $parents[ $parent ] ) ) {
+			return null;
+		}
+		return array(
+			'install' => $parents[ $parent ][0],
+			'type'    => $parents[ $parent ][1],
+			'name'    => $name,
+		);
+	}
+
+	/**
+	 * The files of a plugin or theme folder, without following links.
+	 *
+	 * @param string $folder Relative folder.
+	 * @return array{files:string[],size:int,links:int}
+	 */
+	public static function folder_files( string $folder ): array {
+		$out = array(
+			'files' => array(),
+			'size'  => 0,
+			'links' => 0,
+		);
+		$abs = Paths::absolute( $folder );
+		if ( ! is_dir( $abs ) || is_link( $abs ) ) {
+			return $out;
+		}
+		$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $abs, \FilesystemIterator::SKIP_DOTS ), \RecursiveIteratorIterator::SELF_FIRST );
+		foreach ( $iterator as $item ) {
+			if ( $item->isLink() ) {
+				++$out['links'];
+				continue;
+			}
+			if ( $item->isFile() ) {
+				$out['files'][] = Paths::relative( $item->getPathname() );
+				$out['size']   += (int) $item->getSize();
+				if ( count( $out['files'] ) > self::FOLDER_MAX_FILES ) {
+					break;
+				}
+			}
+		}
+		sort( $out['files'] );
+		return $out;
+	}
+
+	/**
+	 * Why a whole plugin or theme folder cannot be quarantined ('' if it can).
+	 *
+	 * @param string $folder Relative folder.
+	 */
+	public static function folder_refusal( string $folder ): string {
+		$info = self::component_folder( $folder );
+		if ( ! $info ) {
+			return __( 'Only the folder of one plugin or theme can be moved to quarantine as a whole.', 'sentinel-watch' );
+		}
+		$abs = Paths::absolute( $folder );
+		if ( is_link( $abs ) ) {
+			return __( 'Links are not quarantined.', 'sentinel-watch' );
+		}
+		if ( ! is_dir( $abs ) ) {
+			return __( 'This folder no longer exists.', 'sentinel-watch' );
+		}
+		$real = realpath( $abs );
+		if ( false === $real || ! Paths::is_inside_root( $real ) ) {
+			return __( 'Only files inside the WordPress folder can be quarantined.', 'sentinel-watch' );
+		}
+		if ( trailingslashit( wp_normalize_path( $real ) ) === trailingslashit( wp_normalize_path( (string) realpath( SNTW_DIR ) ) ) ) {
+			return __( 'Sentinel Watch does not quarantine its own files.', 'sentinel-watch' );
+		}
+		if ( '' === $info['install'] && 'theme' === $info['type'] && in_array( $info['name'], array( get_stylesheet(), get_template() ), true ) ) {
+			return __( 'This is the theme your website uses now. Switch to another theme under Appearance > Themes first.', 'sentinel-watch' );
+		}
+		$list = self::folder_files( $folder );
+		if ( $list['links'] > 0 ) {
+			return __( 'This folder contains links to other places. It was not moved; remove the plugin via Plugins instead.', 'sentinel-watch' );
+		}
+		if ( ! $list['files'] ) {
+			return __( 'This folder is empty.', 'sentinel-watch' );
+		}
+		if ( count( $list['files'] ) > self::FOLDER_MAX_FILES ) {
+			return __( 'This folder has more than 5,000 files, too many to move safely in one go. Remove the plugin via Plugins instead.', 'sentinel-watch' );
+		}
+		foreach ( $list['files'] as $rel ) {
+			$refusal = self::file_refusal_in_folder( $rel );
+			if ( '' !== $refusal ) {
+				return $rel . ': ' . $refusal;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Active plugins of the main site that live in this folder.
+	 *
+	 * @param string $folder Relative folder.
+	 * @return string[] Plugin basenames.
+	 */
+	public static function active_plugins_in( string $folder ): array {
+		$info = self::component_folder( $folder );
+		if ( ! $info || '' !== $info['install'] || 'plugin' !== $info['type'] ) {
+			return array();
+		}
+		$prefix = $info['name'] . '/';
+		return array_values( array_filter( (array) get_option( 'active_plugins', array() ), static fn( $p ) => str_starts_with( (string) $p, $prefix ) ) );
+	}
+
+	/**
+	 * Move a whole plugin or theme folder into quarantine, as one group that is restored as one.
+	 *
+	 * @param string $folder Relative folder.
+	 * @param string $reason Reason (optional).
+	 * @return array{ok:bool,message:string,count?:int,group?:string}
+	 */
+	public static function place_folder( string $folder, string $reason = '' ): array {
+		$folder    = trim( Paths::normalize( $folder ), '/' );
+		$available = self::availability();
+		if ( ! $available['ok'] ) {
+			return self::fail( $available['message'] );
+		}
+		$refusal = self::folder_refusal( $folder );
+		if ( '' !== $refusal ) {
+			return self::fail( $refusal );
+		}
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- may be disabled on the host.
+		}
+		$list        = self::folder_files( $folder );
+		$group       = strtolower( wp_generate_password( 20, false ) );
+		$folder_ids  = Findings_Repo::ids_under( $folder, false );
+		$deactivated = self::active_plugins_in( $folder );
+		if ( $deactivated ) {
+			// Silent: the plugin's own deactivation code does not run, it may be the malware.
+			if ( ! function_exists( 'deactivate_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+			deactivate_plugins( $deactivated, true );
+		}
+		$moved = array();
+		foreach ( $list['files'] as $rel ) {
+			$result = self::place( $rel, $reason, $group, $folder );
+			if ( ! $result['ok'] ) {
+				// Put back what was already moved, so the plugin is never left half.
+				foreach ( $moved as $id ) {
+					self::restore( $id, '', false );
+				}
+				if ( $deactivated ) {
+					update_option( 'active_plugins', array_values( array_unique( array_merge( (array) get_option( 'active_plugins', array() ), $deactivated ) ) ) );
+				}
+				self::quarantined_hashes( true );
+				return self::fail(
+					sprintf(
+						/* translators: 1: file path, 2: reason. */
+						__( '%1$s could not be moved (%2$s). Everything was put back; nothing was changed.', 'sentinel-watch' ),
+						$rel,
+						$result['message']
+					)
+				);
+			}
+			$moved[] = (int) $result['id'];
+		}
+		global $wpdb;
+		if ( $folder_ids && $moved ) {
+			// Findings about the folder as a whole come back with the first file.
+			$first = self::get( $moved[0] );
+			$ids   = array_values( array_unique( array_merge( self::finding_ids( $first ), $folder_ids ) ) );
+			$wpdb->update( Schema::table( 'quarantine' ), array( 'finding_ids' => wp_json_encode( $ids ) ), array( 'id' => $moved[0] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		}
+		Findings_Repo::close_for_path( $folder, __( 'Moved to quarantine.', 'sentinel-watch' ) );
+		self::remove_empty_dirs( $folder );
+		self::quarantined_hashes( true );
+		Audit_Log::add(
+			'quarantine_add_folder',
+			'quarantine',
+			$group,
+			$reason,
+			array(
+				'path'        => $folder,
+				'files'       => count( $moved ),
+				'size'        => (int) $list['size'],
+				'deactivated' => $deactivated,
+			)
+		);
+		return array(
+			'ok'      => true,
+			'count'   => count( $moved ),
+			'group'   => $group,
+			'message' => sprintf(
+				/* translators: 1: folder, 2: number of files. */
+				_n( '%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine.', '%1$s (%2$d files) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine.', count( $moved ), 'sentinel-watch' ),
+				$folder,
+				count( $moved )
+			),
+		);
+	}
+
+	/**
+	 * Remove the folders that are empty now, deepest first, including the folder itself.
+	 *
+	 * @param string $folder Relative folder.
+	 */
+	private static function remove_empty_dirs( string $folder ): void {
+		$fs  = self::filesystem();
+		$abs = Paths::absolute( $folder );
+		if ( ! $fs || ! is_dir( $abs ) || is_link( $abs ) ) {
+			return;
+		}
+		$dirs     = array();
+		$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $abs, \FilesystemIterator::SKIP_DOTS ), \RecursiveIteratorIterator::SELF_FIRST );
+		foreach ( $iterator as $item ) {
+			if ( $item->isDir() && ! $item->isLink() ) {
+				$dirs[] = $item->getPathname();
+			}
+		}
+		usort( $dirs, static fn( $a, $b ) => strlen( $b ) <=> strlen( $a ) );
+		$dirs[] = $abs;
+		foreach ( $dirs as $dir ) {
+			$left = scandir( $dir );
+			if ( is_array( $left ) && count( $left ) <= 2 ) {
+				$fs->rmdir( $dir, false );
+			}
+		}
+	}
+
+	/**
+	 * Whole plugins and themes in quarantine, one row per group and status.
+	 *
+	 * @return array<int,object>
+	 */
+	public static function groups(): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'quarantine' ) );
+		return (array) $wpdb->get_results( "SELECT group_id, MIN(group_path) AS path, status, COUNT(*) AS files, SUM(size) AS size, MIN(created_at) AS created_at, MIN(user_id) AS user_id, MIN(reason) AS reason FROM {$table} WHERE group_id <> '' GROUP BY group_id, status ORDER BY MIN(id) DESC LIMIT 200" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+	}
+
+	/**
+	 * Record ids of a group with a given status.
+	 *
+	 * @param string $group  Group id.
+	 * @param string $status Status.
+	 * @return int[]
+	 */
+	private static function group_ids( string $group, string $status ): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'quarantine' ) );
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE group_id = %s AND status = %s ORDER BY id", $group, $status ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+	}
+
+	/**
+	 * Put a whole plugin or theme back.
+	 *
+	 * @param string $group  Group id.
+	 * @param string $reason Reason (optional).
+	 * @return array{ok:bool,message:string}
+	 */
+	public static function restore_group( string $group, string $reason = '' ): array {
+		$ids = self::group_ids( $group, self::STATUS_QUARANTINED );
+		if ( ! $ids ) {
+			return self::fail( __( 'This plugin or theme is not in quarantine.', 'sentinel-watch' ) );
+		}
+		$path   = (string) self::get( $ids[0] )->group_path;
+		$failed = array();
+		foreach ( $ids as $id ) {
+			$result = self::restore( $id, $reason, false );
+			if ( ! $result['ok'] ) {
+				$failed[] = $result['message'];
+			}
+		}
+		self::quarantined_hashes( true );
+		Audit_Log::add(
+			'quarantine_restore_folder',
+			'quarantine',
+			$group,
+			$reason,
+			array(
+				'path'   => $path,
+				'files'  => count( $ids ) - count( $failed ),
+				'failed' => count( $failed ),
+			)
+		);
+		if ( $failed ) {
+			return self::fail(
+				sprintf(
+					/* translators: 1: folder, 2: number of files not restored, 3: first reason. */
+					__( '%1$s was put back, except %2$d files: %3$s', 'sentinel-watch' ),
+					$path,
+					count( $failed ),
+					$failed[0]
+				)
+			);
+		}
+		return array(
+			'ok'      => true,
+			'message' => sprintf(
+				/* translators: %s: folder. */
+				__( '%s was put back. A plugin stays switched off: activate it again under Plugins only if you trust it. Run a scan to check it.', 'sentinel-watch' ),
+				$path
+			),
+		);
+	}
+
+	/**
+	 * Delete the quarantine copies of a whole plugin or theme permanently.
+	 *
+	 * @param string $group  Group id.
+	 * @param string $reason Reason (optional).
+	 * @return array{ok:bool,message:string}
+	 */
+	public static function delete_group( string $group, string $reason = '' ): array {
+		$ids = array_merge( self::group_ids( $group, self::STATUS_QUARANTINED ), self::group_ids( $group, self::STATUS_RESTORED ) );
+		if ( ! $ids ) {
+			return self::fail( __( 'This quarantine copy does not exist any more.', 'sentinel-watch' ) );
+		}
+		$path = (string) self::get( $ids[0] )->group_path;
+		foreach ( $ids as $id ) {
+			self::delete( $id, $reason, false );
+		}
+		Audit_Log::add(
+			'quarantine_delete_folder',
+			'quarantine',
+			$group,
+			$reason,
+			array(
+				'path'  => $path,
+				'files' => count( $ids ),
+			)
+		);
+		return array(
+			'ok'      => true,
+			'message' => sprintf(
+				/* translators: %s: folder. */
+				__( 'The quarantine copy of %s was deleted permanently.', 'sentinel-watch' ),
+				$path
+			),
+		);
+	}
+
+	/**
 	 * Restore a quarantined file to its original place.
 	 *
 	 * @param int    $id     Quarantine id.
 	 * @param string $reason Reason (optional).
+	 * @param bool   $log    Write a log entry (off for the files of a whole plugin).
 	 * @return array{ok:bool,message:string}
 	 */
-	public static function restore( int $id, string $reason = '' ): array {
+	public static function restore( int $id, string $reason = '', bool $log = true ): array {
 		$available = self::availability();
 		if ( ! $available['ok'] && 'dir_public' !== $available['code'] ) {
 			return self::fail( $available['message'] );
@@ -421,6 +830,13 @@ final class Quarantine {
 			Files_Repo::update( (int) $record->id, array( 'deleted_at' => null ) );
 		}
 		Findings_Repo::reopen( self::finding_ids( $row ), __( 'Restored from quarantine.', 'sentinel-watch' ) );
+		if ( ! $log ) {
+			return array(
+				'ok'      => true,
+				'message' => '',
+			);
+		}
+		self::quarantined_hashes( true );
 		Audit_Log::add(
 			'quarantine_restore',
 			'quarantine',
@@ -447,9 +863,10 @@ final class Quarantine {
 	 *
 	 * @param int    $id     Quarantine id.
 	 * @param string $reason Reason (optional).
+	 * @param bool   $log    Write a log entry (off for the files of a whole plugin).
 	 * @return array{ok:bool,message:string}
 	 */
-	public static function delete( int $id, string $reason = '' ): array {
+	public static function delete( int $id, string $reason = '', bool $log = true ): array {
 		$row = self::get( $id );
 		if ( ! $row || ! in_array( $row->status, array( self::STATUS_QUARANTINED, self::STATUS_RESTORED ), true ) ) {
 			return self::fail( __( 'This quarantine copy does not exist any more.', 'sentinel-watch' ) );
@@ -459,6 +876,15 @@ final class Quarantine {
 		}
 		self::set_status( $id, self::STATUS_DELETED, 'deleted_at' );
 		self::remove_copy_if_unused( (string) $row->stored_name );
+		if ( self::STATUS_QUARANTINED === $row->status ) {
+			Findings_Repo::resolve_quarantined( self::finding_ids( $row ), __( 'The quarantine copy was deleted permanently.', 'sentinel-watch' ) );
+		}
+		if ( ! $log ) {
+			return array(
+				'ok'      => true,
+				'message' => '',
+			);
+		}
 		Audit_Log::add(
 			'quarantine_delete',
 			'quarantine',
@@ -477,6 +903,47 @@ final class Quarantine {
 				(string) $row->path
 			),
 		);
+	}
+
+	/**
+	 * Since 0.3.1 findings of quarantined files have their own status. Findings closed by an
+	 * older version (status "resolved") are moved to "quarantined" while their file is still there.
+	 */
+	public static function migrate_finding_statuses(): void {
+		$ids = array();
+		foreach ( self::all( self::STATUS_QUARANTINED, 5000 ) as $row ) {
+			$ids = array_merge( $ids, self::finding_ids( $row ) );
+		}
+		Findings_Repo::mark_quarantined( $ids );
+	}
+
+	/**
+	 * Path hashes of files that are in quarantine now (cached per request).
+	 *
+	 * @param bool $refresh Reload from the database.
+	 * @return array<string,bool>
+	 */
+	public static function quarantined_hashes( bool $refresh = false ): array {
+		static $cache = null;
+		if ( null === $cache || $refresh ) {
+			global $wpdb;
+			$table = esc_sql( Schema::table( 'quarantine' ) );
+			$cache = array_fill_keys( (array) $wpdb->get_col( $wpdb->prepare( "SELECT path_hash FROM {$table} WHERE status = %s", self::STATUS_QUARANTINED ) ), true ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		}
+		return $cache;
+	}
+
+	/**
+	 * Whether a file was moved to quarantine and is still missing from its place.
+	 *
+	 * @param string $rel Relative path.
+	 */
+	public static function is_quarantined_and_gone( string $rel ): bool {
+		$hashes = self::quarantined_hashes();
+		if ( empty( $hashes[ Files_Repo::path_hash( $rel ) ] ) ) {
+			return false;
+		}
+		return ! file_exists( Paths::absolute( $rel ) );
 	}
 
 	/**

@@ -20,7 +20,7 @@ final class Rules {
 	/**
 	 * Bump when detection logic changes, so unchanged files are analyzed again.
 	 */
-	public const VERSION = '0.2.0';
+	public const VERSION = '0.4.0';
 
 	/**
 	 * Cached catalog.
@@ -241,6 +241,13 @@ final class Rules {
 				__( 'An attacker can place new malicious files on your site.', 'sentinel-watch' ),
 				$check_code,
 				$fix_restore
+			),
+			'php.hides_plugins'           => self::r(
+				__( 'Code that hides plugins from the plugin list', 'sentinel-watch' ),
+				__( 'This file hooks into the plugin list (all_plugins or a related filter). With that, code can remove plugins from the list under Plugins.', 'sentinel-watch' ),
+				__( 'Malware uses this to hide itself. Some legitimate plugins also change the list, for example to hide their own add-ons.', 'sentinel-watch' ),
+				__( 'Check what the code removes and whether the file belongs to a plugin you trust.', 'sentinel-watch' ),
+				__( 'If you do not trust it: move the file to quarantine and check the plugin list again.', 'sentinel-watch' )
 			),
 			'php.long_line'               => self::r(
 				__( 'Extremely long line of PHP code', 'sentinel-watch' ),
@@ -551,7 +558,7 @@ final class Rules {
 				__( 'The endpoint wp-json/wp/v2/users lists users with their login slug and ID without logging in. This is standard WordPress behaviour for authors with published posts, but it gives attackers valid user names for password guessing.', 'sentinel-watch' ),
 				__( 'Easier brute-force and phishing attacks on your accounts.', 'sentinel-watch' ),
 				__( 'Open yourdomain/wp-json/wp/v2/users in a private browser window.', 'sentinel-watch' ),
-				__( 'Limit the users endpoint to logged-in users (many security plugins have this option) and use strong passwords with two-factor authentication.', 'sentinel-watch' ),
+				__( 'Use Sentinel Watch > Repair > Hide usernames from visitors (or the same option in another security plugin), rename an account called admin, and use strong passwords with two-factor authentication.', 'sentinel-watch' ),
 				Severity::KIND_VULNERABILITY
 			),
 			'rest.unreachable'            => self::r(
@@ -614,6 +621,43 @@ final class Rules {
 				__( 'Changed core or plugin files may only be noticed as a change since the baseline.', 'sentinel-watch' ),
 				__( 'Check the setting "Fetch checksums from WordPress.org" and the server\'s internet access.', 'sentinel-watch' ),
 				__( 'Turn the setting on, or accept that only the baseline is used.', 'sentinel-watch' ),
+				Severity::KIND_INFO
+			),
+			'component.cluster'           => self::r(
+				__( 'Several warning signs in one plugin or theme', 'sentinel-watch' ),
+				__( 'Several signals point to the same plugin or theme: more than one file with suspicious code, PHP files added to a plugin that otherwise matches the official version, or PHP files that changed together while the version stayed the same.', 'sentinel-watch' ),
+				__( 'One suspicious file can be a false alarm. Several together in one component is a typical sign that the component was tampered with, for example by a backdoor that was placed in more than one file.', 'sentinel-watch' ),
+				__( 'Open Plugins and themes in Sentinel Watch and look at this component: which files differ from the official version and which findings belong to it.', 'sentinel-watch' ),
+				__( 'Do not clean file by file. Reinstall a clean copy of the same version (for WordPress.org plugins: delete and install again, or run wp plugin install <slug> --version=<version> --force). For premium plugins and themes, download a fresh copy from the vendor. Then change all passwords and run a new scan.', 'sentinel-watch' )
+			),
+			'plugin.hidden_by_filter'     => self::r(
+				__( 'Plugin hidden from the plugin list', 'sentinel-watch' ),
+				__( 'This plugin is installed, but code on the site removes it from the list under Plugins. You cannot see, deactivate or delete it there.', 'sentinel-watch' ),
+				__( 'Malware often hides itself this way. A few legitimate tools (for example white-label or agency plugins) also hide plugins.', 'sentinel-watch' ),
+				__( 'Check whether you know this plugin and who hides it (look for findings "Code that hides plugins").', 'sentinel-watch' ),
+				__( 'If you do not know it: move its files to quarantine or delete the folder, then change all passwords.', 'sentinel-watch' )
+			),
+			'plugin.active_unlisted'      => self::r(
+				__( 'Active plugin that is not in the plugin list', 'sentinel-watch' ),
+				__( 'The database marks this file as an active plugin, but WordPress does not show it under Plugins, because the file has no valid plugin header or no longer exists.', 'sentinel-watch' ),
+				__( 'An attacker can activate a file this way so that it runs on every page without being visible.', 'sentinel-watch' ),
+				__( 'Open the file and check whether you know it.', 'sentinel-watch' ),
+				__( 'If you do not know it: move it to quarantine. A missing file is removed from the list the next time you open Plugins.', 'sentinel-watch' )
+			),
+			'plugin.mu_plugin'            => self::r(
+				__( 'Must-use plugin (always active)', 'sentinel-watch' ),
+				__( 'Files in the mu-plugins folder run on every page and cannot be switched off in the dashboard. They only appear under Plugins > Must-Use, not in the normal list.', 'sentinel-watch' ),
+				__( 'Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious.', 'sentinel-watch' ),
+				__( 'Check whether you, your host or a plugin you use placed this file.', 'sentinel-watch' ),
+				__( 'Mark it as trusted when you know it. If you do not: move it to quarantine.', 'sentinel-watch' ),
+				Severity::KIND_INFO
+			),
+			'plugin.dropin'               => self::r(
+				__( 'Drop-in file in wp-content', 'sentinel-watch' ),
+				__( 'WordPress loads this file by its name, before normal plugins (for example for caching). Drop-ins only appear under Plugins > Drop-ins.', 'sentinel-watch' ),
+				__( 'Usually placed by a cache or database plugin. Because it runs early on every page, a changed drop-in is a strong hiding place.', 'sentinel-watch' ),
+				__( 'Check which plugin placed it (often a cache plugin).', 'sentinel-watch' ),
+				__( 'Mark it as trusted when you know it. If you do not use such a plugin: move it to quarantine.', 'sentinel-watch' ),
 				Severity::KIND_INFO
 			),
 			'plugin.modified'             => self::r(

@@ -106,7 +106,9 @@ final class File_Scanner extends Abstract_Scanner {
 		if ( str_starts_with( $name, '.' ) && ! in_array( $name, self::SAFE_DOTFILES, true ) && ! $dev_file ) {
 			if ( $php || ( $file->size > 0 && $file->size < 524288 && preg_match( '/<\?php|<\?=/i', $file->head( 4096 ) ) ) ) {
 				$random = self::looks_random( pathinfo( $name, PATHINFO_FILENAME ) );
-				$out[]  = $this->file_finding( $file, 'file.hidden_php', Severity::HIGH, 0, $this->preview( $file ), $random ? array( 'notes' => array( __( 'The name also looks generated (random letters and digits).', 'sentinel-watch' ) ) ) : array() );
+				$notes  = $random ? array( __( 'The name also looks generated (random letters and digits).', 'sentinel-watch' ) ) : array();
+				$notes  = array_merge( $notes, $this->host_notes( $file ) );
+				$out[]  = $this->file_finding( $file, 'file.hidden_php', Severity::HIGH, 0, $this->preview( $file ), $notes ? array( 'notes' => $notes ) : array() );
 				$hidden = true;
 			}
 		}
@@ -120,7 +122,8 @@ final class File_Scanner extends Abstract_Scanner {
 
 		// Unknown PHP in the root and directly in wp-content.
 		if ( 'root' === $source && $php && ! in_array( $name, Paths::CORE_ROOT_FILES, true ) && 'wp-config.php' !== $name ) {
-			$out[] = $this->file_finding( $file, 'file.unknown_root_php', Severity::MEDIUM, 0, $this->preview( $file ) );
+			$notes = $this->host_notes( $file );
+			$out[] = $this->file_finding( $file, 'file.unknown_root_php', Severity::MEDIUM, 0, $this->preview( $file ), $notes ? array( 'notes' => $notes ) : array() );
 		}
 		if ( 'content' === $source && $php && ! str_contains( $file->origin['sub'], '/' ) && ! in_array( $lname, Paths::CONTENT_ROOT_PHP, true ) ) {
 			$out[] = $this->file_finding( $file, 'file.unknown_content_php', Severity::MEDIUM );
@@ -250,6 +253,22 @@ final class File_Scanner extends Abstract_Scanner {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Notes for files that a hosting provider may have placed.
+	 *
+	 * @param File_Context $file File.
+	 * @return string[]
+	 */
+	private function host_notes( File_Context $file ): array {
+		if ( $file->size <= 0 || $file->size > 1048576 ) {
+			return array();
+		}
+		if ( preg_match( '/STRATO-apps|strato/i', $file->head( 16384 ) ) ) {
+			return array( __( 'The file mentions STRATO. Strato\'s AppWizard places management files in the WordPress folder (for example with a public key and a path to "STRATO-apps"). Ask Strato whether this file is theirs before you remove it; an attacker can copy such text too.', 'sentinel-watch' ) );
+		}
+		return array();
 	}
 
 	/**

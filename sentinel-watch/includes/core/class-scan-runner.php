@@ -112,6 +112,7 @@ final class Scan_Runner {
 	 * @return array{ok:bool,scan_id?:int,message:string,resumed?:bool}
 	 */
 	public static function start( string $trigger ): array {
+		self::cancel_outdated();
 		$running = Scans_Repo::running();
 		if ( $running ) {
 			if ( Lock::is_active( Lock::SCAN_LOCK ) ) {
@@ -152,6 +153,7 @@ final class Scan_Runner {
 			);
 		}
 		$state = array(
+			'version'      => SNTW_VERSION,
 			'phase'        => 'checksums',
 			'walker'       => array(),
 			'cs'           => array(
@@ -272,6 +274,16 @@ final class Scan_Runner {
 		if ( ! Lock::acquire( Lock::BATCH_LOCK, $this->scan_id, 90 ) ) {
 			// A batch of this scan is already running in another request.
 			return $this->progress( $scan, false, true );
+		}
+
+		if ( self::from_other_version( $scan ) ) {
+			self::cancel_for_update( $this->scan_id );
+			Lock::release( Lock::BATCH_LOCK, $this->scan_id );
+			Lock::release( Lock::SCAN_LOCK, $this->scan_id );
+			return array(
+				'error'   => true,
+				'message' => __( 'Sentinel Watch was updated while this scan was running. The scan was stopped; start a new scan.', 'sentinel-watch' ),
+			);
 		}
 
 		$this->batch_start = microtime( true );
@@ -789,7 +801,12 @@ final class Scan_Runner {
 				continue;
 			}
 			$this->store_findings( $findings );
-			$this->resolve_if_needed( $file->rel, $module, 'check' );
+			// Findings about the content of a file are resolved by the content analysis (or kept
+			// alive by carry_forward() when the file did not change); resolving them here would close
+			// every content finding of an unchanged file on the next scan.
+			if ( ! $scanner->wants_content( $file ) ) {
+				$this->resolve_if_needed( $file->rel, $module, 'check' );
+			}
 		}
 	}
 
@@ -800,6 +817,11 @@ final class Scan_Runner {
 	 */
 	private function store_findings( array $findings ): void {
 		foreach ( $findings as $finding ) {
+			// A file that an administrator moved to quarantine is not reported as missing, deleted
+			// or active-but-absent: its findings are listed under "In quarantine".
+			if ( Quarantine::is_quarantined_and_gone( $finding->path ) ) {
+				continue;
+			}
 			$result = Findings_Repo::upsert( $finding, $this->scan_id );
 			if ( $result['new'] ) {
 				$this->unresolved[ $finding->module ][ Files_Repo::path_hash( $finding->path ) ] = true;
@@ -1086,6 +1108,59 @@ final class Scan_Runner {
 	}
 
 	/**
+	 * Was this scan started by another version of the plugin?
+	 *
+	 * @param object $scan Scan row.
+	 */
+	private static function from_other_version( object $scan ): bool {
+		$state = json_decode( (string) $scan->state, true );
+		return ! is_array( $state ) || ( $state['version'] ?? '' ) !== SNTW_VERSION;
+	}
+
+	/**
+	 * Stop a running scan that was started by another plugin version: its early phases ran
+	 * with other rules. Called when a scan starts and once after every plugin update.
+	 */
+	public static function cancel_outdated(): bool {
+		$running = Scans_Repo::running();
+		if ( ! $running || ! self::from_other_version( $running ) ) {
+			return false;
+		}
+		self::cancel_for_update( (int) $running->id );
+		Lock::release( Lock::BATCH_LOCK, (int) $running->id );
+		Lock::release( Lock::SCAN_LOCK, (int) $running->id );
+		return true;
+	}
+
+	/**
+	 * Once per plugin version (after an update): stop a scan of the old version.
+	 */
+	public static function after_update(): void {
+		if ( get_option( 'sntw_code_version' ) === SNTW_VERSION ) {
+			return;
+		}
+		self::cancel_outdated();
+		Quarantine::migrate_finding_statuses();
+		update_option( 'sntw_code_version', SNTW_VERSION, true );
+	}
+
+	/**
+	 * Stop a scan that was started by another plugin version.
+	 *
+	 * @param int $scan_id Scan id.
+	 */
+	private static function cancel_for_update( int $scan_id ): void {
+		Scans_Repo::update(
+			$scan_id,
+			array(
+				'status'      => 'failed',
+				'finished_at' => current_time( 'mysql', true ),
+				'incomplete'  => wp_json_encode( array( array( 'code' => 'plugin_updated' ) ) ),
+			)
+		);
+	}
+
+	/**
 	 * Human texts for incomplete reasons.
 	 *
 	 * @param array<string,mixed> $reason Reason.
@@ -1105,6 +1180,8 @@ final class Scan_Runner {
 			case 'unreadable':
 				/* translators: %d: number of files or folders. */
 				return sprintf( _n( '%d file or folder could not be read.', '%d files or folders could not be read.', (int) $reason['count'], 'sentinel-watch' ), (int) $reason['count'] );
+			case 'plugin_updated':
+				return __( 'Sentinel Watch was updated while this scan was running, so it was stopped. A new scan uses the new version from the start.', 'sentinel-watch' );
 			case 'module_failed':
 				/* translators: %s: module name. */
 				return sprintf( __( 'The module "%s" failed during this scan.', 'sentinel-watch' ), (string) $reason['module'] );
