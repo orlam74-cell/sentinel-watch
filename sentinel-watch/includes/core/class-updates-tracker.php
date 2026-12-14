@@ -27,16 +27,21 @@ final class Updates_Tracker {
 	/**
 	 * Record an update.
 	 *
-	 * @param mixed               $upgrader Upgrader instance (unused).
+	 * @param mixed               $upgrader Upgrader instance.
 	 * @param array<string,mixed> $options  Hook data.
 	 */
 	public static function record( $upgrader, $options ): void {
-		unset( $upgrader );
 		if ( ! is_array( $options ) || empty( $options['type'] ) ) {
 			return;
 		}
 		$now        = time();
 		$components = array();
+		// Uploaded as a ZIP ("replace current with uploaded"): the hook data names no plugin or
+		// theme, but the upgrader knows the folder it wrote.
+		$folder = is_object( $upgrader ) && isset( $upgrader->result ) && is_array( $upgrader->result ) ? (string) ( $upgrader->result['destination_name'] ?? '' ) : '';
+		if ( 'install' === ( $options['action'] ?? '' ) && '' !== $folder && in_array( $options['type'], array( 'plugin', 'theme' ), true ) ) {
+			$components[] = $options['type'] . ':' . $folder;
+		}
 		if ( 'core' === $options['type'] ) {
 			$components[] = 'core';
 		} elseif ( 'plugin' === $options['type'] ) {
@@ -51,13 +56,20 @@ final class Updates_Tracker {
 				$components[] = 'theme:' . (string) $theme;
 			}
 		}
-		if ( ! $components ) {
-			return;
+		foreach ( array_unique( $components ) as $component ) {
+			self::mark( $component, $now );
 		}
-		$all = self::all();
-		foreach ( $components as $component ) {
-			$all[ $component ] = $now;
-		}
+	}
+
+	/**
+	 * Remember that a component was updated now.
+	 *
+	 * @param string   $component core, plugin:<folder> or theme:<folder>.
+	 * @param int|null $time      Time (default now).
+	 */
+	public static function mark( string $component, ?int $time = null ): void {
+		$all               = self::all();
+		$all[ $component ] = $time ?? time();
 		arsort( $all );
 		update_option( self::OPTION, array_slice( $all, 0, 300, true ), false );
 	}

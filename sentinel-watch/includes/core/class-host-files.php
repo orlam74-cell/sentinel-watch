@@ -270,4 +270,43 @@ final class Host_Files {
 		}
 		return '';
 	}
+
+	/**
+	 * Is this finding about a data file of the Wordfence firewall (wp-content/wflogs/) that
+	 * looks exactly as Wordfence writes it? Those files change on every rule update, and the
+	 * rules file contains malware names on purpose (to block them). Such findings are not stored.
+	 *
+	 * Config files must start with exit + __halt_compiler (nothing after that ever runs). In the
+	 * generated rules file only findings on lines that define a firewall rule are dropped, so
+	 * code added to it elsewhere is still reported.
+	 *
+	 * @param Finding $finding Finding.
+	 */
+	public static function is_firewall_data( Finding $finding ): bool {
+		$path = $finding->path;
+		if ( '' === $path || '/' === $path[0] || ! preg_match( '#(^|/)wp-content/wflogs/[^/]+\.php$#', $path ) ) {
+			return false;
+		}
+		$abs = Paths::absolute( $path );
+		if ( ! is_file( $abs ) || is_link( $abs ) ) {
+			return false;
+		}
+		$size = (int) filesize( $abs );
+		if ( $size <= 0 || $size > 16 * 1024 * 1024 ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- read as text, never executed.
+		$head = (string) file_get_contents( $abs, false, null, 0, 600 );
+		if ( preg_match( '/^<\?php\s+exit\s*\(\s*[\'"]Access denied[\'"]\s*\)\s*;\s*__halt_compiler\s*\(\s*\)\s*;/i', $head ) ) {
+			return true;
+		}
+		if ( 'rules.php' !== basename( $path ) || ! preg_match( '/^<\?php\s+if\s*\(\s*!\s*defined\s*\(\s*[\'"]WFWAF_VERSION[\'"]\s*\)\s*\)/i', $head ) ) {
+			return false;
+		}
+		// Integrity and name findings: the rules file is rewritten by Wordfence itself.
+		if ( 0 === $finding->line ) {
+			return ! in_array( $finding->rule_id, self::KEEP, true ) && ! str_starts_with( $finding->rule_id, 'mal.' );
+		}
+		return (bool) preg_match( '/new\s+wfWAFRule|wfWAFRuleComparison|\$this->(rules|failScores|variables|blacklistedParams|whitelistedParams)\b/', $finding->evidence );
+	}
 }

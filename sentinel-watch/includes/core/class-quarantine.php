@@ -304,7 +304,7 @@ final class Quarantine {
 		// A single file must be exactly what the last scan saw. For a whole plugin the administrator
 		// confirmed the folder as a whole, so files the scan skipped (or that changed) go along too.
 		if ( '' === $group_id && ( ! $record || null !== $record->deleted_at || ! hash_equals( (string) $record->sha256, $sha ) ) ) {
-			return self::fail( __( 'The file changed after the last scan. Run a new scan first, so you know what you are moving.', 'sentinel-watch' ) );
+			return self::fail( __( 'Not moved: the file was changed after the last scan (often by the plugin it belongs to, for example a cache or firewall). Start a new scan, check the finding again and then try again.', 'sentinel-watch' ) );
 		}
 		$content = $fs->get_contents( $abs );
 		if ( false === $content || ! hash_equals( $sha, hash( 'sha256', $content ) ) ) {

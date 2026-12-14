@@ -462,4 +462,14 @@ final class Paths {
 	public static function flush(): void {
 		self::$cache = array();
 	}
+
+	/**
+	 * Folder metadata written by macOS or Windows when files are copied (.DS_Store, Thumbs.db,
+	 * desktop.ini). Never code.
+	 *
+	 * @param string $rel Relative path.
+	 */
+	public static function is_os_metadata( string $rel ): bool {
+		return in_array( strtolower( basename( $rel ) ), array( '.ds_store', 'thumbs.db', 'desktop.ini' ), true );
+	}
 }

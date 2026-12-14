@@ -4,7 +4,7 @@ Tags: security, malware, scanner, file integrity, checksums
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.4
+Stable tag: 0.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,13 @@ Yes, with WP-CLI:
 By default the scan history, baseline and review log are kept, so nothing is lost if you reinstall. Enable "Delete all data" in the settings before uninstalling to remove all tables, options and scheduled tasks. The quarantine folder (with the repair backups) is always kept, with a manifest.json that lists the stored files. Deactivating never deletes data.
 
 == Changelog ==
+
+= 0.4.5 =
+* Data files of the Wordfence firewall (wp-content/wflogs/) are no longer reported when they look exactly as Wordfence writes them: the rules file names malware on purpose to block it, and these files change on every rule update. Code added to such a file outside the firewall rules, and look-alike files, are still reported.
+* When moving a file to quarantine fails, you stay on the finding and see the reason in red, instead of landing on the quarantine list without the file.
+* Clearer reason when a file changed after the last scan.
+* Folder metadata from macOS and Windows (.DS_Store, Thumbs.db, desktop.ini) is no longer reported; these files never run.
+* File history: files written by an update are shown as "Changed by update" instead of "Changed", also for Sentinel Watch's own update and for a plugin or theme ZIP uploaded by hand.
 
 = 0.4.4 =
 * Every finding page about a file now starts with "What you can do" and one button that works: "Clean up this .htaccess" for a main .htaccess, "Move file to quarantine" for other files, New salts for wp-config.php. No more quarantine button that then refuses.

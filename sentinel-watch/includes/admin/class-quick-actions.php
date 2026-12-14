@@ -209,14 +209,16 @@ final class Quick_Actions {
 				$failed[] = $item['path'] . ': ' . $result['message'];
 			}
 		}
-		if ( 1 === count( $chosen ) && $moved ) {
-			$message = $result['message'];
+		if ( 1 === count( $chosen ) ) {
+			// One item: its own message, also when it failed (the reason, not a count).
+			$message = (string) $result['message'];
+			$failed  = $moved ? array() : array( '' );
 		} else {
 			/* translators: 1: items moved, 2: items that failed. */
 			$message = sprintf( __( '%1$d taken off the website and kept in quarantine, %2$d failed.', 'sentinel-watch' ), $moved, count( $failed ) );
 		}
-		if ( $failed ) {
-			$message .= ' ' . implode( ' · ', array_slice( $failed, 0, 3 ) );
+		if ( array_filter( $failed ) ) {
+			$message .= ' ' . implode( ' · ', array_slice( array_filter( $failed ), 0, 3 ) );
 		}
 		if ( $held ) {
 			/* translators: %d: number of files. */
@@ -224,8 +226,13 @@ final class Quick_Actions {
 		}
 		Admin::flash( $message, $failed ? 'error' : 'success' );
 		$back = wp_get_referer();
-		// From a finding or a bulk selection the file is gone from that page: show the quarantine list.
-		wp_safe_redirect( $back && ! str_contains( $back, 'finding=' ) && ! str_contains( $back, 'bulk=' ) ? $back : Admin::url( Admin::PAGE_QUAR ) );
+		// Failed from a finding: stay on that finding, so the reason is shown where the button was.
+		// Moved from a finding or a bulk selection: the file is gone from that page, show the quarantine list.
+		if ( $failed && $back && str_contains( $back, 'finding=' ) && ! $moved ) {
+			wp_safe_redirect( $back );
+		} else {
+			wp_safe_redirect( $back && ! str_contains( $back, 'finding=' ) && ! str_contains( $back, 'bulk=' ) ? $back : Admin::url( Admin::PAGE_QUAR ) );
+		}
 		exit;
 	}
 

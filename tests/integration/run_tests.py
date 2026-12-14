@@ -952,6 +952,81 @@ def t46_own_host_redirect_not_flagged():
     return ok, f'redirect findings on lines {redirects} (only line 9, the other domain, expected); all findings={got}; own redirects kept when cleaning={len(kept)}/4; other domain dropped={"sntw-other-domain" not in plan}'
 
 
+WF_RULES = (
+    "<?php\nif (!defined('WFWAF_VERSION')) {\n\texit('Access denied');\n}\n/*\n\tThis file is generated automatically. Any changes made will be lost.\n*/\n\n"
+    "$this->failScores['xss'] = 100;\n"
+    "$this->rules[1] = wfWAFRule::create($this, 1, NULL, 'rce', '100', 'Inert test rule', 0, 'block', new wfWAFRuleComparisonGroup("
+    "new wfWAFRuleComparison($this, 'match', '#eval\\s*\\(\\s*base64_decode\\s*\\(#i', array(wfWAFRuleComparisonSubject::create($this, 'request.body', array()))), "
+    "new wfWAFRuleLogicalOperator('OR'), new wfWAFRuleComparison($this, 'match', '#^anonymousfox#i', array(wfWAFRuleComparisonSubject::create($this, array('request.headers', 'Referer'), array())))));\n"
+)
+
+
+def t47_wordfence_firewall_data():
+    """Wordfence firewall data files (wflogs) as Wordfence writes them are not reported; added code and look-alikes are."""
+    import tempfile
+    attack = "eval( base64_decode( $_POST['sntw_fixture'] ?? '' ) );\n"
+    files = {
+        'wp-content/wflogs/rules.php': WF_RULES,
+        'wp-content/wflogs/config.php': "<?php exit('Access denied'); __halt_compiler(); ?>\n" + attack,
+        'wp-content/wflogs/attack-data.php': "<?php\nreturn; // Inert fixture.\n" + attack,
+        'wp-content/sntw-wfcopy/rules.php': WF_RULES,
+        'wp-content/wflogs/ips.php': WF_RULES + attack,
+    }
+    for rel, text in files.items():
+        with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+            fh.write(text)
+        put(fh.name, rel)
+        os.unlink(fh.name)
+    rules_path = 'wp-content/wflogs/rules.php'
+    with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+        fh.write(WF_RULES + attack)
+    scan()
+    got = {}
+    for f in findings('active'):
+        if f['path'] in files:
+            got.setdefault(f['path'], []).append((f['rule'], int(f.get('line') or 0)))
+    # Code added to the generated rules file is still reported (only firewall-rule lines are dropped).
+    put(fh.name, rules_path)
+    os.unlink(fh.name)
+    scan()
+    added = [(f['rule'], int(f.get('line') or 0)) for f in findings('active') if f['path'] == rules_path]
+    dexec(f'rm -rf {WEB}/wp-content/wflogs {WEB}/wp-content/sntw-wfcopy', user='root')
+    scan()
+    ok = (not got.get('wp-content/wflogs/rules.php') and not got.get('wp-content/wflogs/config.php')
+          and bool(got.get('wp-content/wflogs/attack-data.php')) and bool(got.get('wp-content/sntw-wfcopy/rules.php'))
+          and any(l == 11 for _, l in added) and not any(l in (9, 10) for _, l in added))
+    return ok, (f'Wordfence rules.php={got.get("wp-content/wflogs/rules.php", [])}; config (halt_compiler)={got.get("wp-content/wflogs/config.php", [])}; '
+                f'wflogs file without Wordfence header={got.get("wp-content/wflogs/attack-data.php", [])}; same rules outside wflogs={got.get("wp-content/sntw-wfcopy/rules.php", [])}; '
+                f'rules.php with code added on line 11={added}')
+
+
+def t48_metadata_and_updates():
+    """.DS_Store and friends are no findings; a change written by a recorded update (also our own) is "changed by update"."""
+    import tempfile
+    for rel in ('wp-includes/sntw-meta/.DS_Store', 'wp-content/plugins/akismet/.DS_Store', 'wp-content/uploads/Thumbs.db', '.DS_Store'):
+        dexec(f'mkdir -p "$(dirname {WEB}/{rel})" && printf "\\0\\0\\0\\1Bud1" > {WEB}/{rel} && chown www-data:www-data {WEB}/{rel}', user='root')
+    lib = 'wp-content/plugins/sntw-upd/sntw-upd.php'
+    with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+        fh.write("<?php\n/* Plugin Name: Sntw update fixture */\n$sntw_fixture = 1;\n")
+    put(fh.name, lib)
+    scan()
+    meta = [(f['rule'], f['path']) for f in findings('active') if f['path'].lower().endswith(('.ds_store', 'thumbs.db'))]
+    # Changed without an update, then changed right after a recorded update.
+    append(lib, "// edit one\n")
+    scan()
+    append(lib, "// edit two\n")
+    wp('eval', '\\NalO\\SentinelWatch\\Core\\Updates_Tracker::mark( "plugin:sntw-upd" );')
+    scan()
+    events = wp('eval', 'global $wpdb; echo wp_json_encode( $wpdb->get_col( $wpdb->prepare( "SELECT event FROM " . \\NalO\\SentinelWatch\\Storage\\Schema::table( "file_events" ) . " WHERE path = %s AND event IN (\'modified\',\'updated\') ORDER BY id", "' + lib + '" ) ) );').stdout
+    # Our own update (also a ZIP uploaded by hand) is recorded once per new version.
+    own = wp('eval', 'update_option( "sntw_code_version", "0.0.1" ); delete_option( \\NalO\\SentinelWatch\\Core\\Updates_Tracker::OPTION ); \\NalO\\SentinelWatch\\Core\\Scan_Runner::after_update(); echo wp_json_encode( array_keys( \\NalO\\SentinelWatch\\Core\\Updates_Tracker::all() ) );').stdout
+    dexec(f'rm -rf {WEB}/wp-includes/sntw-meta {WEB}/wp-content/plugins/akismet/.DS_Store {WEB}/wp-content/uploads/Thumbs.db {WEB}/.DS_Store {WEB}/wp-content/plugins/sntw-upd', user='root')
+    scan()
+    ev = json.loads(events or '[]')
+    ok = not meta and ev == ['modified', 'updated'] and 'plugin:sentinel-watch' in json.loads(own or '[]')
+    return ok, f'findings on .DS_Store/Thumbs.db={meta}; history events (edit, edit after update)={ev}; recorded after own update={own}'
+
+
 def t30_updater_fake_github():
     sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'updater-check.php'), f'{CT}:/tmp/updater-check.php'])
     out = wp('eval-file', '/tmp/updater-check.php').stdout
@@ -1224,6 +1299,8 @@ def main():
         (44, 'Nested copy: weight by reachability and age, counted once in the score, its wp.org plugins verified', t44_nested_weight_and_score),
         (45, 'Main .htaccess with suspicious lines: cleaned, not a skipped quarantine file', t45_htaccess_cleaned_not_quarantined),
         (46, 'Redirects to the own site name (http to https, www) are not flagged; another domain is', t46_own_host_redirect_not_flagged),
+        (47, 'Wordfence firewall data files are not reported; added code and look-alikes are', t47_wordfence_firewall_data),
+        (48, '.DS_Store and similar are no findings; changes by a recorded update (also our own) are labelled as update', t48_metadata_and_updates),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

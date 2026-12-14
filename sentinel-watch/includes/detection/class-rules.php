@@ -20,7 +20,7 @@ final class Rules {
 	/**
 	 * Bump when detection logic changes, so unchanged files are analyzed again.
 	 */
-	public const VERSION = '0.4.3';
+	public const VERSION = '0.4.5';
 
 	/**
 	 * Cached catalog.

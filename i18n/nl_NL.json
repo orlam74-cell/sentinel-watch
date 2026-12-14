@@ -702,7 +702,6 @@
  "Links are not quarantined.": "Links worden niet in quarantaine geplaatst.",
  "The file no longer exists.": "Het bestand bestaat niet meer.",
  "The file is too large to quarantine (more than 32 MB).": "Het bestand is te groot voor quarantaine (meer dan 32 MB).",
- "The file changed after the last scan. Run a new scan first, so you know what you are moving.": "Het bestand is veranderd sinds de laatste scan. Scan eerst opnieuw, zodat je weet wat je verplaatst.",
  "The file could not be read completely. Nothing was changed.": "Het bestand kon niet volledig worden gelezen. Er is niets gewijzigd.",
  "The quarantine copy could not be written. Nothing was changed.": "De quarantainekopie kon niet worden geschreven. Er is niets gewijzigd.",
  "The quarantine copy did not match the original. Nothing was changed.": "De quarantainekopie kwam niet overeen met het origineel. Er is niets gewijzigd.",
@@ -1159,5 +1158,6 @@
  "Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious. Being here alone is not proof: suspicious code inside is reported separately.": "Hostingpartijen en sommige plugins gebruiken deze plek gewoon. Malware zit hier ook graag, omdat het altijd geladen wordt en makkelijk over het hoofd wordt gezien. Een bestand zonder pluginnaam is verdachter. Alleen hier staan is geen bewijs: verdachte code erin wordt apart gemeld.",
  "The suspicious lines were removed from %1$s. Kept: the WordPress rules and %2$s. A backup was kept under Sentinel Watch > Repair > Backups.": "De verdachte regels zijn uit %1$s gehaald. Behouden: de regels van WordPress en %2$s. Een back-up staat onder Sentinel Watch > Herstel > Back-ups.",
  "the redirect to your own site (https/www)": "de doorsturing naar je eigen site (https/www)",
- "(your own redirect from http to https or www, found outside a block; kept so the site stays on https)": "(je eigen doorsturing van http naar https of www, buiten een blok gevonden; blijft staan zodat de site op https blijft)"
+ "(your own redirect from http to https or www, found outside a block; kept so the site stays on https)": "(je eigen doorsturing van http naar https of www, buiten een blok gevonden; blijft staan zodat de site op https blijft)",
+ "Not moved: the file was changed after the last scan (often by the plugin it belongs to, for example a cache or firewall). Start a new scan, check the finding again and then try again.": "Niet verplaatst: het bestand is na de laatste scan veranderd (vaak door de plugin waar het bij hoort, bijvoorbeeld een cache of firewall). Start een nieuwe scan, bekijk de bevinding opnieuw en probeer het dan nog eens."
 }

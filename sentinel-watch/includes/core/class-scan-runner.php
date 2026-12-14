@@ -721,7 +721,10 @@ final class Scan_Runner {
 				);
 			}
 			if ( $changed ) {
-				$event = File_Context::CHECKSUM_MATCH === $cs_status ? Events_Repo::UPDATED : Events_Repo::MODIFIED;
+				// Confirmed by official checksums, or written by a recorded update of its plugin, theme
+				// or WordPress (also Sentinel Watch itself): a change by update, not an unexplained one.
+				$by_update = File_Context::CHECKSUM_MATCH === $cs_status || ( ! Paths::is_critical( $rel ) && Updates_Tracker::explains_change( $origin, $mtime ) );
+				$event     = $by_update ? Events_Repo::UPDATED : Events_Repo::MODIFIED;
 				Events_Repo::add(
 					$this->scan_id,
 					$file_id,
@@ -836,6 +839,15 @@ final class Scan_Runner {
 			// A file that an administrator moved to quarantine is not reported as missing, deleted
 			// or active-but-absent: its findings are listed under "In quarantine".
 			if ( Quarantine::is_quarantined_and_gone( $finding->path ) ) {
+				continue;
+			}
+			// Folder metadata of macOS and Windows (.DS_Store, Thumbs.db, desktop.ini): harmless, the
+			// web server never runs them. Only a malware signature inside would still be reported.
+			if ( Paths::is_os_metadata( $finding->path ) && ! str_starts_with( $finding->rule_id, 'mal.' ) ) {
+				continue;
+			}
+			// Data files of the Wordfence firewall, exactly as Wordfence writes them: not a risk.
+			if ( Host_Files::is_firewall_data( $finding ) ) {
 				continue;
 			}
 			// Known hosting files get their label and a lower severity (never for attack code).
@@ -1199,8 +1211,13 @@ final class Scan_Runner {
 		if ( get_option( 'sntw_code_version' ) === SNTW_VERSION ) {
 			return;
 		}
+		$previous = get_option( 'sntw_code_version' );
 		self::cancel_outdated();
 		Quarantine::migrate_finding_statuses();
+		// Our own files were just replaced by an update (also when the ZIP was uploaded by hand).
+		if ( $previous ) {
+			Updates_Tracker::mark( 'plugin:' . dirname( plugin_basename( SNTW_FILE ) ) );
+		}
 		update_option( 'sntw_code_version', SNTW_VERSION, true );
 	}
 

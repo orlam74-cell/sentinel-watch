@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T09:15:53+00:00\n"
-"Project-Id-Version: Sentinel Watch 0.4.4\n"
+"POT-Creation-Date: 2026-12-14T09:37:50+00:00\n"
+"Project-Id-Version: Sentinel Watch 0.4.5\n"
 "Report-Msgid-Bugs-To: \n"
 "X-Domain: sentinel-watch\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -2161,33 +2161,33 @@ msgid "Must-use plugins and files in the main folder are quarantined one at a ti
 msgstr ""
 
 #: includes/admin/class-quick-actions.php:203
-#: includes/admin/class-quick-actions.php:265
+#: includes/admin/class-quick-actions.php:272
 msgid "One-click action with confirmation."
 msgstr ""
 
 #. translators: 1: items moved, 2: items that failed.
-#: includes/admin/class-quick-actions.php:216
+#: includes/admin/class-quick-actions.php:218
 #, php-format
 msgid "%1$d taken off the website and kept in quarantine, %2$d failed."
 msgstr ""
 
 #. translators: %d: number of files.
-#: includes/admin/class-quick-actions.php:223
+#: includes/admin/class-quick-actions.php:225
 #, php-format
 msgid "%d must-use plugin or file in the main folder was left in place: quarantine those one at a time."
 msgid_plural "%d must-use plugins or files in the main folder were left in place: quarantine those one at a time."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-quick-actions.php:254
+#: includes/admin/class-quick-actions.php:261
 msgid "The .htaccess could not be cleaned."
 msgstr ""
 
-#: includes/admin/class-quick-actions.php:341
+#: includes/admin/class-quick-actions.php:348
 msgid "Sure?"
 msgstr ""
 
-#: includes/admin/class-quick-actions.php:343
+#: includes/admin/class-quick-actions.php:350
 msgid "Cancel"
 msgstr ""
 
@@ -2488,7 +2488,7 @@ msgid "The file is too large to quarantine (more than 32 MB)."
 msgstr ""
 
 #: includes/core/class-quarantine.php:307
-msgid "The file changed after the last scan. Run a new scan first, so you know what you are moving."
+msgid "Not moved: the file was changed after the last scan (often by the plugin it belongs to, for example a cache or firewall). Start a new scan, check the finding again and then try again."
 msgstr ""
 
 #: includes/core/class-quarantine.php:311
@@ -2862,17 +2862,17 @@ msgstr ""
 msgid "Finished"
 msgstr ""
 
-#: includes/core/class-scan-runner.php:1231
+#: includes/core/class-scan-runner.php:1248
 #: includes/storage/class-component-report.php:133
 msgid "Official checksums are switched off in the settings."
 msgstr ""
 
-#: includes/core/class-scan-runner.php:1233
+#: includes/core/class-scan-runner.php:1250
 msgid "The WordPress.org checksum service could not be reached; files were only compared with the baseline."
 msgstr ""
 
 #. translators: %d: number of plugins.
-#: includes/core/class-scan-runner.php:1236
+#: includes/core/class-scan-runner.php:1253
 #, php-format
 msgid "Checksums for %d plugin could not be fetched."
 msgid_plural "Checksums for %d plugins could not be fetched."
@@ -2880,7 +2880,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files.
-#: includes/core/class-scan-runner.php:1239
+#: includes/core/class-scan-runner.php:1256
 #, php-format
 msgid "%d file was skipped because it is larger than the size limit."
 msgid_plural "%d files were skipped because they are larger than the size limit."
@@ -2888,7 +2888,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files.
-#: includes/core/class-scan-runner.php:1242
+#: includes/core/class-scan-runner.php:1259
 #, php-format
 msgid "%d large file (image, video or archive) was checked for changes but its content was not read."
 msgid_plural "%d large files (images, videos or archives) were checked for changes but their content was not read."
@@ -2896,19 +2896,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files or folders.
-#: includes/core/class-scan-runner.php:1245
+#: includes/core/class-scan-runner.php:1262
 #, php-format
 msgid "%d file or folder could not be read."
 msgid_plural "%d files or folders could not be read."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/core/class-scan-runner.php:1247
+#: includes/core/class-scan-runner.php:1264
 msgid "Sentinel Watch was updated while this scan was running, so it was stopped. A new scan uses the new version from the start."
 msgstr ""
 
 #. translators: %s: module name.
-#: includes/core/class-scan-runner.php:1250
+#: includes/core/class-scan-runner.php:1267
 #, php-format
 msgid "The module \"%s\" failed during this scan."
 msgstr ""
