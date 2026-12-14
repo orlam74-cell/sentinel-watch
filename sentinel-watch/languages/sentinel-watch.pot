@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T09:37:50+00:00\n"
-"Project-Id-Version: Sentinel Watch 0.4.5\n"
+"POT-Creation-Date: 2026-12-14T13:46:25+00:00\n"
+"Project-Id-Version: Sentinel Watch 0.4.6\n"
 "Report-Msgid-Bugs-To: \n"
 "X-Domain: sentinel-watch\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -3110,7 +3110,7 @@ msgid "The code runs a fixed operating system command. This is usually harmless 
 msgstr ""
 
 #: includes/detection/class-rules.php:164
-#: includes/detection/class-rules.php:741
+#: includes/detection/class-rules.php:749
 msgid "Low."
 msgstr ""
 
@@ -4014,418 +4014,438 @@ msgid "Update the plugin or report the issue to its developer."
 msgstr ""
 
 #: includes/detection/class-rules.php:580
-msgid "Public REST endpoints added by plugins"
+msgid "Public login route of a security plugin"
 msgstr ""
 
 #: includes/detection/class-rules.php:581
-msgid "These routes were added by plugins or the theme and are explicitly open to everyone. Often that is intended (forms, search)."
+msgid "A security plugin registered a REST route for its login steps without an access check. That is on purpose: at that step the visitor is not logged in yet."
 msgstr ""
 
 #: includes/detection/class-rules.php:582
-msgid "Low; worth knowing what is public."
+msgid "Low for this version. Older versions of some plugins had a flaw in exactly such a route."
 msgstr ""
 
 #: includes/detection/class-rules.php:583
-msgid "Review the list and check that each endpoint should be public."
+msgid "Keep the plugin up to date; the details show the installed version."
 msgstr ""
 
 #: includes/detection/class-rules.php:584
-msgid "No action needed if they are expected."
+msgid "No action needed while the plugin is up to date."
+msgstr ""
+
+#: includes/detection/class-rules.php:588
+msgid "Public REST endpoints added by plugins"
+msgstr ""
+
+#: includes/detection/class-rules.php:589
+msgid "These routes were added by plugins or the theme and are explicitly open to everyone. Often that is intended (forms, search)."
 msgstr ""
 
 #: includes/detection/class-rules.php:590
-msgid "WordPress core file was changed"
+msgid "Low; worth knowing what is public."
 msgstr ""
 
 #: includes/detection/class-rules.php:591
-msgid "This file differs from the official WordPress release for your version. Core files should never be edited."
+msgid "Review the list and check that each endpoint should be public."
 msgstr ""
 
-#: includes/detection/class-rules.php:593
-msgid "Compare the file with the same file from the official download for your WordPress version."
-msgstr ""
-
-#: includes/detection/class-rules.php:594
-msgid "Reinstall WordPress from Dashboard > Updates (\"Re-install version ...\") and run a new scan."
-msgstr ""
-
-#: includes/detection/class-rules.php:597
-msgid "Unknown file in a WordPress core folder"
+#: includes/detection/class-rules.php:592
+msgid "No action needed if they are expected."
 msgstr ""
 
 #: includes/detection/class-rules.php:598
-msgid "wp-admin and wp-includes should only contain official WordPress files. This file is not part of your WordPress version."
+msgid "WordPress core file was changed"
 msgstr ""
 
-#: includes/detection/class-rules.php:600
-msgid "Check the file's name and content. Leftovers from older WordPress versions also show up here."
+#: includes/detection/class-rules.php:599
+msgid "This file differs from the official WordPress release for your version. Core files should never be edited."
 msgstr ""
 
-#: includes/detection/class-rules.php:604
-msgid "WordPress core file is missing"
+#: includes/detection/class-rules.php:601
+msgid "Compare the file with the same file from the official download for your WordPress version."
+msgstr ""
+
+#: includes/detection/class-rules.php:602
+msgid "Reinstall WordPress from Dashboard > Updates (\"Re-install version ...\") and run a new scan."
 msgstr ""
 
 #: includes/detection/class-rules.php:605
-msgid "A file that belongs to your WordPress version is missing."
+msgid "Unknown file in a WordPress core folder"
 msgstr ""
 
 #: includes/detection/class-rules.php:606
-msgid "Parts of WordPress may not work; sometimes hosts remove files on purpose."
-msgstr ""
-
-#: includes/detection/class-rules.php:607
-msgid "Check whether you or your host removed it."
+msgid "wp-admin and wp-includes should only contain official WordPress files. This file is not part of your WordPress version."
 msgstr ""
 
 #: includes/detection/class-rules.php:608
-msgid "Reinstall WordPress from Dashboard > Updates if needed."
+msgid "Check the file's name and content. Leftovers from older WordPress versions also show up here."
 msgstr ""
 
 #: includes/detection/class-rules.php:612
-msgid "Another WordPress installation inside this site"
+msgid "WordPress core file is missing"
 msgstr ""
 
 #: includes/detection/class-rules.php:613
-msgid "A folder contains a complete second WordPress installation. Its files are scanned with their own layout and, when possible, compared with the official checksums for its version. Its findings are grouped under this folder and count as this one finding in the Security Score. The severity is higher when visitors can open the copy or when it runs an older WordPress version."
+msgid "A file that belongs to your WordPress version is missing."
 msgstr ""
 
 #: includes/detection/class-rules.php:614
-msgid "Forgotten copies and old staging sites are rarely updated and are a common way in. A copy with an unfamiliar name can also be placed by an attacker."
+msgid "Parts of WordPress may not work; sometimes hosts remove files on purpose."
 msgstr ""
 
 #: includes/detection/class-rules.php:615
-msgid "Check whether you know this folder and whether it is still needed."
+msgid "Check whether you or your host removed it."
 msgstr ""
 
 #: includes/detection/class-rules.php:616
-msgid "Remove copies you no longer use (after a backup), or keep them updated and protected with a password."
-msgstr ""
-
-#: includes/detection/class-rules.php:619
-msgid "Official checksums not used"
+msgid "Reinstall WordPress from Dashboard > Updates if needed."
 msgstr ""
 
 #: includes/detection/class-rules.php:620
-msgid "The official WordPress.org checksums were not available for this scan (switched off in the settings or the service could not be reached). Files were only compared with your own baseline."
+msgid "Another WordPress installation inside this site"
 msgstr ""
 
 #: includes/detection/class-rules.php:621
-msgid "Changed core or plugin files may only be noticed as a change since the baseline."
+msgid "A folder contains a complete second WordPress installation. Its files are scanned with their own layout and, when possible, compared with the official checksums for its version. Its findings are grouped under this folder and count as this one finding in the Security Score. The severity is higher when visitors can open the copy or when it runs an older WordPress version."
 msgstr ""
 
 #: includes/detection/class-rules.php:622
-msgid "Check the setting \"Fetch checksums from WordPress.org\" and the server's internet access."
+msgid "Forgotten copies and old staging sites are rarely updated and are a common way in. A copy with an unfamiliar name can also be placed by an attacker."
 msgstr ""
 
 #: includes/detection/class-rules.php:623
-msgid "Turn the setting on, or accept that only the baseline is used."
+msgid "Check whether you know this folder and whether it is still needed."
+msgstr ""
+
+#: includes/detection/class-rules.php:624
+msgid "Remove copies you no longer use (after a backup), or keep them updated and protected with a password."
 msgstr ""
 
 #: includes/detection/class-rules.php:627
-msgid "Several warning signs in one plugin or theme"
+msgid "Official checksums not used"
 msgstr ""
 
 #: includes/detection/class-rules.php:628
-msgid "Several signals point to the same plugin or theme: more than one file with suspicious code, PHP files added to a plugin that otherwise matches the official version, or PHP files that changed together while the version stayed the same."
+msgid "The official WordPress.org checksums were not available for this scan (switched off in the settings or the service could not be reached). Files were only compared with your own baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:629
-msgid "One suspicious file can be a false alarm. Several together in one component is a typical sign that the component was tampered with, for example by a backdoor that was placed in more than one file."
+msgid "Changed core or plugin files may only be noticed as a change since the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:630
-msgid "Open Plugins and themes in Sentinel Watch and look at this component: which files differ from the official version and which findings belong to it."
+msgid "Check the setting \"Fetch checksums from WordPress.org\" and the server's internet access."
 msgstr ""
 
 #: includes/detection/class-rules.php:631
-msgid "Do not clean file by file. Reinstall a clean copy of the same version (for WordPress.org plugins: delete and install again, or run wp plugin install <slug> --version=<version> --force). For premium plugins and themes, download a fresh copy from the vendor. Then change all passwords and run a new scan."
-msgstr ""
-
-#: includes/detection/class-rules.php:634
-msgid "Plugin hidden from the plugin list"
+msgid "Turn the setting on, or accept that only the baseline is used."
 msgstr ""
 
 #: includes/detection/class-rules.php:635
-msgid "This plugin is installed, but code on the site removes it from the list under Plugins. You cannot see, deactivate or delete it there."
+msgid "Several warning signs in one plugin or theme"
 msgstr ""
 
 #: includes/detection/class-rules.php:636
-msgid "Malware often hides itself this way. A few legitimate tools (for example white-label or agency plugins) also hide plugins."
+msgid "Several signals point to the same plugin or theme: more than one file with suspicious code, PHP files added to a plugin that otherwise matches the official version, or PHP files that changed together while the version stayed the same."
 msgstr ""
 
 #: includes/detection/class-rules.php:637
-msgid "Check whether you know this plugin and who hides it (look for findings \"Code that hides plugins\")."
+msgid "One suspicious file can be a false alarm. Several together in one component is a typical sign that the component was tampered with, for example by a backdoor that was placed in more than one file."
 msgstr ""
 
 #: includes/detection/class-rules.php:638
-msgid "If you do not know it: move its files to quarantine or delete the folder, then change all passwords."
+msgid "Open Plugins and themes in Sentinel Watch and look at this component: which files differ from the official version and which findings belong to it."
 msgstr ""
 
-#: includes/detection/class-rules.php:641
-msgid "Active plugin that is not in the plugin list"
+#: includes/detection/class-rules.php:639
+msgid "Do not clean file by file. Reinstall a clean copy of the same version (for WordPress.org plugins: delete and install again, or run wp plugin install <slug> --version=<version> --force). For premium plugins and themes, download a fresh copy from the vendor. Then change all passwords and run a new scan."
 msgstr ""
 
 #: includes/detection/class-rules.php:642
-msgid "The database marks this file as an active plugin, but WordPress does not show it under Plugins, because the file has no valid plugin header or no longer exists."
+msgid "Plugin hidden from the plugin list"
 msgstr ""
 
 #: includes/detection/class-rules.php:643
-msgid "An attacker can activate a file this way so that it runs on every page without being visible."
+msgid "This plugin is installed, but code on the site removes it from the list under Plugins. You cannot see, deactivate or delete it there."
 msgstr ""
 
 #: includes/detection/class-rules.php:644
-msgid "Open the file and check whether you know it."
+msgid "Malware often hides itself this way. A few legitimate tools (for example white-label or agency plugins) also hide plugins."
 msgstr ""
 
 #: includes/detection/class-rules.php:645
-msgid "If you do not know it: move it to quarantine. A missing file is removed from the list the next time you open Plugins."
+msgid "Check whether you know this plugin and who hides it (look for findings \"Code that hides plugins\")."
 msgstr ""
 
-#: includes/detection/class-rules.php:648
-msgid "Must-use plugin (always active)"
+#: includes/detection/class-rules.php:646
+msgid "If you do not know it: move its files to quarantine or delete the folder, then change all passwords."
 msgstr ""
 
 #: includes/detection/class-rules.php:649
-msgid "Files in the mu-plugins folder run on every page and cannot be switched off in the dashboard. They only appear under Plugins > Must-Use, not in the normal list."
+msgid "Active plugin that is not in the plugin list"
 msgstr ""
 
 #: includes/detection/class-rules.php:650
-msgid "Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious. Being here alone is not proof: suspicious code inside is reported separately."
+msgid "The database marks this file as an active plugin, but WordPress does not show it under Plugins, because the file has no valid plugin header or no longer exists."
 msgstr ""
 
 #: includes/detection/class-rules.php:651
-msgid "Check whether you, your host or a plugin you use placed this file."
+msgid "An attacker can activate a file this way so that it runs on every page without being visible."
 msgstr ""
 
 #: includes/detection/class-rules.php:652
-msgid "Mark it as trusted when you know it. If you do not: move it to quarantine."
+msgid "Open the file and check whether you know it."
+msgstr ""
+
+#: includes/detection/class-rules.php:653
+msgid "If you do not know it: move it to quarantine. A missing file is removed from the list the next time you open Plugins."
 msgstr ""
 
 #: includes/detection/class-rules.php:656
-msgid "Drop-in file in wp-content"
+msgid "Must-use plugin (always active)"
 msgstr ""
 
 #: includes/detection/class-rules.php:657
-msgid "WordPress loads this file by its name, before normal plugins (for example for caching). Drop-ins only appear under Plugins > Drop-ins."
+msgid "Files in the mu-plugins folder run on every page and cannot be switched off in the dashboard. They only appear under Plugins > Must-Use, not in the normal list."
 msgstr ""
 
 #: includes/detection/class-rules.php:658
-msgid "Usually placed by a cache or database plugin. Because it runs early on every page, a changed drop-in is a strong hiding place."
+msgid "Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious. Being here alone is not proof: suspicious code inside is reported separately."
 msgstr ""
 
 #: includes/detection/class-rules.php:659
-msgid "Check which plugin placed it (often a cache plugin)."
+msgid "Check whether you, your host or a plugin you use placed this file."
 msgstr ""
 
 #: includes/detection/class-rules.php:660
-msgid "Mark it as trusted when you know it. If you do not use such a plugin: move it to quarantine."
+msgid "Mark it as trusted when you know it. If you do not: move it to quarantine."
 msgstr ""
 
 #: includes/detection/class-rules.php:664
-msgid "Plugin file differs from the official version"
+msgid "Drop-in file in wp-content"
 msgstr ""
 
 #: includes/detection/class-rules.php:665
-msgid "This file differs from the version published on WordPress.org for the installed plugin version."
+msgid "WordPress loads this file by its name, before normal plugins (for example for caching). Drop-ins only appear under Plugins > Drop-ins."
+msgstr ""
+
+#: includes/detection/class-rules.php:666
+msgid "Usually placed by a cache or database plugin. Because it runs early on every page, a changed drop-in is a strong hiding place."
 msgstr ""
 
 #: includes/detection/class-rules.php:667
-msgid "Check whether someone edited the plugin on purpose."
+msgid "Check which plugin placed it (often a cache plugin)."
 msgstr ""
 
 #: includes/detection/class-rules.php:668
-msgid "Reinstall the plugin from WordPress.org (delete and install again, or update) and run a new scan."
-msgstr ""
-
-#: includes/detection/class-rules.php:671
-msgid "Unknown file inside a WordPress.org plugin"
+msgid "Mark it as trusted when you know it. If you do not use such a plugin: move it to quarantine."
 msgstr ""
 
 #: includes/detection/class-rules.php:672
-msgid "This file is not part of the official release of the plugin. Malware is often dropped into existing plugin folders."
+msgid "Plugin file differs from the official version"
 msgstr ""
 
-#: includes/detection/class-rules.php:674
-msgid "Check whether the plugin creates this file itself (for example a cache or log file)."
+#: includes/detection/class-rules.php:673
+msgid "This file differs from the version published on WordPress.org for the installed plugin version."
 msgstr ""
 
-#: includes/detection/class-rules.php:678
-msgid "WordPress update available"
+#: includes/detection/class-rules.php:675
+msgid "Check whether someone edited the plugin on purpose."
+msgstr ""
+
+#: includes/detection/class-rules.php:676
+msgid "Reinstall the plugin from WordPress.org (delete and install again, or update) and run a new scan."
 msgstr ""
 
 #: includes/detection/class-rules.php:679
-msgid "A newer WordPress version is available. Updates often fix security problems."
+msgid "Unknown file inside a WordPress.org plugin"
 msgstr ""
 
 #: includes/detection/class-rules.php:680
-#: includes/detection/class-rules.php:688
-#: includes/detection/class-rules.php:696
-msgid "Known vulnerabilities in older versions can be abused."
-msgstr ""
-
-#: includes/detection/class-rules.php:681
-msgid "Go to Dashboard > Updates."
+msgid "This file is not part of the official release of the plugin. Malware is often dropped into existing plugin folders."
 msgstr ""
 
 #: includes/detection/class-rules.php:682
-msgid "Make a backup and update WordPress."
+msgid "Check whether the plugin creates this file itself (for example a cache or log file)."
 msgstr ""
 
 #: includes/detection/class-rules.php:686
-msgid "Plugin update available"
+msgid "WordPress update available"
 msgstr ""
 
 #: includes/detection/class-rules.php:687
-msgid "A newer version of this plugin is available. Plugin updates often fix security problems."
+msgid "A newer WordPress version is available. Updates often fix security problems."
+msgstr ""
+
+#: includes/detection/class-rules.php:688
+#: includes/detection/class-rules.php:696
+#: includes/detection/class-rules.php:704
+msgid "Known vulnerabilities in older versions can be abused."
 msgstr ""
 
 #: includes/detection/class-rules.php:689
-msgid "Go to Plugins and look for the update notice."
+msgid "Go to Dashboard > Updates."
 msgstr ""
 
 #: includes/detection/class-rules.php:690
-msgid "Update the plugin."
+msgid "Make a backup and update WordPress."
 msgstr ""
 
 #: includes/detection/class-rules.php:694
-msgid "Theme update available"
+msgid "Plugin update available"
 msgstr ""
 
 #: includes/detection/class-rules.php:695
-msgid "A newer version of this theme is available."
+msgid "A newer version of this plugin is available. Plugin updates often fix security problems."
 msgstr ""
 
 #: includes/detection/class-rules.php:697
-msgid "Go to Appearance > Themes."
+msgid "Go to Plugins and look for the update notice."
 msgstr ""
 
 #: includes/detection/class-rules.php:698
-msgid "Update the theme."
+msgid "Update the plugin."
 msgstr ""
 
-#: includes/detection/class-rules.php:704
-msgid "Critical file changed since the baseline"
+#: includes/detection/class-rules.php:702
+msgid "Theme update available"
+msgstr ""
+
+#: includes/detection/class-rules.php:703
+msgid "A newer version of this theme is available."
 msgstr ""
 
 #: includes/detection/class-rules.php:705
-msgid "A sensitive file (such as wp-config.php, .htaccess or the theme's functions.php) changed after you approved the baseline."
+msgid "Go to Appearance > Themes."
 msgstr ""
 
 #: includes/detection/class-rules.php:706
-msgid "Changes to these files affect the whole site; attackers target them first."
-msgstr ""
-
-#: includes/detection/class-rules.php:707
-msgid "Open File history to see exactly which lines changed."
-msgstr ""
-
-#: includes/detection/class-rules.php:708
-msgid "Mark the change as trusted if you made it; otherwise restore the previous version."
-msgstr ""
-
-#: includes/detection/class-rules.php:711
-msgid "PHP file changed since the baseline"
+msgid "Update the theme."
 msgstr ""
 
 #: includes/detection/class-rules.php:712
-msgid "This PHP file changed after you approved the baseline and there is no official checksum that confirms the change."
+msgid "Critical file changed since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:713
-msgid "Unexpected code changes can be malware."
+msgid "A sensitive file (such as wp-config.php, .htaccess or the theme's functions.php) changed after you approved the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:714
-msgid "Check whether you recently updated or edited the plugin or theme it belongs to."
+msgid "Changes to these files affect the whole site; attackers target them first."
 msgstr ""
 
 #: includes/detection/class-rules.php:715
-msgid "Mark as trusted if the change is expected; otherwise restore the file."
+msgid "Open File history to see exactly which lines changed."
 msgstr ""
 
-#: includes/detection/class-rules.php:718
-msgid "File changed since the baseline"
+#: includes/detection/class-rules.php:716
+msgid "Mark the change as trusted if you made it; otherwise restore the previous version."
 msgstr ""
 
 #: includes/detection/class-rules.php:719
-msgid "This file changed after you approved the baseline."
+msgid "PHP file changed since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:720
-msgid "Low; JavaScript or HTML changes can still inject content."
+msgid "This PHP file changed after you approved the baseline and there is no official checksum that confirms the change."
 msgstr ""
 
 #: includes/detection/class-rules.php:721
-msgid "Check whether the change is expected."
+msgid "Unexpected code changes can be malware."
 msgstr ""
 
 #: includes/detection/class-rules.php:722
-#: includes/detection/class-rules.php:743
-#: includes/detection/class-rules.php:751
-msgid "Mark as trusted if expected."
+msgid "Check whether you recently updated or edited the plugin or theme it belongs to."
 msgstr ""
 
-#: includes/detection/class-rules.php:725
-msgid "Changed during an update (not verified)"
+#: includes/detection/class-rules.php:723
+msgid "Mark as trusted if the change is expected; otherwise restore the file."
 msgstr ""
 
 #: includes/detection/class-rules.php:726
-msgid "This file changed around the time its plugin or theme was updated, but there is no official checksum to confirm the new content (for example a premium plugin)."
+msgid "File changed since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:727
-msgid "Probably the update itself; it cannot be verified automatically."
+msgid "This file changed after you approved the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:728
-msgid "Check that you installed the update from a trusted source."
+msgid "Low; JavaScript or HTML changes can still inject content."
 msgstr ""
 
 #: includes/detection/class-rules.php:729
-msgid "Mark as trusted to accept the new version into the baseline."
+msgid "Check whether the change is expected."
 msgstr ""
 
-#: includes/detection/class-rules.php:732
-msgid "New PHP file since the baseline"
+#: includes/detection/class-rules.php:730
+#: includes/detection/class-rules.php:751
+#: includes/detection/class-rules.php:759
+msgid "Mark as trusted if expected."
 msgstr ""
 
 #: includes/detection/class-rules.php:733
-msgid "A PHP file appeared after you approved the baseline and no official checksum confirms it."
+msgid "Changed during an update (not verified)"
+msgstr ""
+
+#: includes/detection/class-rules.php:734
+msgid "This file changed around the time its plugin or theme was updated, but there is no official checksum to confirm the new content (for example a premium plugin)."
 msgstr ""
 
 #: includes/detection/class-rules.php:735
-msgid "Check whether a plugin or theme update or a new plugin explains the file."
+msgid "Probably the update itself; it cannot be verified automatically."
 msgstr ""
 
 #: includes/detection/class-rules.php:736
-msgid "Mark as trusted if expected; otherwise remove it."
+msgid "Check that you installed the update from a trusted source."
 msgstr ""
 
-#: includes/detection/class-rules.php:739
-msgid "New file since the baseline"
+#: includes/detection/class-rules.php:737
+msgid "Mark as trusted to accept the new version into the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:740
-msgid "A file appeared after you approved the baseline."
+msgid "New PHP file since the baseline"
 msgstr ""
 
-#: includes/detection/class-rules.php:742
-msgid "Check whether it is expected."
+#: includes/detection/class-rules.php:741
+msgid "A PHP file appeared after you approved the baseline and no official checksum confirms it."
+msgstr ""
+
+#: includes/detection/class-rules.php:743
+msgid "Check whether a plugin or theme update or a new plugin explains the file."
+msgstr ""
+
+#: includes/detection/class-rules.php:744
+msgid "Mark as trusted if expected; otherwise remove it."
 msgstr ""
 
 #: includes/detection/class-rules.php:747
-msgid "File removed since the baseline"
+msgid "New file since the baseline"
 msgstr ""
 
 #: includes/detection/class-rules.php:748
-msgid "A file that was in the baseline no longer exists."
-msgstr ""
-
-#: includes/detection/class-rules.php:749
-msgid "Usually an update or cleanup; occasionally an attacker removing security files."
+msgid "A file appeared after you approved the baseline."
 msgstr ""
 
 #: includes/detection/class-rules.php:750
+msgid "Check whether it is expected."
+msgstr ""
+
+#: includes/detection/class-rules.php:755
+msgid "File removed since the baseline"
+msgstr ""
+
+#: includes/detection/class-rules.php:756
+msgid "A file that was in the baseline no longer exists."
+msgstr ""
+
+#: includes/detection/class-rules.php:757
+msgid "Usually an update or cleanup; occasionally an attacker removing security files."
+msgstr ""
+
+#: includes/detection/class-rules.php:758
 msgid "Check whether you removed it or updated the component."
 msgstr ""
 
@@ -4587,6 +4607,18 @@ msgstr ""
 
 #: includes/scanners/class-rest-api-scanner.php:44
 msgid "Public user lists and endpoints that anyone can call without logging in."
+msgstr ""
+
+#. translators: %s: plugin version.
+#: includes/scanners/class-rest-api-scanner.php:175
+#, php-format
+msgid "Really Simple Security %s has a known login bypass in this route (CVE-2024-10924). Update to 9.1.2 or newer now."
+msgstr ""
+
+#. translators: %s: plugin version.
+#: includes/scanners/class-rest-api-scanner.php:181
+#, php-format
+msgid "Two-step login of Really Simple Security %s: open on purpose, because you are not logged in yet at that step. This version is past the fix for CVE-2024-10924."
 msgstr ""
 
 #: includes/storage/class-component-report.php:117

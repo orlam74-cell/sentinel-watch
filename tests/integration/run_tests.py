@@ -953,11 +953,12 @@ def t46_own_host_redirect_not_flagged():
 
 
 WF_RULES = (
-    "<?php\nif (!defined('WFWAF_VERSION')) {\n\texit('Access denied');\n}\n/*\n\tThis file is generated automatically. Any changes made will be lost.\n*/\n\n"
+    # Same layout as Wordfence's waf.php writes it (header, $this-> statements, var_export arrays over several lines).
+    "<?php\nif (!defined('WFWAF_VERSION') || defined('WFWAF_RULES_LOADED')) {\n\texit('Access denied');\n}\n/*\n\tThis file is generated automatically. Any changes made will be lost.\n*/\n\n"
     "$this->failScores['xss'] = 100;\n"
-    "$this->rules[1] = wfWAFRule::create($this, 1, NULL, 'rce', '100', 'Inert test rule', 0, 'block', new wfWAFRuleComparisonGroup("
-    "new wfWAFRuleComparison($this, 'match', '#eval\\s*\\(\\s*base64_decode\\s*\\(#i', array(wfWAFRuleComparisonSubject::create($this, 'request.body', array()))), "
-    "new wfWAFRuleLogicalOperator('OR'), new wfWAFRuleComparison($this, 'match', '#^anonymousfox#i', array(wfWAFRuleComparisonSubject::create($this, array('request.headers', 'Referer'), array())))));\n"
+    "$this->rules[] = wfWAFRule::create($this, 1, NULL, 'rce', '100', 'Inert test rule', 0, 'block', new wfWAFRuleComparisonGroup("
+    "new wfWAFRuleComparison($this, 'match', '#eval\\s*\\(\\s*base64_decode\\s*\\(#i', array(wfWAFRuleComparisonSubject::create($this, 'request.body', array (\n)))), "
+    "new wfWAFRuleLogicalOperator('OR'), new wfWAFRuleComparison($this, 'match',\n'#^anonymousfox#i',\narray(wfWAFRuleComparisonSubject::create($this, array('request.headers', 'Referer'), array (\n))))));\n"
 )
 
 
@@ -994,10 +995,10 @@ def t47_wordfence_firewall_data():
     scan()
     ok = (not got.get('wp-content/wflogs/rules.php') and not got.get('wp-content/wflogs/config.php')
           and bool(got.get('wp-content/wflogs/attack-data.php')) and bool(got.get('wp-content/sntw-wfcopy/rules.php'))
-          and any(l == 11 for _, l in added) and not any(l in (9, 10) for _, l in added))
+          and any(l == 15 for _, l in added) and not any(9 <= l <= 14 for _, l in added))
     return ok, (f'Wordfence rules.php={got.get("wp-content/wflogs/rules.php", [])}; config (halt_compiler)={got.get("wp-content/wflogs/config.php", [])}; '
                 f'wflogs file without Wordfence header={got.get("wp-content/wflogs/attack-data.php", [])}; same rules outside wflogs={got.get("wp-content/sntw-wfcopy/rules.php", [])}; '
-                f'rules.php with code added on line 11={added}')
+                f'rules.php with code added on line 15={added}')
 
 
 def t48_metadata_and_updates():
@@ -1025,6 +1026,32 @@ def t48_metadata_and_updates():
     ev = json.loads(events or '[]')
     ok = not meta and ev == ['modified', 'updated'] and 'plugin:sentinel-watch' in json.loads(own or '[]')
     return ok, f'findings on .DS_Store/Thumbs.db={meta}; history events (edit, edit after update)={ev}; recorded after own update={own}'
+
+
+def t49_security_plugin_login_route():
+    """The two-step login route of Really Simple Security is public on purpose (INFO); a version with CVE-2024-10924 stays HIGH."""
+    import tempfile
+    rel = 'wp-content/plugins/really-simple-ssl/rlrsssl-really-simple-ssl.php'
+    def write(version):
+        with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+            fh.write("<?php\n/*\n * Plugin Name: Really Simple Security (inert test stand-in)\n * Version: " + version + "\n */\n"
+                     "add_action( 'rest_api_init', static function () { register_rest_route( 'really-simple-security/v1', '/two-fa/v2/sntw', array( 'methods' => 'GET', 'callback' => '__return_empty_array' ) ); } );\n")
+        put(fh.name, rel)
+        os.unlink(fh.name)
+    def route_findings():
+        return [(f['rule'], f['severity']) for f in findings('active') if 'really-simple-security' in f['path']]
+    write('9.8.5')
+    wp('plugin', 'activate', 'really-simple-ssl', check=False)
+    scan()
+    safe = route_findings()
+    write('9.1.0')
+    scan()
+    bad = route_findings()
+    wp('plugin', 'deactivate', 'really-simple-ssl', check=False)
+    dexec(f'rm -rf {WEB}/wp-content/plugins/really-simple-ssl', user='root')
+    scan()
+    ok = safe == [('rest.public_by_design', 'INFORMATIONAL')] and bad == [('rest.no_permission_callback', 'HIGH')]
+    return ok, f'version 9.8.5={safe}; version 9.1.0 (CVE-2024-10924)={bad}'
 
 
 def t30_updater_fake_github():
@@ -1301,6 +1328,7 @@ def main():
         (46, 'Redirects to the own site name (http to https, www) are not flagged; another domain is', t46_own_host_redirect_not_flagged),
         (47, 'Wordfence firewall data files are not reported; added code and look-alikes are', t47_wordfence_firewall_data),
         (48, '.DS_Store and similar are no findings; changes by a recorded update (also our own) are labelled as update', t48_metadata_and_updates),
+        (49, 'Two-step login route of Really Simple Security: INFO when up to date, HIGH for the CVE-2024-10924 versions', t49_security_plugin_login_route),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

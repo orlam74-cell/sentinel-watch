@@ -4,7 +4,7 @@ Tags: security, malware, scanner, file integrity, checksums
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.5
+Stable tag: 0.4.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,10 @@ Yes, with WP-CLI:
 By default the scan history, baseline and review log are kept, so nothing is lost if you reinstall. Enable "Delete all data" in the settings before uninstalling to remove all tables, options and scheduled tasks. The quarantine folder (with the repair backups) is always kept, with a manifest.json that lists the stored files. Deactivating never deletes data.
 
 == Changelog ==
+
+= 0.4.6 =
+* The Wordfence firewall rules file is now recognised as Wordfence really writes it (its header also checks WFWAF_RULES_LOADED, and rules run over several lines). Findings of the malware and PHP code scanners on firewall-rule lines are no longer shown; code added elsewhere in the file still is.
+* The two-step login route of Really Simple Security (/really-simple-security/v1/two-fa/…) is open on purpose and is now an informational note when the plugin is past the fix for CVE-2024-10924 (9.1.2 or newer). On the affected versions 9.0.0 to 9.1.1.1 it is HIGH, with the advice to update.
 
 = 0.4.5 =
 * Data files of the Wordfence firewall (wp-content/wflogs/) are no longer reported when they look exactly as Wordfence writes them: the rules file names malware on purpose to block it, and these files change on every rule update. Code added to such a file outside the firewall rules, and look-alike files, are still reported.

@@ -20,7 +20,7 @@ final class Rules {
 	/**
 	 * Bump when detection logic changes, so unchanged files are analyzed again.
 	 */
-	public const VERSION = '0.4.5';
+	public const VERSION = '0.4.6';
 
 	/**
 	 * Cached catalog.
@@ -575,6 +575,14 @@ final class Rules {
 				__( 'Data or actions behind the endpoint may be open to anyone.', 'sentinel-watch' ),
 				__( 'Check which plugin registers the route (its name is in the path) and whether the endpoint should be public.', 'sentinel-watch' ),
 				__( 'Update the plugin or report the issue to its developer.', 'sentinel-watch' )
+			),
+			'rest.public_by_design'       => self::r(
+				__( 'Public login route of a security plugin', 'sentinel-watch' ),
+				__( 'A security plugin registered a REST route for its login steps without an access check. That is on purpose: at that step the visitor is not logged in yet.', 'sentinel-watch' ),
+				__( 'Low for this version. Older versions of some plugins had a flaw in exactly such a route.', 'sentinel-watch' ),
+				__( 'Keep the plugin up to date; the details show the installed version.', 'sentinel-watch' ),
+				__( 'No action needed while the plugin is up to date.', 'sentinel-watch' ),
+				Severity::KIND_INFO
 			),
 			'rest.public_custom_routes'   => self::r(
 				__( 'Public REST endpoints added by plugins', 'sentinel-watch' ),

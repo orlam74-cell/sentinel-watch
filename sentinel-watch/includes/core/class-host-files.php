@@ -300,13 +300,67 @@ final class Host_Files {
 		if ( preg_match( '/^<\?php\s+exit\s*\(\s*[\'"]Access denied[\'"]\s*\)\s*;\s*__halt_compiler\s*\(\s*\)\s*;/i', $head ) ) {
 			return true;
 		}
-		if ( 'rules.php' !== basename( $path ) || ! preg_match( '/^<\?php\s+if\s*\(\s*!\s*defined\s*\(\s*[\'"]WFWAF_VERSION[\'"]\s*\)\s*\)/i', $head ) ) {
+		// Header as Wordfence writes it: a check on the constant WFWAF_VERSION (and WFWAF_RULES_LOADED) that exits.
+		if ( 'rules.php' !== basename( $path ) || ! preg_match( '/^<\?php\s+if\s*\(\s*!\s*defined\s*\(\s*[\'"]WFWAF_VERSION[\'"]\s*\)/i', $head ) || ! str_contains( $head, 'exit(' ) ) {
 			return false;
 		}
 		// Integrity and name findings: the rules file is rewritten by Wordfence itself.
 		if ( 0 === $finding->line ) {
 			return ! in_array( $finding->rule_id, self::KEEP, true ) && ! str_starts_with( $finding->rule_id, 'mal.' );
 		}
-		return (bool) preg_match( '/new\s+wfWAFRule|wfWAFRuleComparison|\$this->(rules|failScores|variables|blacklistedParams|whitelistedParams)\b/', $finding->evidence );
+		return isset( self::waf_rule_lines( $abs )[ $finding->line ] );
+	}
+
+	/**
+	 * Line numbers of the Wordfence rules file that belong to a firewall definition: a
+	 * top-level statement that assigns to $this-> (rules, scores, variables, lists), as
+	 * Wordfence generates it. The file is only tokenised (read as text), never run.
+	 *
+	 * @param string $abs Absolute path.
+	 * @return array<int,bool>
+	 */
+	private static function waf_rule_lines( string $abs ): array {
+		static $cache = array();
+		$key          = $abs . '|' . (int) filemtime( $abs ) . '|' . (int) filesize( $abs );
+		if ( isset( $cache[ $key ] ) ) {
+			return $cache[ $key ];
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- read as text, never executed.
+		$tokens = token_get_all( (string) file_get_contents( $abs ) );
+		$skip   = array( T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_OPEN_TAG, T_CLOSE_TAG, T_INLINE_HTML );
+		$lines  = array();
+		$depth  = 0;
+		$line   = 1;
+		$start  = 0;
+		$waf    = false;
+		$fresh  = true;
+		foreach ( $tokens as $token ) {
+			$text = is_array( $token ) ? $token[1] : $token;
+			if ( $fresh && 0 === $depth && ! ( is_array( $token ) && in_array( $token[0], $skip, true ) ) ) {
+				$start = $line;
+				$waf   = is_array( $token ) && T_VARIABLE === $token[0] && '$this' === $token[1];
+				$fresh = false;
+			}
+			if ( in_array( $text, array( '(', '[', '{' ), true ) || ( is_array( $token ) && in_array( $token[0], array( T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ), true ) ) ) {
+				++$depth;
+			} elseif ( in_array( $text, array( ')', ']', '}' ), true ) ) {
+				$depth = max( 0, $depth - 1 );
+				if ( '}' === $text && 0 === $depth ) {
+					$fresh = true;
+					$waf   = false;
+				}
+			} elseif ( ';' === $text && 0 === $depth ) {
+				if ( $waf ) {
+					for ( $n = $start; $n <= $line; $n++ ) {
+						$lines[ $n ] = true;
+					}
+				}
+				$fresh = true;
+				$waf   = false;
+			}
+			$line += substr_count( $text, "\n" );
+		}
+		$cache = array( $key => $lines );
+		return $lines;
 	}
 }
