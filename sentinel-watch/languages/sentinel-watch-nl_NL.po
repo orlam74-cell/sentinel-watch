@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Sentinel Watch 0.4.3\n"
+"Project-Id-Version: Sentinel Watch 0.4.4\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -59,7 +59,7 @@ msgid "None"
 msgstr "Geen"
 
 #: admin/views/components.php:85 admin/views/components.php:157
-#: admin/views/finding-detail.php:241 includes/admin/class-admin.php:72
+#: admin/views/finding-detail.php:246 includes/admin/class-admin.php:72
 #: includes/scanners/class-components-scanner.php:54
 msgid "Plugins and themes"
 msgstr "Plugins en thema's"
@@ -207,17 +207,17 @@ msgid ""
 msgstr ""
 "Ken je deze plugin niet? Zet hem in quarantaine en wijzig alle wachtwoorden."
 
-#: admin/views/components.php:235 admin/views/finding-detail.php:235
+#: admin/views/components.php:235 admin/views/finding-detail.php:240
 msgid "Move the whole theme to quarantine"
 msgstr "Hele thema in quarantaine zetten"
 
-#: admin/views/components.php:235 admin/views/finding-detail.php:235
+#: admin/views/components.php:235 admin/views/finding-detail.php:240
 msgid "Move the whole plugin to quarantine"
 msgstr "Hele plugin in quarantaine zetten"
 
 #: admin/views/components.php:235 admin/views/dashboard.php:95
-#: admin/views/dashboard.php:97 admin/views/finding-detail.php:183
-#: admin/views/finding-detail.php:235 admin/views/quarantine-bulk.php:212
+#: admin/views/dashboard.php:97 admin/views/finding-detail.php:187
+#: admin/views/finding-detail.php:240 admin/views/quarantine-bulk.php:217
 msgid "Yes, move to quarantine"
 msgstr "Ja, in quarantaine zetten"
 
@@ -366,7 +366,7 @@ msgstr "Thema \"%s\""
 msgid "Plugin \"%s\""
 msgstr "Plugin \"%s\""
 
-#: admin/views/dashboard.php:93 admin/views/quarantine-bulk.php:286
+#: admin/views/dashboard.php:93 admin/views/quarantine-bulk.php:292
 msgid "Clean up"
 msgstr "Opschonen"
 
@@ -374,16 +374,16 @@ msgstr "Opschonen"
 msgid "Yes, clean up"
 msgstr "Ja, opschonen"
 
-#: admin/views/dashboard.php:95 admin/views/quarantine-bulk.php:212
+#: admin/views/dashboard.php:95 admin/views/quarantine-bulk.php:217
 msgid "Move this one to quarantine"
 msgstr "Deze in quarantaine zetten"
 
-#: admin/views/dashboard.php:97 admin/views/quarantine-bulk.php:289
+#: admin/views/dashboard.php:97 admin/views/quarantine-bulk.php:295
 #: admin/views/quarantine-confirm.php:19 admin/views/quarantine-confirm.php:86
 msgid "Move to quarantine"
 msgstr "In quarantaine plaatsen"
 
-#: admin/views/dashboard.php:97 admin/views/finding-detail.php:183
+#: admin/views/dashboard.php:97 admin/views/finding-detail.php:187
 msgid "Move file to quarantine"
 msgstr "Bestand in quarantaine zetten"
 
@@ -523,8 +523,8 @@ msgstr[1] ""
 msgid "All findings have been reviewed."
 msgstr "Alle bevindingen zijn beoordeeld."
 
-#: admin/views/dashboard.php:268 admin/views/finding-detail.php:216
-#: admin/views/quarantine-bulk.php:276 admin/views/quarantine-confirm.php:82
+#: admin/views/dashboard.php:268 admin/views/finding-detail.php:221
+#: admin/views/quarantine-bulk.php:282 admin/views/quarantine-confirm.php:82
 #: admin/views/repair-confirm.php:170 admin/views/repair.php:107
 msgid "Reason (optional, stored in the review log)"
 msgstr "Reden (optioneel, wordt bewaard in het beoordelingslog)"
@@ -803,53 +803,57 @@ msgstr ""
 "Zet dit bestand in quarantaine: de website gebruikt het dan niet meer, er "
 "wordt een gecontroleerde kopie bewaard en je zet het met één klik terug."
 
-#: admin/views/finding-detail.php:186
+#: admin/views/finding-detail.php:185 admin/views/quarantine-bulk.php:215
+msgid "Check and quarantine…"
+msgstr "Bekijken en in quarantaine…"
+
+#: admin/views/finding-detail.php:191
 msgid "Checked it and it is fine? Mark it as trusted below."
 msgstr "Gecontroleerd en in orde? Markeer het hieronder als vertrouwd."
 
-#: admin/views/finding-detail.php:191
+#: admin/views/finding-detail.php:196
 msgid "Review"
 msgstr "Beoordeling"
 
 #. translators: %s: reason.
-#: admin/views/finding-detail.php:196 admin/views/quarantine.php:144
+#: admin/views/finding-detail.php:201 admin/views/quarantine.php:144
 #, php-format
 msgid "Reason: %s"
 msgstr "Reden: %s"
 
-#: admin/views/finding-detail.php:205 admin/views/findings.php:203
+#: admin/views/finding-detail.php:210 admin/views/findings.php:203
 msgid "Applies to"
 msgstr "Geldt voor"
 
-#: admin/views/finding-detail.php:206
+#: admin/views/finding-detail.php:211
 msgid "This finding"
 msgstr "Deze bevinding"
 
-#: admin/views/finding-detail.php:208
+#: admin/views/finding-detail.php:213
 msgid "All findings in this file"
 msgstr "Alle bevindingen in dit bestand"
 
-#: admin/views/finding-detail.php:210
+#: admin/views/finding-detail.php:215
 msgid "All findings in this folder:"
 msgstr "Alle bevindingen in deze map:"
 
-#: admin/views/finding-detail.php:220 admin/views/findings.php:41
+#: admin/views/finding-detail.php:225 admin/views/findings.php:41
 #: admin/views/findings.php:87 admin/views/findings.php:199
 #: includes/admin/class-ui.php:93
 msgid "Trusted"
 msgstr "Vertrouwd"
 
-#: admin/views/finding-detail.php:221 admin/views/findings.php:42
+#: admin/views/finding-detail.php:226 admin/views/findings.php:42
 #: admin/views/findings.php:88 admin/views/findings.php:200
 #: includes/admin/class-ui.php:94
 msgid "Ignored"
 msgstr "Genegeerd"
 
-#: admin/views/finding-detail.php:222 admin/views/findings.php:201
+#: admin/views/finding-detail.php:227 admin/views/findings.php:201
 msgid "Review again"
 msgstr "Opnieuw beoordelen"
 
-#: admin/views/finding-detail.php:225
+#: admin/views/finding-detail.php:230
 msgid ""
 "Trust applies to this exact file version. If the file changes later, it is "
 "reported again."
@@ -857,15 +861,15 @@ msgstr ""
 "Vertrouwen geldt voor precies deze versie van het bestand. Verandert het "
 "bestand later, dan wordt het opnieuw gemeld."
 
-#: admin/views/finding-detail.php:233
+#: admin/views/finding-detail.php:238
 msgid "Take this theme off the website"
 msgstr "Dit thema van de website halen"
 
-#: admin/views/finding-detail.php:233
+#: admin/views/finding-detail.php:238
 msgid "Take this plugin off the website"
 msgstr "Deze plugin van de website halen"
 
-#: admin/views/finding-detail.php:234
+#: admin/views/finding-detail.php:239
 msgid ""
 "Moves the whole folder to quarantine in one step. The website no longer uses"
 " it, and you can put it back with one click."
@@ -873,7 +877,7 @@ msgstr ""
 "Zet de hele map in één stap in quarantaine. De website gebruikt hem daarna "
 "niet meer, en je kunt hem met één klik terugzetten."
 
-#: admin/views/finding-detail.php:242
+#: admin/views/finding-detail.php:247
 msgid ""
 "See the verdict of this component, which files differ from the official "
 "version and the advice for a clean reinstall."
@@ -881,61 +885,61 @@ msgstr ""
 "Bekijk het oordeel over dit onderdeel, welke bestanden afwijken van de "
 "officiële versie en het advies voor een schone herinstallatie."
 
-#: admin/views/finding-detail.php:243 admin/views/quarantine-bulk.php:197
+#: admin/views/finding-detail.php:248 admin/views/quarantine-bulk.php:197
 msgid "Open Plugins and themes"
 msgstr "Plugins en thema's openen"
 
-#: admin/views/finding-detail.php:248 admin/views/history-detail.php:91
+#: admin/views/finding-detail.php:253 admin/views/history-detail.php:91
 msgid "Facts"
 msgstr "Gegevens"
 
-#: admin/views/finding-detail.php:250 admin/views/history-detail.php:102
+#: admin/views/finding-detail.php:255 admin/views/history-detail.php:102
 msgid "First seen"
 msgstr "Eerst gezien"
 
-#: admin/views/finding-detail.php:252
+#: admin/views/finding-detail.php:257
 msgid "Last confirmed"
 msgstr "Laatst bevestigd"
 
-#: admin/views/finding-detail.php:254 includes/admin/class-export.php:35
+#: admin/views/finding-detail.php:259 includes/admin/class-export.php:35
 msgid "Rule"
 msgstr "Regel"
 
-#: admin/views/finding-detail.php:257 admin/views/quarantine-confirm.php:39
+#: admin/views/finding-detail.php:262 admin/views/quarantine-confirm.php:39
 #: admin/views/repair-confirm.php:63
 msgid "File SHA-256"
 msgstr "SHA-256 van het bestand"
 
-#: admin/views/finding-detail.php:261 admin/views/findings.php:43
+#: admin/views/finding-detail.php:266 admin/views/findings.php:43
 #: admin/views/findings.php:90 includes/admin/class-ui.php:95
 msgid "Resolved"
 msgstr "Opgelost"
 
-#: admin/views/finding-detail.php:262
+#: admin/views/finding-detail.php:267
 msgid "No longer detected in a later scan."
 msgstr "Niet meer gevonden in een latere scan."
 
-#: admin/views/finding-detail.php:268
+#: admin/views/finding-detail.php:273
 msgid "Review log"
 msgstr "Beoordelingslog"
 
-#: admin/views/finding-detail.php:273
+#: admin/views/finding-detail.php:278
 msgid "No decisions yet."
 msgstr "Nog geen beslissingen."
 
-#: admin/views/finding-detail.php:278
+#: admin/views/finding-detail.php:283
 msgid "Marked as trusted"
 msgstr "Gemarkeerd als vertrouwd"
 
-#: admin/views/finding-detail.php:279
+#: admin/views/finding-detail.php:284
 msgid "Marked as ignored"
 msgstr "Gemarkeerd als genegeerd"
 
-#: admin/views/finding-detail.php:280
+#: admin/views/finding-detail.php:285
 msgid "Set to review again"
 msgstr "Teruggezet naar opnieuw beoordelen"
 
-#: admin/views/finding-detail.php:287
+#: admin/views/finding-detail.php:292
 msgid "unknown user"
 msgstr "onbekende gebruiker"
 
@@ -1334,7 +1338,7 @@ msgstr ""
 msgid "File"
 msgstr "Bestand"
 
-#: admin/views/quarantine-bulk.php:16 admin/views/quarantine-bulk.php:292
+#: admin/views/quarantine-bulk.php:16 admin/views/quarantine-bulk.php:298
 msgid "Move files to quarantine"
 msgstr "Bestanden in quarantaine plaatsen"
 
@@ -1566,39 +1570,39 @@ msgstr ""
 "hostingpartij. Weet je het zeker? Zet het dan los in quarantaine:"
 
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:217
+#: admin/views/quarantine-bulk.php:223
 #, php-format
 msgid "Whole folder to quarantine (%d file)"
 msgid_plural "Whole folder to quarantine (%d files)"
 msgstr[0] "Hele map naar quarantaine (%d bestand)"
 msgstr[1] "Hele map naar quarantaine (%d bestanden)"
 
-#: admin/views/quarantine-bulk.php:222
+#: admin/views/quarantine-bulk.php:228
 msgid "Skipped unless ticked: matches the official checksum"
 msgstr ""
 "Overgeslagen tenzij aangevinkt: komt overeen met de officiële checksum"
 
-#: admin/views/quarantine-bulk.php:224
+#: admin/views/quarantine-bulk.php:230
 msgid "Moved to quarantine"
 msgstr "In quarantaine geplaatst"
 
 #. translators: %d: number of files not shown.
-#: admin/views/quarantine-bulk.php:237
+#: admin/views/quarantine-bulk.php:243
 #, php-format
 msgid "And %d more files."
 msgstr "En nog %d bestanden."
 
-#: admin/views/quarantine-bulk.php:245
+#: admin/views/quarantine-bulk.php:251
 msgid "Confirm"
 msgstr "Bevestigen"
 
 #. translators: %s: plugin or theme.
-#: admin/views/quarantine-bulk.php:263
+#: admin/views/quarantine-bulk.php:269
 #, php-format
 msgid "Also include the files without findings of %s…"
 msgstr "Ook de bestanden zonder bevindingen van %s meenemen…"
 
-#: admin/views/quarantine-bulk.php:280
+#: admin/views/quarantine-bulk.php:286
 msgid ""
 "Also quarantine the files that match the official checksums (not "
 "recommended)."
@@ -1606,15 +1610,15 @@ msgstr ""
 "Ook de bestanden die overeenkomen met de officiële checksums in quarantaine "
 "plaatsen (niet aanbevolen)."
 
-#: admin/views/quarantine-bulk.php:285
+#: admin/views/quarantine-bulk.php:291
 msgid "Yes, remove the suspicious lines (a backup is made first)."
 msgstr "Ja, haal de verdachte regels weg (er wordt eerst een backup gemaakt)."
 
-#: admin/views/quarantine-bulk.php:288
+#: admin/views/quarantine-bulk.php:294
 msgid "Yes, take this off the website and keep it in quarantine."
 msgstr "Ja, haal dit van de website en bewaar het in quarantaine."
 
-#: admin/views/quarantine-bulk.php:291
+#: admin/views/quarantine-bulk.php:297
 msgid ""
 "I understand that these files are removed from the website and kept in "
 "quarantine."
