@@ -20,7 +20,7 @@ final class Rules {
 	/**
 	 * Bump when detection logic changes, so unchanged files are analyzed again.
 	 */
-	public const VERSION = '0.4.2';
+	public const VERSION = '0.4.3';
 
 	/**
 	 * Cached catalog.
@@ -647,7 +647,7 @@ final class Rules {
 			'plugin.mu_plugin'            => self::r(
 				__( 'Must-use plugin (always active)', 'sentinel-watch' ),
 				__( 'Files in the mu-plugins folder run on every page and cannot be switched off in the dashboard. They only appear under Plugins > Must-Use, not in the normal list.', 'sentinel-watch' ),
-				__( 'Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious.', 'sentinel-watch' ),
+				__( 'Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious. Being here alone is not proof: suspicious code inside is reported separately.', 'sentinel-watch' ),
 				__( 'Check whether you, your host or a plugin you use placed this file.', 'sentinel-watch' ),
 				__( 'Mark it as trusted when you know it. If you do not: move it to quarantine.', 'sentinel-watch' ),
 				Severity::KIND_INFO

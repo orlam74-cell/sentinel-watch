@@ -536,8 +536,8 @@ def t27_plugin_list_cases():
     want = {
         ('plugin.hidden_by_filter', 'wp-content/plugins/demo-hidden/demo-hidden.php'): 'HIGH',
         ('plugin.active_unlisted', 'wp-content/plugins/demo-ghost/demo-ghost.php'): 'HIGH',
-        ('plugin.mu_plugin', 'wp-content/mu-plugins/demo-host-helper.php'): 'MEDIUM',
-        ('plugin.mu_plugin', 'wp-content/mu-plugins/zz-sntw-list-filter.php'): 'HIGH',
+        ('plugin.mu_plugin', 'wp-content/mu-plugins/demo-host-helper.php'): 'LOW',
+        ('plugin.mu_plugin', 'wp-content/mu-plugins/zz-sntw-list-filter.php'): 'MEDIUM',
         ('php.hides_plugins', 'wp-content/mu-plugins/zz-sntw-list-filter.php'): 'HIGH',
         ('plugin.dropin', 'wp-content/db-error.php'): 'LOW',
     }
@@ -923,6 +923,35 @@ def t45_htaccess_cleaned_not_quarantined():
     return ok, f'recommended keys={[k for k in recs if "htaccess" in k or k.startswith("h:")]}; repair kinds={kinds}; refusal text={refusal[:70]!r}'
 
 
+def t46_own_host_redirect_not_flagged():
+    """http -> https and www redirects to the site's own name are normal; a real other domain still is flagged."""
+    lines = [
+        'RewriteEngine On',
+        'RewriteCond %{HTTPS} off',
+        'RewriteRule ^(.*) https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]',
+        'RewriteCond %{HTTP_HOST} !^www\\. [NC]',
+        'RewriteRule ^(.*)$ https://www.%{HTTP_HOST}/$1 [L,R=301]',
+        'RewriteCond %{HTTP_HOST} ^www\\.(.*)$ [NC]',
+        'RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]',
+        'RewriteRule ^old$ https://%{SERVER_NAME}/new [L,R=301]',
+        'RewriteRule ^go$ https://sntw-other-domain.example/landing [L,R=302]',
+    ]
+    import tempfile
+    with tempfile.NamedTemporaryFile('w', suffix='.htaccess', delete=False) as fh:
+        fh.write('\n'.join(lines) + '\n')
+    put(fh.name, 'wp-content/sntw-redir/.htaccess')
+    os.unlink(fh.name)
+    scan()
+    got = [(f['rule'], int(f.get('line') or 0)) for f in findings('open') if f['path'] == 'wp-content/sntw-redir/.htaccess']
+    # Cleaning keeps the own-site redirects (as a marked block) and drops the other domain.
+    plan = wp('eval', '$c = file_get_contents( WP_CONTENT_DIR . "/sntw-redir/.htaccess" ); echo \\NalO\\SentinelWatch\\Core\\Repair::htaccess_plan( $c, "", null, array( 9 ) )["new"];').stdout
+    dexec(f'rm -rf {WEB}/wp-content/sntw-redir', user='root')
+    redirects = sorted(l for r, l in got if r == 'ht.external_redirect')
+    kept = [l for l in lines if l.startswith('RewriteRule') and l in plan]
+    ok = redirects == [9] and len(kept) == 4 and 'sntw-other-domain' not in plan and '# BEGIN Redirect to own site' in plan
+    return ok, f'redirect findings on lines {redirects} (only line 9, the other domain, expected); all findings={got}; own redirects kept when cleaning={len(kept)}/4; other domain dropped={"sntw-other-domain" not in plan}'
+
+
 def t30_updater_fake_github():
     sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'updater-check.php'), f'{CT}:/tmp/updater-check.php'])
     out = wp('eval-file', '/tmp/updater-check.php').stdout
@@ -1194,6 +1223,7 @@ def main():
         (43, 'Large image is a note, large script makes the scan incomplete', t43_large_files),
         (44, 'Nested copy: weight by reachability and age, counted once in the score, its wp.org plugins verified', t44_nested_weight_and_score),
         (45, 'Main .htaccess with suspicious lines: cleaned, not a skipped quarantine file', t45_htaccess_cleaned_not_quarantined),
+        (46, 'Redirects to the own site name (http to https, www) are not flagged; another domain is', t46_own_host_redirect_not_flagged),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

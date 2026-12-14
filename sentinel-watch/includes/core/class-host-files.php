@@ -249,4 +249,25 @@ final class Host_Files {
 		}
 		return '';
 	}
+
+	/**
+	 * Note on the finding page for a file that is only quarantined on its own: what it
+	 * probably is and what to check first. '' for other files.
+	 *
+	 * @param string $rel Relative path.
+	 */
+	public static function single_note( string $rel ): string {
+		$known = self::recognise( $rel );
+		if ( $known ) {
+			/* translators: %s: hosting provider. */
+			return sprintf( __( 'This looks like a file from your host (%s). Only move it if you are sure; if something stops working, put it back.', 'sentinel-watch' ), $known['host'] );
+		}
+		switch ( self::place_of( $rel ) ) {
+			case 'mu':
+				return __( 'This is a must-use plugin: it always runs. These often come from your host or theme. Not sure? Ask your host first; if something stops working, put it back.', 'sentinel-watch' );
+			case 'root':
+				return __( 'This file is in the main WordPress folder. These often come from your host. Not sure? Ask your host first; if something stops working, put it back.', 'sentinel-watch' );
+		}
+		return '';
+	}
 }

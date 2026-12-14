@@ -27,8 +27,9 @@ const fs = require('node:fs');
   const card = page.locator('#sntw-actions');
   const muItem = card.locator('.sntw-action-list li', { hasText: 'zz-bad-mu.php' });
   const rootItem = card.locator('.sntw-action-list li', { hasText: 'sntw-bad-root.php' });
-  step('Must-use plugin listed with "Bekijken en in quarantaine…"', await muItem.locator('a.button', { hasText: /Bekijken en in quarantaine/ }).count() === 1);
-  step('Root file listed with "Bekijken en in quarantaine…"', await rootItem.locator('a.button', { hasText: /Bekijken en in quarantaine/ }).count() === 1);
+  // 0.4.3: their own working button (one at a time), not a link to another screen.
+  step('Must-use plugin listed with its own quarantine button', await muItem.locator('[data-sntw-quick-start]', { hasText: /Deze in quarantaine zetten/ }).count() === 1);
+  step('Root file listed with its own quarantine button', await rootItem.locator('[data-sntw-quick-start]', { hasText: /Deze in quarantaine zetten/ }).count() === 1);
   const hostListed = await card.locator('.sntw-action-list li', { hasText: /WordPressSecureMode|000-ionos|it-api\.php|automation-by-installatron|appconfig/ }).count();
   step('Known hosting files are not recommended', hostListed === 0, `listed=${hostListed}`);
   const allKeys = await card.locator('form.sntw-quick').first().locator('input[name="items[]"]').evaluateAll(els => els.map(e => e.value));
@@ -58,7 +59,7 @@ const fs = require('node:fs');
   });
   await Promise.all([page.waitForNavigation(), allForm.evaluate(f => f.submit())]);
   const bulk = await page.locator('#wpbody-content').innerText();
-  step('Bulk screen skips must-use plugin and root file', /blijven staan/.test(bulk) && (bulk.match(/Gaat niet mee in een bulkactie/g) || []).length >= 2, (bulk.match(/\d+ must-use[^\n]*/) || [''])[0].slice(0, 200));
+  step('Bulk screen skips must-use plugin and root file', /blijven staan/.test(bulk) && (bulk.match(/Gaat niet mee in (een|deze) bulkactie/g) || []).length >= 2, (bulk.match(/\d+ must-use[^\n]*/) || [''])[0].slice(0, 200));
   step('Bulk screen counts files outside plugins and themes', /hoort|horen .* niet bij een plugin of thema/.test(bulk), (bulk.match(/Daarvan[^\n]*/) || [''])[0]);
   await page.screenshot({ path: `${shots}/h03-bulk.png`, fullPage: true });
 

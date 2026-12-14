@@ -574,8 +574,9 @@ final class Admin {
 				'size'      => is_file( $abs ) ? (int) filesize( $abs ) : 0,
 				'is_dir'    => false,
 				'repair'    => self::repair_kind_for( $path ),
-				// Must-use plugins, files in the main folder and known hosting files: one at a time only.
-				'single'    => \NalO\SentinelWatch\Core\Host_Files::single_only( $path ),
+				// Must-use plugins, files in the main folder and known hosting files: one at a time only
+				// (a selection of just this file is that one time).
+				'single'    => 1 === count( $list ) ? '' : \NalO\SentinelWatch\Core\Host_Files::single_only( $path ),
 			);
 		}
 		return $out;

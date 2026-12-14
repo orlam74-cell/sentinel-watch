@@ -224,7 +224,8 @@ final class Quick_Actions {
 		}
 		Admin::flash( $message, $failed ? 'error' : 'success' );
 		$back = wp_get_referer();
-		wp_safe_redirect( $back && ! str_contains( $back, 'finding=' ) ? $back : Admin::url( Admin::PAGE_QUAR ) );
+		// From a finding or a bulk selection the file is gone from that page: show the quarantine list.
+		wp_safe_redirect( $back && ! str_contains( $back, 'finding=' ) && ! str_contains( $back, 'bulk=' ) ? $back : Admin::url( Admin::PAGE_QUAR ) );
 		exit;
 	}
 

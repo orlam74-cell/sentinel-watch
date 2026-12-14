@@ -109,7 +109,7 @@ final class Plugins_Scanner extends Abstract_Scanner {
 				if ( $this->looks_like_strato( $abs ) ) {
 					$evidence .= "\n" . __( 'The file mentions STRATO: hosting providers often add must-use plugins. Ask your host to confirm.', 'sentinel-watch' );
 				}
-				$out[] = $this->finding( 'plugin.mu_plugin', $named ? Severity::MEDIUM : Severity::HIGH, Paths::relative( $abs ), $evidence, $abs );
+				$out[] = $this->finding( 'plugin.mu_plugin', $named ? Severity::LOW : Severity::MEDIUM, Paths::relative( $abs ), $evidence, $abs );
 			}
 			foreach ( self::DROPINS as $name ) {
 				$abs = $dirs[1] . '/' . $name;

@@ -208,7 +208,14 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 									) . '">' . esc_html( \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS === $sntw_rkind ? __( 'Clean this .htaccess…', 'sentinel-watch' ) : __( 'New salts…', 'sentinel-watch' ) ) . '</a>';
 								}
 							} elseif ( '' !== $sntw_item['single'] ) {
-								echo esc_html( __( 'Skipped:', 'sentinel-watch' ) . ' ' . $sntw_item['single'] );
+								echo esc_html__( 'Not part of this bulk action: these often come from your host. If you are sure, move it on its own:', 'sentinel-watch' ) . ' ';
+								$sntw_host_ids = \NalO\SentinelWatch\Core\Host_Files::recognise( $sntw_item['path'] ) ? \NalO\SentinelWatch\Storage\Findings_Repo::ids_under( $sntw_item['path'], false ) : array();
+								if ( $sntw_host_ids ) {
+									// A known hosting file: the confirmation screen says what stops working without it.
+									echo '<a class="button button-small" href="' . esc_url( \NalO\SentinelWatch\Admin\Admin::url( \NalO\SentinelWatch\Admin\Admin::PAGE_QUAR, array( 'confirm' => $sntw_host_ids[0] ) ) ) . '">' . esc_html__( 'Check and quarantine…', 'sentinel-watch' ) . '</a>';
+								} else {
+									\NalO\SentinelWatch\Admin\Quick_Actions::render_form( array( 'f:' . $sntw_item['path'] ), __( 'Move this one to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), false );
+								}
 							} elseif ( ! empty( $sntw_item['is_dir'] ) ) {
 								echo esc_html(
 									sprintf(

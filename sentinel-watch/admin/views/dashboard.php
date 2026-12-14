@@ -64,7 +64,7 @@ echo Ui::header( __( 'Security dashboard', 'sentinel-watch' ), __( 'Read-only ch
 		$sntw_quick_form( array_column( $sntw_bulk_recs, 'key' ), sprintf( __( 'Move all %d to quarantine', 'sentinel-watch' ), count( $sntw_bulk_recs ) ), __( 'Yes, move all to quarantine', 'sentinel-watch' ), true );
 	}
 	if ( array_filter( $sntw_recs, static fn( $r ) => ! empty( $r['single'] ) ) ) {
-		echo '<p class="sntw-muted">' . esc_html__( 'Must-use plugins and files in the main WordPress folder often come from your host. Check those one at a time.', 'sentinel-watch' ) . '</p>';
+		echo '<p class="sntw-muted">' . esc_html__( 'Must-use plugins and files in the main WordPress folder often come from your host, so they are not part of "all". Move them one at a time with their own button if you are sure.', 'sentinel-watch' ) . '</p>';
 	}
 	?>
 	<ul class="sntw-action-list">
@@ -92,7 +92,7 @@ echo Ui::header( __( 'Security dashboard', 'sentinel-watch' ), __( 'Read-only ch
 				<?php if ( ! empty( $sntw_rec['repair'] ) ) : ?>
 					<?php $sntw_quick_form( array( $sntw_rec['key'] ), __( 'Clean up', 'sentinel-watch' ), __( 'Yes, clean up', 'sentinel-watch' ), false ); ?>
 				<?php elseif ( ! empty( $sntw_rec['single'] ) ) : ?>
-					<a class="button" href="<?php echo esc_url( \NalO\SentinelWatch\Admin\Admin::url( \NalO\SentinelWatch\Admin\Admin::PAGE_QUAR, array( 'confirm' => (int) $sntw_rec['finding'] ) ) ); ?>"><?php esc_html_e( 'Check and quarantine…', 'sentinel-watch' ); ?></a>
+					<?php $sntw_quick_form( array( $sntw_rec['key'] ), __( 'Move this one to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), false ); ?>
 				<?php else : ?>
 					<?php $sntw_quick_form( array( $sntw_rec['key'] ), $sntw_rec['folder'] ? __( 'Move to quarantine', 'sentinel-watch' ) : __( 'Move file to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), false ); ?>
 				<?php endif; ?>

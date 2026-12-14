@@ -110,6 +110,10 @@ By default the scan history, baseline and review log are kept, so nothing is los
 * A main .htaccess with suspicious lines is no longer shown as "skipped" when you quarantine a selection: it gets its own block "Cleaned instead of quarantined" and is cleaned with the same confirmation (backup first). wp-config.php is listed there too, with a link to New salts.
 * Recommended actions on the dashboard include "Clean up" for a main .htaccess with suspicious lines (one click and "Sure?").
 * Clearer text when a file the website needs is not quarantined: its findings are still a risk, and the text says how to fix them.
+* Every finding page about a file now starts with "What you can do" and one button that works: "Clean up this .htaccess" for a main .htaccess, "Move file to quarantine" for other files, New salts for wp-config.php. No more quarantine button that then refuses.
+* Must-use plugins, files in the main folder and known hosting files have their own working quarantine button on the finding page, the dashboard and the bulk screen (they still never go along with "all").
+* A redirect to the site's own name (http to https, adding or removing www, with %{HTTP_HOST}, %{SERVER_NAME} or %1) is no longer reported as a redirect to another domain. Cleaning a .htaccess keeps such a redirect, so the site stays on https.
+* A must-use plugin on its own is reported as LOW (with a plugin name) or MEDIUM (without one) instead of MEDIUM/HIGH; suspicious code inside it is still reported separately.
 
 = 0.4.2 =
 * New on the dashboard: Recommended actions. Suspicious plugins and files are listed in plain language, each with one button and an on-page "Sure?" step, plus "Move all to quarantine".
