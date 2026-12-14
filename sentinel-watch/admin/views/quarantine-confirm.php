@@ -56,10 +56,20 @@ endif;
 		<li><?php esc_html_e( 'Only when the copy is correct, the file is removed from its place.', 'sentinel-watch' ); ?></li>
 		<li><?php esc_html_e( 'The findings of this file are closed. You can restore the file at any time under Sentinel Watch > Quarantine.', 'sentinel-watch' ); ?></li>
 	</ol>
+	<?php if ( ! empty( $sntw['host'] ) ) : ?>
+		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><strong>
+		<?php
+		/* translators: %s: hosting provider. */
+		echo esc_html( sprintf( __( 'This is a known file of your hosting package (%s).', 'sentinel-watch' ), $sntw['host']['host'] ) );
+		?>
+		</strong> <?php echo esc_html( $sntw['host']['effect'] ); ?> <?php esc_html_e( 'Only quarantine it if your host confirms it is not theirs.', 'sentinel-watch' ); ?></span></p>
+	<?php elseif ( '' !== $sntw['single'] ) : ?>
+		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php echo esc_html( 'mu' === \NalO\SentinelWatch\Core\Host_Files::place_of( (string) $sntw_row->path ) ? __( 'This is a must-use plugin: WordPress always loads it. Hosts often place such files (for updates, backups or security). Check that it is not from your host before you quarantine it.', 'sentinel-watch' ) : __( 'This file is in the main WordPress folder. Hosts and installers sometimes place files here. Check that it is not from your host before you quarantine it.', 'sentinel-watch' ) ); ?></span></p>
+	<?php endif; ?>
 	<?php if ( ! empty( $sntw['verified'] ) ) : ?>
 		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'This file matches the official WordPress.org checksum: it is exactly the file that was published. A finding in it is almost always normal code of that plugin. Quarantining it usually breaks the plugin without removing malware.', 'sentinel-watch' ); ?></span></p>
 	<?php endif; ?>
-	<?php if ( $sntw['extension'] ) : ?>
+	<?php if ( $sntw['extension'] && empty( $sntw['host'] ) && '' === $sntw['single'] ) : ?>
 		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'This file belongs to a plugin or theme. That plugin or theme may stop working, or break pages, until you restore the file or reinstall it from a trusted source.', 'sentinel-watch' ); ?></span></p>
 	<?php endif; ?>
 

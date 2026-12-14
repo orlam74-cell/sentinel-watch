@@ -20,7 +20,7 @@ final class Rules {
 	/**
 	 * Bump when detection logic changes, so unchanged files are analyzed again.
 	 */
-	public const VERSION = '0.4.0';
+	public const VERSION = '0.4.6';
 
 	/**
 	 * Cached catalog.
@@ -576,6 +576,14 @@ final class Rules {
 				__( 'Check which plugin registers the route (its name is in the path) and whether the endpoint should be public.', 'sentinel-watch' ),
 				__( 'Update the plugin or report the issue to its developer.', 'sentinel-watch' )
 			),
+			'rest.public_by_design'       => self::r(
+				__( 'Public login route of a security plugin', 'sentinel-watch' ),
+				__( 'A security plugin registered a REST route for its login steps without an access check. That is on purpose: at that step the visitor is not logged in yet.', 'sentinel-watch' ),
+				__( 'Low for this version. Older versions of some plugins had a flaw in exactly such a route.', 'sentinel-watch' ),
+				__( 'Keep the plugin up to date; the details show the installed version.', 'sentinel-watch' ),
+				__( 'No action needed while the plugin is up to date.', 'sentinel-watch' ),
+				Severity::KIND_INFO
+			),
 			'rest.public_custom_routes'   => self::r(
 				__( 'Public REST endpoints added by plugins', 'sentinel-watch' ),
 				__( 'These routes were added by plugins or the theme and are explicitly open to everyone. Often that is intended (forms, search).', 'sentinel-watch' ),
@@ -610,7 +618,7 @@ final class Rules {
 			),
 			'core.nested_install'         => self::r(
 				__( 'Another WordPress installation inside this site', 'sentinel-watch' ),
-				__( 'A folder contains a complete second WordPress installation. Its files are scanned with their own layout and, when possible, compared with the official checksums for its version. Its findings are grouped under this folder.', 'sentinel-watch' ),
+				__( 'A folder contains a complete second WordPress installation. Its files are scanned with their own layout and, when possible, compared with the official checksums for its version. Its findings are grouped under this folder and count as this one finding in the Security Score. The severity is higher when visitors can open the copy or when it runs an older WordPress version.', 'sentinel-watch' ),
 				__( 'Forgotten copies and old staging sites are rarely updated and are a common way in. A copy with an unfamiliar name can also be placed by an attacker.', 'sentinel-watch' ),
 				__( 'Check whether you know this folder and whether it is still needed.', 'sentinel-watch' ),
 				__( 'Remove copies you no longer use (after a backup), or keep them updated and protected with a password.', 'sentinel-watch' )
@@ -647,7 +655,7 @@ final class Rules {
 			'plugin.mu_plugin'            => self::r(
 				__( 'Must-use plugin (always active)', 'sentinel-watch' ),
 				__( 'Files in the mu-plugins folder run on every page and cannot be switched off in the dashboard. They only appear under Plugins > Must-Use, not in the normal list.', 'sentinel-watch' ),
-				__( 'Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious.', 'sentinel-watch' ),
+				__( 'Hosts and some plugins use this legitimately. Malware also likes this place because it is always loaded and easy to overlook. A file without a plugin name is more suspicious. Being here alone is not proof: suspicious code inside is reported separately.', 'sentinel-watch' ),
 				__( 'Check whether you, your host or a plugin you use placed this file.', 'sentinel-watch' ),
 				__( 'Mark it as trusted when you know it. If you do not: move it to quarantine.', 'sentinel-watch' ),
 				Severity::KIND_INFO

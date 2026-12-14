@@ -536,8 +536,8 @@ def t27_plugin_list_cases():
     want = {
         ('plugin.hidden_by_filter', 'wp-content/plugins/demo-hidden/demo-hidden.php'): 'HIGH',
         ('plugin.active_unlisted', 'wp-content/plugins/demo-ghost/demo-ghost.php'): 'HIGH',
-        ('plugin.mu_plugin', 'wp-content/mu-plugins/demo-host-helper.php'): 'MEDIUM',
-        ('plugin.mu_plugin', 'wp-content/mu-plugins/zz-sntw-list-filter.php'): 'HIGH',
+        ('plugin.mu_plugin', 'wp-content/mu-plugins/demo-host-helper.php'): 'LOW',
+        ('plugin.mu_plugin', 'wp-content/mu-plugins/zz-sntw-list-filter.php'): 'MEDIUM',
         ('php.hides_plugins', 'wp-content/mu-plugins/zz-sntw-list-filter.php'): 'HIGH',
         ('plugin.dropin', 'wp-content/db-error.php'): 'LOW',
     }
@@ -774,6 +774,284 @@ def t40_whole_plugin_quarantine():
                 f'files in group={len(group_rows)}; open after rescan={len(open_after)}; in quarantine view={len(in_quar)}; '
                 f'put back exit={back.returncode}, identical={after_hash == before_hash}, active after put back={active_after_restore}; '
                 f'nested copy exit={nested.returncode} gone={nested_gone}; delete exit={dele.returncode}; refusal exit codes={refusals}; log={sorted(set(log))}')
+
+
+def ctx_of(path, rule):
+    code = ('global $wpdb; echo (string) $wpdb->get_var( $wpdb->prepare( "SELECT context FROM {$wpdb->prefix}sntw_findings WHERE path = %s AND rule_id = %s AND resolved_scan_id IS NULL ORDER BY id DESC LIMIT 1", '
+            + json.dumps(path) + ', ' + json.dumps(rule) + ' ) );')
+    out = wp('eval', code).stdout.strip()
+    try:
+        return json.loads(out) if out else {}
+    except ValueError:
+        return {}
+
+
+HOST_FILES = {
+    'wp-content/mu-plugins/000-ionos-wp-template-guard.php':
+        "<?php\n/**\n * Plugin Name: IONOS WP template guard\n * Temporary mitigation for CVE-2026-87902 by IONOS.\n * Remove after updating WordPress and verifying the upstream fix.\n */\n$sntw_fixture = 'inert';\n",
+    'wp-content/mu-plugins/WordPressSecureMode.php':
+        "<?php\n/* Inert test fixture modelled on a host must-use plugin. */\nadd_filter( 'auto_update_core', '__return_true' );\nadd_filter( 'auto_update_plugin', '__return_true' );\nadd_filter( 'auto_update_theme', '__return_true' );\n",
+    'wp-content/mu-plugins/automation-by-installatron.php':
+        "<?php\n/*\nPlugin Name: WordPress Automation by Installatron\nAuthor: Installatron\n*/\nadd_filter( 'auto_update_core', '__return_false' );\n",
+    '.htab12cd34.appconfig.php':
+        "<?php header(\"HTTP/1.0 404\"); exit; ?>\npid=1234567\nversion=7.2\n",
+    'it-api.php':
+        "<?php\n/* inert test fixture: hosting worker, STRATO-apps */\n$k = '-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsntwFixture\n-----END PUBLIC KEY-----';\nchdir( '/home/STRATO-apps/x' );\n$code = 'return 1;';\neval( $code );\n",
+}
+
+
+def t41_known_host_files():
+    """Host and installer files are recognised on name AND content, lowered to LOW, kept out of bulk; copies and attack code are not."""
+    tmp = '/tmp/sntw-host-fixture.txt'
+    for rel, text in HOST_FILES.items():
+        with open(tmp, 'w') as fh:
+            fh.write(text)
+        put(tmp, rel)
+    # Decoy: right name, wrong content (no Installatron text) in a nested copy; and a random mu-plugin.
+    with open(tmp, 'w') as fh:
+        fh.write("<?php\n/* inert decoy with a borrowed name */\n$sntw_fixture = 1;\n")
+    put(tmp, 'oldcopy/wp-content/mu-plugins/automation-by-installatron.php')
+    put(tmp, 'wp-content/mu-plugins/zz-unknown-helper.php')
+    scan()
+    items = findings('active')
+    on_host = [(f['rule'], f['path'], f['severity']) for f in items if f['path'] in HOST_FILES]
+    too_high = [x for x in on_host if x[2] not in ('LOW', 'INFO')]
+    unlabelled = [(rule, path) for rule, path, sev in on_host if sev == 'LOW' and not ctx_of(path, rule).get('host_file')]
+    labelled = not unlabelled
+    decoy = [f['severity'] for f in items if f['path'] == 'oldcopy/wp-content/mu-plugins/automation-by-installatron.php' and f['rule'] == 'plugin.mu_plugin']
+    recs = json.loads(wp('eval', 'echo wp_json_encode( array_column( \\NalO\\SentinelWatch\\Admin\\Quick_Actions::recommendations(), "path" ) );').stdout or '[]')
+    rec_host = [p for p in recs if p in HOST_FILES]
+    single = json.loads(wp('eval', 'echo wp_json_encode( array_map( static fn( $p ) => "" !== \\NalO\\SentinelWatch\\Core\\Host_Files::single_only( $p ), array( "wp-content/mu-plugins/zz-unknown-helper.php", "tool-api.php", "oldcopy/wp-content/mu-plugins/automation-by-installatron.php", "wp-content/plugins/akismet/akismet.php", "wp-content/uploads/x.php" ) ) );').stdout or '[]')
+    # Attack code added to a recognised file keeps its severity.
+    append('wp-content/mu-plugins/WordPressSecureMode.php', "eval( $_POST['sntw_fixture'] ?? '' );\n")
+    scan()
+    attack = [f['severity'] for f in findings('active') if f['path'] == 'wp-content/mu-plugins/WordPressSecureMode.php' and f['rule'] == 'php.eval_input']
+    for rel in list(HOST_FILES) + ['oldcopy/wp-content/mu-plugins/automation-by-installatron.php', 'wp-content/mu-plugins/zz-unknown-helper.php']:
+        dexec(f'rm -f "{WEB}/{rel}"', user='root')
+    scan()
+    ok = (len(on_host) >= 5 and not too_high and labelled and decoy and decoy[0] in ('MEDIUM', 'HIGH') and not rec_host
+          and single == [True, True, True, False, False] and attack and attack[0] in ('HIGH', 'CRITICAL'))
+    return ok, (f'findings on host files={sorted(on_host)}; above LOW={too_high}; unlabelled={unlabelled}; decoy mu-plugin={decoy}; '
+                f'host files recommended={rec_host}; single-only [mu, root, nested mu, plugin file, uploads]={single}; attack code added={attack}')
+
+
+def t42_bulk_holds_host_and_root_files():
+    """Bulk quarantine skips must-use plugins and root files; one at a time still works."""
+    tmp = '/tmp/sntw-host-fixture.txt'
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-input.php'), 'wp-content/mu-plugins/zz-bad-mu.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-input.php'), 'sntw-bad-root.php')
+    put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-input.php'), 'wp-content/plugins/demo-lib/bad.php')
+    scan()
+    code = ('$p = array( "wp-content/mu-plugins/zz-bad-mu.php", "sntw-bad-root.php", "wp-content/plugins/demo-lib/bad.php" );'
+            '$m = new ReflectionMethod( "NalO\\SentinelWatch\\Admin\\Admin", "bulk_plan" ); $m->setAccessible( true );'
+            'echo wp_json_encode( array_map( static fn( $i ) => array( $i["path"], "" !== $i["single"] ), $m->invoke( null, $p, "", false ) ) );')
+    plan = json.loads(wp('eval', code).stdout or '[]')
+    recs = json.loads(wp('eval', 'echo wp_json_encode( array_map( static fn( $r ) => array( $r["path"], ! empty( $r["single"] ) ), \\NalO\\SentinelWatch\\Admin\\Quick_Actions::recommendations() ) );').stdout or '[]')
+    rec_map = {p: s for p, s in recs}
+    mu = [f for f in findings('active') if f['path'] == 'wp-content/mu-plugins/zz-bad-mu.php']
+    single = wp('sentinel-watch', 'quarantine', 'add', str(mu[0]['id']) if mu else '0', '--yes', '--reason=test', check=False)
+    gone = dexec(f'test -e {WEB}/wp-content/mu-plugins/zz-bad-mu.php && echo yes || echo no').stdout.strip() == 'no'
+    rows = json.loads(wp('sentinel-watch', 'quarantine', 'list', '--format=json').stdout)
+    for r in rows:
+        if r['path'] == 'wp-content/mu-plugins/zz-bad-mu.php' and r['status'] == 'quarantined':
+            wp('sentinel-watch', 'quarantine', 'delete', str(r['id']), '--yes', check=False)
+    for rel in ('sntw-bad-root.php', 'wp-content/plugins/demo-lib/bad.php'):
+        dexec(f'rm -f "{WEB}/{rel}"', user='root')
+    scan()
+    want_plan = [['wp-content/mu-plugins/zz-bad-mu.php', True], ['sntw-bad-root.php', True], ['wp-content/plugins/demo-lib/bad.php', False]]
+    ok = (sorted(plan) == sorted(want_plan) and rec_map.get('wp-content/mu-plugins/zz-bad-mu.php') is True
+          and rec_map.get('sntw-bad-root.php') is True and rec_map.get('wp-content/plugins/demo-lib/bad.php') is False
+          and single.returncode == 0 and gone)
+    return ok, f'bulk plan (path, single only)={plan}; recommendations={recs}; one at a time exit={single.returncode} gone={gone}'
+
+
+def t43_large_files():
+    """A large image (read at start and end) or archive (hashed, noted) does not make a scan incomplete; a large script does."""
+    dexec(f'mkdir -p {WEB}/wp-content/uploads/2022/08 && head -c 6000000 /dev/urandom > {WEB}/wp-content/uploads/2022/08/big-photo.jpg && head -c 6000000 /dev/urandom > {WEB}/wp-content/uploads/2022/08/big-backup.zip')
+    scan()
+    st1 = json.loads(wp('sentinel-watch', 'status', '--format=json').stdout)
+    dexec(f'head -c 6000000 /dev/zero | tr "\\0" "a" > {WEB}/wp-content/uploads/2022/08/big-script.js')
+    scan()
+    st2 = json.loads(wp('sentinel-watch', 'status', '--format=json').stdout)
+    dexec(f'rm -f {WEB}/wp-content/uploads/2022/08/big-photo.jpg {WEB}/wp-content/uploads/2022/08/big-backup.zip {WEB}/wp-content/uploads/2022/08/big-script.js', user='root')
+    scan()
+    st3 = json.loads(wp('sentinel-watch', 'status', '--format=json').stdout)
+    ok = ('incomplete' not in st1 and '1 large file' in st1.get('scan_notes', '') and 'larger than the size limit' in st2.get('incomplete', '')
+          and 'incomplete' not in st3)
+    return ok, f"image only: last={st1.get('last_scan')} incomplete={st1.get('incomplete')} notes={st1.get('scan_notes')}; with large script: incomplete={st2.get('incomplete')}; after removal: incomplete={st3.get('incomplete')}"
+
+
+def t44_nested_weight_and_score():
+    """A reachable, outdated copy weighs more; its file findings count once in the score; its wp.org plugins are verified."""
+    dexec(f"sed -i \"s/^\\$wp_version = .*/\\$wp_version = '6.4.1';/\" {WEB}/oldcopy/wp-includes/version.php", user='root')
+    dexec(f'printf "Require all denied\\n" > {WEB}/staging02/.htaccess', user='root')
+    # A WordPress.org plugin that is only in a nested copy (not on the main site any more).
+    wp('plugin', 'install', 'classic-editor', '--version=1.6.7', check=False)
+    dexec(f'cp -a {WEB}/wp-content/plugins/classic-editor {WEB}/staging02/wp-content/plugins/ && rm -rf {WEB}/wp-content/plugins/classic-editor', user='root')
+    wp('eval', 'delete_site_transient( "update_plugins" ); wp_update_plugins();')
+    for i in range(6):
+        put(os.path.join(ROOT, 'tests', 'fixtures', 'php', 'eval-input.php'), f'oldcopy/wp-content/uploads/n{i}.php')
+    scan()
+    items = findings('active')
+    sev = {f['path']: f['severity'] for f in items if f['rule'] == 'core.nested_install'}
+    in_copy = [f for f in items if f['path'].startswith('oldcopy/')]
+    score_counts = json.loads(wp('eval', 'echo wp_json_encode( NalO\\SentinelWatch\\Storage\\Findings_Repo::score_counts() );').stdout)
+    all_counts = json.loads(wp('eval', 'echo wp_json_encode( NalO\\SentinelWatch\\Storage\\Findings_Repo::open_counts() );').stdout)
+    note = ctx_of('oldcopy', 'core.nested_install').get('notes', [])
+    verified = wp('db', 'query', "SELECT COUNT(*) FROM wp_sntw_files WHERE path LIKE 'staging02/wp-content/plugins/classic-editor/%' AND checksum_status='match' AND deleted_at IS NULL", '--skip-column-names').stdout.strip()
+    for i in range(6):
+        dexec(f'rm -f {WEB}/oldcopy/wp-content/uploads/n{i}.php', user='root')
+    dexec(f'rm -rf {WEB}/staging02/.htaccess {WEB}/staging02/wp-content/plugins/classic-editor', user='root')
+    dexec(f"cp {WEB}/wp-includes/version.php {WEB}/oldcopy/wp-includes/version.php", user='root')
+    scan()
+    high_in_copy = len([f for f in in_copy if f['severity'] in ('HIGH', 'CRITICAL')])
+    ok = (sev.get('oldcopy') == 'HIGH' and sev.get('staging02') in ('LOW', 'MEDIUM') and high_in_copy >= 6
+          and score_counts['high'] + 6 <= all_counts['high'] and note and int(verified or 0) > 0)
+    return ok, (f'nested severities={sev}; HIGH/CRITICAL findings inside oldcopy={high_in_copy}; score counts={score_counts} all open={all_counts}; '
+                f'note={note}; classic-editor files verified in staging02={verified}')
+
+
+def t45_htaccess_cleaned_not_quarantined():
+    """A main .htaccess with suspicious lines is offered for cleaning, never as a skipped quarantine file."""
+    dexec(f"printf 'Options -Indexes\\nAddHandler cgi-script .cgi\\nOptions +ExecCGI\\n' > {WEB}/oldcopy/.htaccess && chown www-data:www-data {WEB}/oldcopy/.htaccess", user='root')
+    scan()
+    recs = json.loads(wp('eval', 'echo wp_json_encode( array_column( \\NalO\\SentinelWatch\\Admin\\Quick_Actions::recommendations(), "key" ) );').stdout or '[]')
+    kinds = wp('eval', 'echo wp_json_encode( array_map( array( \\NalO\\SentinelWatch\\Admin\\Admin::class, "repair_kind_for" ), array( "oldcopy/.htaccess", ".htaccess", "wp-config.php", "oldcopy/wp-config.php", "wp-content/uploads/.htaccess", "oldcopy/sub/.htaccess" ) ) );').stdout
+    refusal = wp('eval', 'echo \\NalO\\SentinelWatch\\Core\\Quarantine::refusal( "oldcopy/.htaccess" );').stdout
+    ok = ('h:oldcopy' in recs and not any(k == 'f:oldcopy/.htaccess' for k in recs)
+          and json.loads(kinds) == ['htaccess', 'htaccess', 'salts', 'salts', '', ''] and 'still a risk' in refusal)
+    return ok, f'recommended keys={[k for k in recs if "htaccess" in k or k.startswith("h:")]}; repair kinds={kinds}; refusal text={refusal[:70]!r}'
+
+
+def t46_own_host_redirect_not_flagged():
+    """http -> https and www redirects to the site's own name are normal; a real other domain still is flagged."""
+    lines = [
+        'RewriteEngine On',
+        'RewriteCond %{HTTPS} off',
+        'RewriteRule ^(.*) https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]',
+        'RewriteCond %{HTTP_HOST} !^www\\. [NC]',
+        'RewriteRule ^(.*)$ https://www.%{HTTP_HOST}/$1 [L,R=301]',
+        'RewriteCond %{HTTP_HOST} ^www\\.(.*)$ [NC]',
+        'RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]',
+        'RewriteRule ^old$ https://%{SERVER_NAME}/new [L,R=301]',
+        'RewriteRule ^go$ https://sntw-other-domain.example/landing [L,R=302]',
+    ]
+    import tempfile
+    with tempfile.NamedTemporaryFile('w', suffix='.htaccess', delete=False) as fh:
+        fh.write('\n'.join(lines) + '\n')
+    put(fh.name, 'wp-content/sntw-redir/.htaccess')
+    os.unlink(fh.name)
+    scan()
+    got = [(f['rule'], int(f.get('line') or 0)) for f in findings('open') if f['path'] == 'wp-content/sntw-redir/.htaccess']
+    # Cleaning keeps the own-site redirects (as a marked block) and drops the other domain.
+    plan = wp('eval', '$c = file_get_contents( WP_CONTENT_DIR . "/sntw-redir/.htaccess" ); echo \\NalO\\SentinelWatch\\Core\\Repair::htaccess_plan( $c, "", null, array( 9 ) )["new"];').stdout
+    dexec(f'rm -rf {WEB}/wp-content/sntw-redir', user='root')
+    redirects = sorted(l for r, l in got if r == 'ht.external_redirect')
+    kept = [l for l in lines if l.startswith('RewriteRule') and l in plan]
+    ok = redirects == [9] and len(kept) == 4 and 'sntw-other-domain' not in plan and '# BEGIN Redirect to own site' in plan
+    return ok, f'redirect findings on lines {redirects} (only line 9, the other domain, expected); all findings={got}; own redirects kept when cleaning={len(kept)}/4; other domain dropped={"sntw-other-domain" not in plan}'
+
+
+WF_RULES = (
+    # Same layout as Wordfence's waf.php writes it (header, $this-> statements, var_export arrays over several lines).
+    "<?php\nif (!defined('WFWAF_VERSION') || defined('WFWAF_RULES_LOADED')) {\n\texit('Access denied');\n}\n/*\n\tThis file is generated automatically. Any changes made will be lost.\n*/\n\n"
+    "$this->failScores['xss'] = 100;\n"
+    "$this->rules[] = wfWAFRule::create($this, 1, NULL, 'rce', '100', 'Inert test rule', 0, 'block', new wfWAFRuleComparisonGroup("
+    "new wfWAFRuleComparison($this, 'match', '#eval\\s*\\(\\s*base64_decode\\s*\\(#i', array(wfWAFRuleComparisonSubject::create($this, 'request.body', array (\n)))), "
+    "new wfWAFRuleLogicalOperator('OR'), new wfWAFRuleComparison($this, 'match',\n'#^anonymousfox#i',\narray(wfWAFRuleComparisonSubject::create($this, array('request.headers', 'Referer'), array (\n))))));\n"
+)
+
+
+def t47_wordfence_firewall_data():
+    """Wordfence firewall data files (wflogs) as Wordfence writes them are not reported; added code and look-alikes are."""
+    import tempfile
+    attack = "eval( base64_decode( $_POST['sntw_fixture'] ?? '' ) );\n"
+    files = {
+        'wp-content/wflogs/rules.php': WF_RULES,
+        'wp-content/wflogs/config.php': "<?php exit('Access denied'); __halt_compiler(); ?>\n" + attack,
+        'wp-content/wflogs/attack-data.php': "<?php\nreturn; // Inert fixture.\n" + attack,
+        'wp-content/sntw-wfcopy/rules.php': WF_RULES,
+        'wp-content/wflogs/ips.php': WF_RULES + attack,
+    }
+    for rel, text in files.items():
+        with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+            fh.write(text)
+        put(fh.name, rel)
+        os.unlink(fh.name)
+    rules_path = 'wp-content/wflogs/rules.php'
+    with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+        fh.write(WF_RULES + attack)
+    scan()
+    got = {}
+    for f in findings('active'):
+        if f['path'] in files:
+            got.setdefault(f['path'], []).append((f['rule'], int(f.get('line') or 0)))
+    # Code added to the generated rules file is still reported (only firewall-rule lines are dropped).
+    put(fh.name, rules_path)
+    os.unlink(fh.name)
+    scan()
+    added = [(f['rule'], int(f.get('line') or 0)) for f in findings('active') if f['path'] == rules_path]
+    dexec(f'rm -rf {WEB}/wp-content/wflogs {WEB}/wp-content/sntw-wfcopy', user='root')
+    scan()
+    ok = (not got.get('wp-content/wflogs/rules.php') and not got.get('wp-content/wflogs/config.php')
+          and bool(got.get('wp-content/wflogs/attack-data.php')) and bool(got.get('wp-content/sntw-wfcopy/rules.php'))
+          and any(l == 15 for _, l in added) and not any(9 <= l <= 14 for _, l in added))
+    return ok, (f'Wordfence rules.php={got.get("wp-content/wflogs/rules.php", [])}; config (halt_compiler)={got.get("wp-content/wflogs/config.php", [])}; '
+                f'wflogs file without Wordfence header={got.get("wp-content/wflogs/attack-data.php", [])}; same rules outside wflogs={got.get("wp-content/sntw-wfcopy/rules.php", [])}; '
+                f'rules.php with code added on line 15={added}')
+
+
+def t48_metadata_and_updates():
+    """.DS_Store and friends are no findings; a change written by a recorded update (also our own) is "changed by update"."""
+    import tempfile
+    for rel in ('wp-includes/sntw-meta/.DS_Store', 'wp-content/plugins/akismet/.DS_Store', 'wp-content/uploads/Thumbs.db', '.DS_Store'):
+        dexec(f'mkdir -p "$(dirname {WEB}/{rel})" && printf "\\0\\0\\0\\1Bud1" > {WEB}/{rel} && chown www-data:www-data {WEB}/{rel}', user='root')
+    lib = 'wp-content/plugins/sntw-upd/sntw-upd.php'
+    with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+        fh.write("<?php\n/* Plugin Name: Sntw update fixture */\n$sntw_fixture = 1;\n")
+    put(fh.name, lib)
+    scan()
+    meta = [(f['rule'], f['path']) for f in findings('active') if f['path'].lower().endswith(('.ds_store', 'thumbs.db'))]
+    # Changed without an update, then changed right after a recorded update.
+    append(lib, "// edit one\n")
+    scan()
+    append(lib, "// edit two\n")
+    wp('eval', '\\NalO\\SentinelWatch\\Core\\Updates_Tracker::mark( "plugin:sntw-upd" );')
+    scan()
+    events = wp('eval', 'global $wpdb; echo wp_json_encode( $wpdb->get_col( $wpdb->prepare( "SELECT event FROM " . \\NalO\\SentinelWatch\\Storage\\Schema::table( "file_events" ) . " WHERE path = %s AND event IN (\'modified\',\'updated\') ORDER BY id", "' + lib + '" ) ) );').stdout
+    # Our own update (also a ZIP uploaded by hand) is recorded once per new version.
+    own = wp('eval', 'update_option( "sntw_code_version", "0.0.1" ); delete_option( \\NalO\\SentinelWatch\\Core\\Updates_Tracker::OPTION ); \\NalO\\SentinelWatch\\Core\\Scan_Runner::after_update(); echo wp_json_encode( array_keys( \\NalO\\SentinelWatch\\Core\\Updates_Tracker::all() ) );').stdout
+    dexec(f'rm -rf {WEB}/wp-includes/sntw-meta {WEB}/wp-content/plugins/akismet/.DS_Store {WEB}/wp-content/uploads/Thumbs.db {WEB}/.DS_Store {WEB}/wp-content/plugins/sntw-upd', user='root')
+    scan()
+    ev = json.loads(events or '[]')
+    ok = not meta and ev == ['modified', 'updated'] and 'plugin:sentinel-watch' in json.loads(own or '[]')
+    return ok, f'findings on .DS_Store/Thumbs.db={meta}; history events (edit, edit after update)={ev}; recorded after own update={own}'
+
+
+def t49_security_plugin_login_route():
+    """The two-step login route of Really Simple Security is public on purpose (INFO); a version with CVE-2024-10924 stays HIGH."""
+    import tempfile
+    rel = 'wp-content/plugins/really-simple-ssl/rlrsssl-really-simple-ssl.php'
+    def write(version):
+        with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+            fh.write("<?php\n/*\n * Plugin Name: Really Simple Security (inert test stand-in)\n * Version: " + version + "\n */\n"
+                     "add_action( 'rest_api_init', static function () { register_rest_route( 'really-simple-security/v1', '/two-fa/v2/sntw', array( 'methods' => 'GET', 'callback' => '__return_empty_array' ) ); } );\n")
+        put(fh.name, rel)
+        os.unlink(fh.name)
+    def route_findings():
+        return [(f['rule'], f['severity']) for f in findings('active') if 'really-simple-security' in f['path']]
+    write('9.8.5')
+    wp('plugin', 'activate', 'really-simple-ssl', check=False)
+    scan()
+    safe = route_findings()
+    write('9.1.0')
+    scan()
+    bad = route_findings()
+    wp('plugin', 'deactivate', 'really-simple-ssl', check=False)
+    dexec(f'rm -rf {WEB}/wp-content/plugins/really-simple-ssl', user='root')
+    scan()
+    ok = safe == [('rest.public_by_design', 'INFORMATIONAL')] and bad == [('rest.no_permission_callback', 'HIGH')]
+    return ok, f'version 9.8.5={safe}; version 9.1.0 (CVE-2024-10924)={bad}'
 
 
 def t30_updater_fake_github():
@@ -1042,6 +1320,15 @@ def main():
         (36, 'Plugins and themes: verdict per component, added and missing files, quarantine of added files', t36_component_verdicts),
         (37, 'Plugins and themes: several warning signs raise one cluster finding, a real update does not', t37_component_cluster),
         (40, 'Whole plugin to quarantine in one step: recommended, deactivated, put back, nested copy, refusals', t40_whole_plugin_quarantine),
+        (41, 'Known hosting files: recognised on name and content, LOW, not recommended; decoys and attack code are not', t41_known_host_files),
+        (42, 'Bulk quarantine holds must-use plugins and root files; one at a time still works', t42_bulk_holds_host_and_root_files),
+        (43, 'Large image is a note, large script makes the scan incomplete', t43_large_files),
+        (44, 'Nested copy: weight by reachability and age, counted once in the score, its wp.org plugins verified', t44_nested_weight_and_score),
+        (45, 'Main .htaccess with suspicious lines: cleaned, not a skipped quarantine file', t45_htaccess_cleaned_not_quarantined),
+        (46, 'Redirects to the own site name (http to https, www) are not flagged; another domain is', t46_own_host_redirect_not_flagged),
+        (47, 'Wordfence firewall data files are not reported; added code and look-alikes are', t47_wordfence_firewall_data),
+        (48, '.DS_Store and similar are no findings; changes by a recorded update (also our own) are labelled as update', t48_metadata_and_updates),
+        (49, 'Two-step login route of Really Simple Security: INFO when up to date, HIGH for the CVE-2024-10924 versions', t49_security_plugin_login_route),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

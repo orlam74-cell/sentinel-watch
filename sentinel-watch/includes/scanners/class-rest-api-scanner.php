@@ -93,6 +93,23 @@ final class Rest_Api_Scanner extends Abstract_Scanner {
 				}
 				$methods = isset( $handler['methods'] ) ? implode( ',', array_keys( array_filter( (array) $handler['methods'] ) ) ) : 'GET';
 				if ( ! array_key_exists( 'permission_callback', $handler ) || null === $handler['permission_callback'] ) {
+					$by_design = $this->public_by_design( (string) $route );
+					if ( $by_design ) {
+						$safe  = $by_design['safe'];
+						$out[] = new Finding(
+							$this->id(),
+							$safe ? 'rest.public_by_design' : 'rest.no_permission_callback',
+							$safe ? Severity::INFO : Severity::HIGH,
+							'/wp-json' . $route,
+							0,
+							$methods . ' ' . $route,
+							array(
+								'key'   => $methods,
+								'notes' => array( $by_design['note'] ),
+							)
+						);
+						continue;
+					}
 					$out[] = new Finding(
 						$this->id(),
 						'rest.no_permission_callback',
@@ -124,6 +141,45 @@ final class Rest_Api_Scanner extends Abstract_Scanner {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Login and two-step routes that security plugins leave open on purpose (a visitor who is
+	 * not logged in yet must be able to call them). Known vulnerable versions stay HIGH.
+	 *
+	 * @param string $route Route.
+	 * @return array{safe:bool,note:string}|null
+	 */
+	private function public_by_design( string $route ): ?array {
+		if ( ! preg_match( '#^/really-simple-security/v1/two-fa/#', $route ) ) {
+			return null;
+		}
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$version = '';
+		foreach ( get_plugins() as $file => $data ) {
+			if ( in_array( dirname( (string) $file ), array( 'really-simple-ssl', 'really-simple-ssl-pro', 'really-simple-security-pro', 'really-simple-ssl-pro-multisite' ), true ) && is_plugin_active( (string) $file ) ) {
+				$version = (string) ( $data['Version'] ?? '' );
+				break;
+			}
+		}
+		if ( '' === $version ) {
+			return null;
+		}
+		// CVE-2024-10924: login bypass in the two-step check of versions 9.0.0 up to 9.1.1.1, fixed in 9.1.2.
+		if ( version_compare( $version, '9.0.0', '>=' ) && version_compare( $version, '9.1.2', '<' ) ) {
+			return array(
+				'safe' => false,
+				/* translators: %s: plugin version. */
+				'note' => sprintf( __( 'Really Simple Security %s has a known login bypass in this route (CVE-2024-10924). Update to 9.1.2 or newer now.', 'sentinel-watch' ), $version ),
+			);
+		}
+		return array(
+			'safe' => true,
+			/* translators: %s: plugin version. */
+			'note' => sprintf( __( 'Two-step login of Really Simple Security %s: open on purpose, because you are not logged in yet at that step. This version is past the fix for CVE-2024-10924.', 'sentinel-watch' ), $version ),
+		);
 	}
 
 	/**

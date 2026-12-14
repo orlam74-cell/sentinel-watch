@@ -4,7 +4,7 @@ Tags: security, malware, scanner, file integrity, checksums
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.2
+Stable tag: 0.4.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,11 +106,38 @@ By default the scan history, baseline and review log are kept, so nothing is los
 
 == Changelog ==
 
+= 0.4.6 =
+* The Wordfence firewall rules file is now recognised as Wordfence really writes it (its header also checks WFWAF_RULES_LOADED, and rules run over several lines). Findings of the malware and PHP code scanners on firewall-rule lines are no longer shown; code added elsewhere in the file still is.
+* The two-step login route of Really Simple Security (/really-simple-security/v1/two-fa/…) is open on purpose and is now an informational note when the plugin is past the fix for CVE-2024-10924 (9.1.2 or newer). On the affected versions 9.0.0 to 9.1.1.1 it is HIGH, with the advice to update.
+
+= 0.4.5 =
+* Data files of the Wordfence firewall (wp-content/wflogs/) are no longer reported when they look exactly as Wordfence writes them: the rules file names malware on purpose to block it, and these files change on every rule update. Code added to such a file outside the firewall rules, and look-alike files, are still reported.
+* When moving a file to quarantine fails, you stay on the finding and see the reason in red, instead of landing on the quarantine list without the file.
+* Clearer reason when a file changed after the last scan.
+* Folder metadata from macOS and Windows (.DS_Store, Thumbs.db, desktop.ini) is no longer reported; these files never run.
+* File history: files written by an update are shown as "Changed by update" instead of "Changed", also for Sentinel Watch's own update and for a plugin or theme ZIP uploaded by hand.
+
+= 0.4.4 =
+* Every finding page about a file now starts with "What you can do" and one button that works: "Clean up this .htaccess" for a main .htaccess, "Move file to quarantine" for other files, New salts for wp-config.php. No more quarantine button that then refuses.
+* Must-use plugins, files in the main folder and known hosting files have their own working quarantine button on the finding page, the dashboard and the bulk screen (they still never go along with "all").
+* A redirect to the site's own name (http to https, adding or removing www, with %{HTTP_HOST}, %{SERVER_NAME} or %1) is no longer reported as a redirect to another domain. Cleaning a .htaccess keeps such a redirect, so the site stays on https.
+* A must-use plugin on its own is reported as LOW (with a plugin name) or MEDIUM (without one) instead of MEDIUM/HIGH; suspicious code inside it is still reported separately.
+
+= 0.4.3 =
+* A main .htaccess with suspicious lines is no longer shown as "skipped" when you quarantine a selection: it gets its own block "Cleaned instead of quarantined" and is cleaned with the same confirmation (backup first). wp-config.php is listed there too, with a link to New salts.
+* Recommended actions on the dashboard include "Clean up" for a main .htaccess with suspicious lines (one click and "Sure?").
+* Clearer text when a file the website needs is not quarantined: its findings are still a risk, and the text says how to fix them.
+
 = 0.4.2 =
 * New on the dashboard: Recommended actions. Suspicious plugins and files are listed in plain language, each with one button and an on-page "Sure?" step, plus "Move all to quarantine".
 * A whole plugin or theme (also in a nested copy of WordPress) can be moved to quarantine in one step: an active plugin is switched off first without running its own code, and the folder is put back or deleted permanently as one item under Quarantine.
 * The same one-step button on Plugins and themes and on findings about a plugin or theme; the quarantine button on a finding no longer opens a separate page.
 * WP-CLI: `wp sentinel-watch quarantine add-folder|restore-folder|delete-folder`.
+* Known hosting files (IONOS/Strato must-use plugins, Installatron files) are recognised on their place, name AND content and labelled "Known hosting file". Their findings are LOW, except findings that only attack code has. They are never recommended for quarantine, and the confirmation screen says what stops working without them.
+* Must-use plugins and files in the main folder of an installation are no longer moved in a bulk action or "Move all to quarantine"; they are quarantined one at a time. The bulk confirmation shows how many files are not part of a plugin or theme.
+* Plugins inside nested copies (staging sites) are also verified with the official WordPress.org checksums when the main site no longer has them, so their bundled libraries no longer raise findings.
+* A large image, video or archive no longer makes a scan "incomplete": it is hashed (and images are read at the start and end); the dashboard says "Scan complete" with a note. Large code files still make a scan incomplete.
+* A nested copy of WordPress is MEDIUM when visitors can open it or it runs an older version, and HIGH when both. Its file findings count as that one finding in the Security Score.
 
 = 0.4.1 =
 * Settings show the result of the last update check (newest version, update available, GitHub not reachable, no release) and a link "Check for updates now".

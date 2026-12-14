@@ -60,6 +60,7 @@ final class Findings_Repo {
 				'updated_at'       => $now,
 				'severity'         => $finding->severity,
 				'line'             => $finding->line,
+				'context'          => $finding->context ? wp_json_encode( $finding->context ) : null,
 			);
 			// A finding that was resolved, or whose file was quarantined, is reported again: review it again.
 			if ( in_array( $existing->status, array( self::STATUS_RESOLVED, self::STATUS_QUARANTINED ), true ) ) {
@@ -353,6 +354,41 @@ final class Findings_Repo {
 			$out[ $row->severity ] = (int) $row->n;
 		}
 		return $out;
+	}
+
+	/**
+	 * Open findings per severity for the Security Score. Findings inside another WordPress
+	 * installation (a staging copy) are not counted one by one: that copy's own finding
+	 * stands for all of them.
+	 *
+	 * @return array<string,int>
+	 */
+	public static function score_counts(): array {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		$where = "status = 'open' AND resolved_scan_id IS NULL";
+		foreach ( \NalO\SentinelWatch\Core\Paths::nested_installs() as $dir ) {
+			$where .= $wpdb->prepare( ' AND path NOT LIKE %s', $wpdb->esc_like( $dir . '/' ) . '%' );
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, parts prepared above.
+		$rows = $wpdb->get_results( "SELECT severity, COUNT(*) AS n FROM {$table} WHERE {$where} GROUP BY severity" );
+		$out  = array_fill_keys( Severity::all(), 0 );
+		foreach ( (array) $rows as $row ) {
+			$out[ $row->severity ] = (int) $row->n;
+		}
+		return $out;
+	}
+
+	/**
+	 * Number of open findings inside a folder.
+	 *
+	 * @param string $dir Relative directory.
+	 */
+	public static function open_count_under( string $dir ): int {
+		global $wpdb;
+		$table = esc_sql( Schema::table( 'findings' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE status = 'open' AND resolved_scan_id IS NULL AND path LIKE %s", $wpdb->esc_like( $dir . '/' ) . '%' ) );
 	}
 
 	/**

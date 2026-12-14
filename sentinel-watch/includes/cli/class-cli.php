@@ -128,7 +128,7 @@ final class Cli {
 		$data     = array(
 			'running_scan'       => $running ? sprintf( '#%d (%s)', (int) $running->id, (string) $running->phase ) : 'none',
 			'last_scan'          => $latest ? sprintf( '#%d %s UTC (%s)', (int) $latest->id, (string) $latest->finished_at, (string) $latest->status ) : 'never',
-			'score'              => $latest ? Score::calculate( $counts ) : 'n/a',
+			'score'              => $latest ? Score::calculate( Findings_Repo::score_counts() ) : 'n/a',
 			'open_critical'      => (int) $counts[ Severity::CRITICAL ],
 			'open_high'          => (int) $counts[ Severity::HIGH ],
 			'open_medium'        => (int) $counts[ Severity::MEDIUM ],
@@ -138,10 +138,20 @@ final class Cli {
 		);
 		if ( $latest && ! empty( $latest->incomplete ) ) {
 			$reasons = array();
+			$notes   = array();
 			foreach ( (array) json_decode( (string) $latest->incomplete, true ) as $reason ) {
-				$reasons[] = Scan_Runner::reason_text( (array) $reason );
+				if ( ! empty( $reason['info'] ) ) {
+					$notes[] = Scan_Runner::reason_text( (array) $reason );
+				} else {
+					$reasons[] = Scan_Runner::reason_text( (array) $reason );
+				}
 			}
-			$data['incomplete'] = implode( ' ', array_filter( $reasons ) );
+			if ( array_filter( $reasons ) ) {
+				$data['incomplete'] = implode( ' ', array_filter( $reasons ) );
+			}
+			if ( array_filter( $notes ) ) {
+				$data['scan_notes'] = implode( ' ', array_filter( $notes ) );
+			}
 		}
 		if ( 'json' === ( $assoc_args['format'] ?? 'table' ) ) {
 			\WP_CLI::line( (string) wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
@@ -764,7 +774,11 @@ final class Cli {
 		\WP_CLI::log( sprintf( 'Duration:      %.1f s, peak memory %.1f MB', (int) $scan->duration_ms / 1000, (int) $scan->peak_memory / 1048576 ) );
 		if ( ! empty( $scan->incomplete ) ) {
 			foreach ( (array) json_decode( (string) $scan->incomplete, true ) as $reason ) {
-				\WP_CLI::warning( 'Incomplete scan: ' . Scan_Runner::reason_text( (array) $reason ) );
+				if ( ! empty( $reason['info'] ) ) {
+					\WP_CLI::log( 'Note:          ' . Scan_Runner::reason_text( (array) $reason ) );
+				} else {
+					\WP_CLI::warning( 'Incomplete scan: ' . Scan_Runner::reason_text( (array) $reason ) );
+				}
 			}
 		}
 		if ( 'failed' === $scan->status ) {

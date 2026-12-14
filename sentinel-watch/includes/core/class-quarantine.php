@@ -230,7 +230,9 @@ final class Quarantine {
 		$folder = '.' === $folder ? '' : $folder;
 		// The main .htaccess of an installation is repaired, not quarantined; one in a sub-folder may go.
 		if ( 'wp-config.php' === $name || ( '.htaccess' === $name && ( '' === $folder || in_array( $folder, Paths::nested_installs(), true ) ) ) ) {
-			return __( 'This file is needed for the website to work. Use Sentinel Watch > Repair (new salts, clean .htaccess) or remove the suspicious lines yourself instead of quarantining the whole file.', 'sentinel-watch' );
+			return '.htaccess' === $name
+				? __( 'Not moved to quarantine: the website does not work without this file. The suspicious lines in it are still a risk. Remove them with "Clean this .htaccess" (Sentinel Watch > Repair); the other rules stay and a backup is made first.', 'sentinel-watch' )
+				: __( 'Not moved to quarantine: the website does not work without this file. If it was changed by an attacker, give it new salts with "New salts" (Sentinel Watch > Repair) and remove suspicious lines yourself.', 'sentinel-watch' );
 		}
 		if ( 'core' === $origin['source'] ) {
 			return __( 'This is a WordPress core file. Reinstall WordPress via Dashboard > Updates instead; that replaces core files with the official versions.', 'sentinel-watch' );
@@ -302,7 +304,7 @@ final class Quarantine {
 		// A single file must be exactly what the last scan saw. For a whole plugin the administrator
 		// confirmed the folder as a whole, so files the scan skipped (or that changed) go along too.
 		if ( '' === $group_id && ( ! $record || null !== $record->deleted_at || ! hash_equals( (string) $record->sha256, $sha ) ) ) {
-			return self::fail( __( 'The file changed after the last scan. Run a new scan first, so you know what you are moving.', 'sentinel-watch' ) );
+			return self::fail( __( 'Not moved: the file was changed after the last scan (often by the plugin it belongs to, for example a cache or firewall). Start a new scan, check the finding again and then try again.', 'sentinel-watch' ) );
 		}
 		$content = $fs->get_contents( $abs );
 		if ( false === $content || ! hash_equals( $sha, hash( 'sha256', $content ) ) ) {

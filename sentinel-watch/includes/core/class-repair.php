@@ -20,6 +20,12 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Repair {
 
+	/**
+	 * Marker name for the site's own https/www redirect kept when cleaning a .htaccess.
+	 */
+	public const OWN_REDIRECT_BLOCK = 'Redirect to own site (https/www)';
+
+
 	public const KIND_SALTS    = 'salts';
 	public const KIND_HTACCESS = 'htaccess';
 
@@ -324,11 +330,16 @@ final class Repair {
 					__( 'New salts were written to %s. Everyone is logged out of this installation; log in again.', 'sentinel-watch' ),
 					Paths::relative( $abs )
 				)
-				: sprintf(
+				: ( ( $plan['keep'] ?? array() ) ? sprintf(
+					/* translators: 1: file path, 2: kept blocks. */
+					__( 'The suspicious lines were removed from %1$s. Kept: the WordPress rules and %2$s. A backup was kept under Sentinel Watch > Repair > Backups.', 'sentinel-watch' ),
+					Paths::relative( $abs ),
+					implode( ', ', array_map( static fn( $n ) => self::OWN_REDIRECT_BLOCK === $n ? __( 'the redirect to your own site (https/www)', 'sentinel-watch' ) : (string) $n, (array) $plan['keep'] ) )
+				) : sprintf(
 					/* translators: %s: file path. */
 					__( '%s now contains only the WordPress rules. A backup was kept under Sentinel Watch > Repair > Backups.', 'sentinel-watch' ),
 					Paths::relative( $abs )
-				),
+				) ),
 		);
 	}
 
@@ -703,6 +714,26 @@ final class Repair {
 				}
 			}
 		}
+		// The site's own https/www redirect written outside any block: kept as a marked block
+		// (like a plugin block), so cleaning never switches https off.
+		$own = self::own_redirect_lines( $lines, $flagged );
+		if ( $own ) {
+			$name    = self::OWN_REDIRECT_BLOCK;
+			$is_kept = null === $keep ? true : in_array( $name, $keep, true );
+			array_unshift(
+				$blocks,
+				array(
+					'name'    => $name,
+					'lines'   => count( $own ) + 5,
+					'kept'    => $is_kept,
+					'flagged' => false,
+				)
+			);
+			if ( $is_kept ) {
+				array_unshift( $kept, implode( "\n", array_merge( array( '# BEGIN ' . $name, '<IfModule mod_rewrite.c>', 'RewriteEngine On' ), $own, array( '</IfModule>', '# END ' . $name ) ) ) );
+				array_unshift( $names, $name );
+			}
+		}
 		$parts   = $kept;
 		$parts[] = self::wordpress_block( $install );
 		$new     = implode( "\n\n", $parts ) . "\n";
@@ -712,6 +743,60 @@ final class Repair {
 			'new'    => $new,
 			'keep'   => $names,
 		);
+	}
+
+	/**
+	 * Lines outside every marker block that redirect to the site's own name (http to https,
+	 * adding or removing www): each RewriteRule with its RewriteCond lines. A group with a
+	 * line that has an open finding, or a condition on browser or referrer, is not kept.
+	 *
+	 * @param string[] $lines   All lines.
+	 * @param int[]    $flagged Line numbers (1-based) with an open finding.
+	 * @return string[]
+	 */
+	private static function own_redirect_lines( array $lines, array $flagged ): array {
+		$out   = array();
+		$group = array();
+		$bad   = false;
+		$open  = null;
+		foreach ( $lines as $index => $line ) {
+			$num  = $index + 1;
+			$trim = trim( $line );
+			if ( null === $open && preg_match( '/^#\s*BEGIN\s+(.+?)\s*$/', $trim, $m ) ) {
+				$open  = $m[1];
+				$group = array();
+				continue;
+			}
+			if ( null !== $open ) {
+				if ( preg_match( '/^#\s*END\s+' . preg_quote( $open, '/' ) . '\s*$/', $trim ) ) {
+					$open = null;
+				}
+				continue;
+			}
+			if ( preg_match( '/^RewriteCond\s+(\S+)/i', $trim, $m ) ) {
+				$group[] = $trim;
+				$bad     = $bad || in_array( $num, $flagged, true ) || (bool) preg_match( '/HTTP_USER_AGENT|HTTP_REFERER/i', $m[1] );
+				continue;
+			}
+			if ( preg_match( '/^RewriteRule\s+\S+\s+(\S+)/i', $trim, $m ) ) {
+				$target = trim( $m[1], '"\'' );
+				$own    = (bool) preg_match( '#^https?://#i', $target ) && null === \NalO\SentinelWatch\Scanners\Htaccess_Scanner::url_host( $target );
+				if ( $own && ! $bad && ! in_array( $num, $flagged, true ) ) {
+					foreach ( $group as $cond ) {
+						$out[] = $cond;
+					}
+					$out[] = $trim;
+				}
+				$group = array();
+				$bad   = false;
+				continue;
+			}
+			if ( '' !== $trim && ! str_starts_with( $trim, '#' ) && ! preg_match( '/^(RewriteEngine|RewriteBase|<\/?IfModule)/i', $trim ) ) {
+				$group = array();
+				$bad   = false;
+			}
+		}
+		return $out;
 	}
 
 	/**

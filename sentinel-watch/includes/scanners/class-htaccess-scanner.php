@@ -203,7 +203,13 @@ final class Htaccess_Scanner extends Abstract_Scanner {
 		if ( ! preg_match( '#^(https?:)?//([^/:?\#\s]+)#i', $target, $m ) ) {
 			return null;
 		}
-		return strtolower( $m[2] );
+		$host = strtolower( $m[2] );
+		// The site's own name from the request (http → https, adding or removing www): not another domain.
+		// The host part may run straight into the path variables: https://%{HTTP_HOST}%{REQUEST_URI}.
+		if ( preg_match( '/^(www\.)?(%\{(http_host|server_name)\}|%[0-9])(%\{[a-z_]+\}|%[0-9]|\$[0-9])*$/', $host ) ) {
+			return null;
+		}
+		return $host;
 	}
 
 	/**
