@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T08:10:42+00:00\n"
-"Project-Id-Version: Sentinel Watch 0.4.2\n"
+"POT-Creation-Date: 2026-12-14T08:28:58+00:00\n"
+"Project-Id-Version: Sentinel Watch 0.4.3\n"
 "Report-Msgid-Bugs-To: \n"
 "X-Domain: sentinel-watch\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1979,7 +1979,7 @@ msgid "Tick the confirmation box to lock the baseline."
 msgstr ""
 
 #: includes/admin/class-admin.php:365
-#: includes/admin/class-admin.php:1092
+#: includes/admin/class-admin.php:1095
 msgid "Finding not found."
 msgstr ""
 
@@ -2019,7 +2019,7 @@ msgid "%1$d files moved to quarantine, %2$d skipped, %3$d failed."
 msgstr ""
 
 #. translators: %d: number of .htaccess files.
-#: includes/admin/class-admin.php:686
+#: includes/admin/class-admin.php:689
 #, php-format
 msgid "%d .htaccess was cleaned (backup made first)."
 msgid_plural "%d .htaccess files were cleaned (backups made first)."
@@ -2027,36 +2027,36 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of plugins or themes.
-#: includes/admin/class-admin.php:690
+#: includes/admin/class-admin.php:693
 #, php-format
 msgid "%d plugin or theme was moved to quarantine as a whole and no longer runs on the website."
 msgid_plural "%d plugins or themes were moved to quarantine as a whole and no longer run on the website."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-admin.php:712
+#: includes/admin/class-admin.php:715
 msgid "Tick the confirmation box to delete the copies permanently."
-msgstr ""
-
-#. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:728
-#, php-format
-msgid "%1$d copies deleted permanently, %2$d failed."
 msgstr ""
 
 #. translators: 1: number done, 2: number failed.
 #: includes/admin/class-admin.php:731
 #, php-format
+msgid "%1$d copies deleted permanently, %2$d failed."
+msgstr ""
+
+#. translators: 1: number done, 2: number failed.
+#: includes/admin/class-admin.php:734
+#, php-format
 msgid "%1$d files restored, %2$d failed."
 msgstr ""
 
-#: includes/admin/class-admin.php:766
-#: includes/admin/class-admin.php:788
+#: includes/admin/class-admin.php:769
+#: includes/admin/class-admin.php:791
 msgid "Tick the confirmation box to delete the copy permanently."
 msgstr ""
 
-#: includes/admin/class-admin.php:856
-#: includes/admin/class-admin.php:892
+#: includes/admin/class-admin.php:859
+#: includes/admin/class-admin.php:895
 msgid "Tick the confirmation box first."
 msgstr ""
 
