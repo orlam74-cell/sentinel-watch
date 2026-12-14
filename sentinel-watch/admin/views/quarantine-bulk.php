@@ -26,7 +26,8 @@ if ( $sntw['expired'] || ! $sntw['availability']['ok'] ) :
 	return;
 endif;
 
-$sntw_plan     = $sntw['plan'];
+$sntw_repairs  = array_values( array_filter( $sntw['plan'], static fn( $i ) => ! empty( $i['repair'] ) ) );
+$sntw_plan     = array_values( array_filter( $sntw['plan'], static fn( $i ) => empty( $i['repair'] ) ) );
 $sntw_refused  = array_filter( $sntw_plan, static fn( $i ) => '' !== $i['refusal'] );
 $sntw_single   = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && '' !== $i['single'] );
 $sntw_verified = array_filter( $sntw_plan, static fn( $i ) => '' === $i['refusal'] && '' === $i['single'] && $i['verified'] );
@@ -59,7 +60,7 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 				<?php endif; ?>
 			</li>
 		<?php endforeach; ?>
-		<?php if ( $sntw_movable || ! $sntw_folders ) : ?>
+		<?php if ( $sntw_movable || ( ! $sntw_folders && ! $sntw_repairs ) ) : ?>
 		<li>
 			<?php
 			/* translators: %d: number of files. */
@@ -96,6 +97,19 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 				?>
 			</li>
 		<?php endif; ?>
+		<?php foreach ( $sntw_repairs as $sntw_r ) : ?>
+			<li>
+				<?php
+				echo esc_html(
+					\NalO\SentinelWatch\Core\Repair::KIND_HTACCESS === $sntw_r['repair']
+						/* translators: %s: file path. */
+						? sprintf( __( '%s is cleaned instead of quarantined: the suspicious lines are removed, the other rules stay, and a backup is made first.', 'sentinel-watch' ), $sntw_r['path'] )
+						/* translators: %s: file path. */
+						: sprintf( __( '%s stays: the website needs it. New salts are made separately under Repair, because they log everyone out.', 'sentinel-watch' ), $sntw_r['path'] )
+				);
+				?>
+			</li>
+		<?php endforeach; ?>
 		<?php if ( $sntw_refused ) : ?>
 			<li>
 				<?php
@@ -113,6 +127,41 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 	<?php endif; ?>
 </section>
 
+<?php if ( $sntw_repairs ) : ?>
+<section class="sntw-card">
+	<h2 class="sntw-card-title"><?php esc_html_e( 'Cleaned instead of quarantined', 'sentinel-watch' ); ?></h2>
+	<p class="sntw-muted"><?php esc_html_e( 'The website does not work without these files, so they are not taken away. Their findings are real: the suspicious lines are removed instead.', 'sentinel-watch' ); ?></p>
+	<ul class="sntw-action-list">
+		<?php foreach ( $sntw_repairs as $sntw_r ) : ?>
+			<?php
+			$sntw_r_install = dirname( (string) $sntw_r['path'] );
+			$sntw_r_install = '.' === $sntw_r_install ? '' : $sntw_r_install;
+			?>
+			<li>
+				<div>
+					<code><?php echo esc_html( $sntw_r['path'] ); ?></code>
+					<span class="sntw-row-meta"><?php echo esc_html( \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS === $sntw_r['repair'] ? __( 'Cleaned when you confirm below. Check the changes first if you like.', 'sentinel-watch' ) : __( 'Not changed here. Use "New salts" if an attacker may have had access.', 'sentinel-watch' ) ); ?></span>
+				</div>
+				<a class="button" href="
+				<?php
+				echo esc_url(
+					Admin::url(
+						Admin::PAGE_REPAIR,
+						array(
+							'repair'  => $sntw_r['repair'],
+							'install' => $sntw_r_install,
+						)
+					)
+				);
+				?>
+										"><?php echo esc_html( \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS === $sntw_r['repair'] ? __( 'Show the changes', 'sentinel-watch' ) : __( 'New salts…', 'sentinel-watch' ) ); ?></a>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+</section>
+<?php endif; ?>
+
+<?php if ( $sntw_plan ) : ?>
 <section class="sntw-card">
 	<h2 class="sntw-card-title"><?php esc_html_e( 'Files', 'sentinel-watch' ); ?></h2>
 	<div class="sntw-table-wrap">
@@ -189,6 +238,7 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 		</p>
 	<?php endif; ?>
 </section>
+<?php endif; ?>
 
 <section class="sntw-card">
 	<h2 class="sntw-card-title"><?php esc_html_e( 'Confirm', 'sentinel-watch' ); ?></h2>
@@ -228,7 +278,20 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 		<?php if ( $sntw_verified ) : ?>
 			<p><label><input type="checkbox" name="include_verified" value="1"> <?php esc_html_e( 'Also quarantine the files that match the official checksums (not recommended).', 'sentinel-watch' ); ?></label></p>
 		<?php endif; ?>
-		<p><label><input type="checkbox" name="confirm" value="1" required> <?php echo esc_html( $sntw_folders ? __( 'Yes, take this off the website and keep it in quarantine.', 'sentinel-watch' ) : __( 'I understand that these files are removed from the website and kept in quarantine.', 'sentinel-watch' ) ); ?></label></p>
-		<p><button type="submit" class="button button-primary"><?php echo esc_html( $sntw_folders ? __( 'Move to quarantine', 'sentinel-watch' ) : __( 'Move files to quarantine', 'sentinel-watch' ) ); ?></button></p>
+		<?php
+		$sntw_ht_only = ! $sntw_folders && ! $sntw_movable && array_filter( $sntw_repairs, static fn( $i ) => \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS === $i['repair'] );
+		if ( $sntw_ht_only ) {
+			$sntw_check  = __( 'Yes, remove the suspicious lines (a backup is made first).', 'sentinel-watch' );
+			$sntw_submit = __( 'Clean up', 'sentinel-watch' );
+		} elseif ( $sntw_folders ) {
+			$sntw_check  = __( 'Yes, take this off the website and keep it in quarantine.', 'sentinel-watch' );
+			$sntw_submit = __( 'Move to quarantine', 'sentinel-watch' );
+		} else {
+			$sntw_check  = __( 'I understand that these files are removed from the website and kept in quarantine.', 'sentinel-watch' );
+			$sntw_submit = __( 'Move files to quarantine', 'sentinel-watch' );
+		}
+		?>
+		<p><label><input type="checkbox" name="confirm" value="1" required> <?php echo esc_html( $sntw_check ); ?></label></p>
+		<p><button type="submit" class="button button-primary"><?php echo esc_html( $sntw_submit ); ?></button></p>
 	</form>
 </section>

@@ -107,6 +107,9 @@ By default the scan history, baseline and review log are kept, so nothing is los
 == Changelog ==
 
 = 0.4.2 =
+* A main .htaccess with suspicious lines is no longer shown as "skipped" when you quarantine a selection: it gets its own block "Cleaned instead of quarantined" and is cleaned with the same confirmation (backup first). wp-config.php is listed there too, with a link to New salts.
+* Recommended actions on the dashboard include "Clean up" for a main .htaccess with suspicious lines (one click and "Sure?").
+* Clearer text when a file the website needs is not quarantined: its findings are still a risk, and the text says how to fix them.
 * New on the dashboard: Recommended actions. Suspicious plugins and files are listed in plain language, each with one button and an on-page "Sure?" step, plus "Move all to quarantine".
 * A whole plugin or theme (also in a nested copy of WordPress) can be moved to quarantine in one step: an active plugin is switched off first without running its own code, and the folder is put back or deleted permanently as one item under Quarantine.
 * The same one-step button on Plugins and themes and on findings about a plugin or theme; the quarantine button on a finding no longer opens a separate page.

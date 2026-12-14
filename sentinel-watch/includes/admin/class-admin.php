@@ -573,11 +573,31 @@ final class Admin {
 				'extension' => Quarantine::in_extension( $path ),
 				'size'      => is_file( $abs ) ? (int) filesize( $abs ) : 0,
 				'is_dir'    => false,
+				'repair'    => self::repair_kind_for( $path ),
 				// Must-use plugins, files in the main folder and known hosting files: one at a time only.
 				'single'    => \NalO\SentinelWatch\Core\Host_Files::single_only( $path ),
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * The repair for a file that is cleaned instead of quarantined: the main .htaccess or
+	 * wp-config.php of an installation ('' for other files).
+	 *
+	 * @param string $path Relative path.
+	 */
+	public static function repair_kind_for( string $path ): string {
+		$folder = dirname( $path );
+		$folder = '.' === $folder ? '' : $folder;
+		if ( ! in_array( $folder, Repair::installs(), true ) ) {
+			return '';
+		}
+		$name = basename( $path );
+		if ( '.htaccess' === $name ) {
+			return Repair::KIND_HTACCESS;
+		}
+		return 'wp-config.php' === $name ? Repair::KIND_SALTS : '';
 	}
 
 	/**
@@ -614,8 +634,36 @@ final class Admin {
 		$moved   = 0;
 		$folders = 0;
 		$skipped = 0;
+		$cleaned = 0;
 		$failed  = array();
 		foreach ( self::bulk_plan( (array) $data['paths'], (string) $data['component'], $folder ) as $item ) {
+			// A main .htaccess is cleaned instead (same confirmation); wp-config.php is left for Repair.
+			if ( ! empty( $item['repair'] ) ) {
+				if ( Repair::KIND_HTACCESS === $item['repair'] ) {
+					$install = dirname( $item['path'] );
+					$install = '.' === $install ? '' : $install;
+					$plan    = Repair::preview( Repair::KIND_HTACCESS, $install, array( 'keep' => null ) );
+					$result  = ! empty( $plan['ok'] ) ? Repair::apply(
+						Repair::KIND_HTACCESS,
+						$install,
+						(string) $plan['sha256'],
+						array(
+							'keep'   => (array) $plan['keep'],
+							'create' => false,
+							'reason' => $reason,
+						)
+					) : array(
+						'ok'      => false,
+						'message' => (string) ( $plan['message'] ?? '' ),
+					);
+					if ( $result['ok'] ) {
+						++$cleaned;
+					} else {
+						$failed[] = $item['path'] . ': ' . $result['message'];
+					}
+				}
+				continue;
+			}
 			if ( '' !== $item['refusal'] || '' !== $item['single'] || ( $item['verified'] && ! $verified ) ) {
 				++$skipped;
 				continue;
@@ -633,6 +681,13 @@ final class Admin {
 		delete_transient( self::bulk_key( $token ) );
 		/* translators: 1: files moved, 2: files skipped, 3: files that failed. */
 		$message = sprintf( __( '%1$d files moved to quarantine, %2$d skipped, %3$d failed.', 'sentinel-watch' ), $moved, $skipped, count( $failed ) );
+		if ( $cleaned && ! $moved && ! $skipped && ! $failed && ! $folders ) {
+			$message = '';
+		}
+		if ( $cleaned ) {
+			/* translators: %d: number of .htaccess files. */
+			$message = trim( $message . ' ' . sprintf( _n( '%d .htaccess was cleaned (backup made first).', '%d .htaccess files were cleaned (backups made first).', $cleaned, 'sentinel-watch' ), $cleaned ) );
+		}
 		if ( $folders ) {
 			/* translators: %d: number of plugins or themes. */
 			$message = sprintf( _n( '%d plugin or theme was moved to quarantine as a whole and no longer runs on the website.', '%d plugins or themes were moved to quarantine as a whole and no longer run on the website.', $folders, 'sentinel-watch' ), $folders ) . ' ' . $message;

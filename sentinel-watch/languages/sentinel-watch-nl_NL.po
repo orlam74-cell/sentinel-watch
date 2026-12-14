@@ -215,7 +215,7 @@ msgstr "Hele thema in quarantaine zetten"
 msgid "Move the whole plugin to quarantine"
 msgstr "Hele plugin in quarantaine zetten"
 
-#: admin/views/components.php:235 admin/views/dashboard.php:95
+#: admin/views/components.php:235 admin/views/dashboard.php:97
 #: admin/views/finding-detail.php:193 admin/views/finding-detail.php:218
 msgid "Yes, move to quarantine"
 msgstr "Ja, in quarantaine zetten"
@@ -363,42 +363,50 @@ msgstr "Thema \"%s\""
 msgid "Plugin \"%s\""
 msgstr "Plugin \"%s\""
 
-#: admin/views/dashboard.php:93 admin/views/finding-detail.php:216
+#: admin/views/dashboard.php:93 admin/views/quarantine-bulk.php:285
+msgid "Clean up"
+msgstr "Opschonen"
+
+#: admin/views/dashboard.php:93
+msgid "Yes, clean up"
+msgstr "Ja, opschonen"
+
+#: admin/views/dashboard.php:95 admin/views/finding-detail.php:216
 msgid "Check and quarantine…"
 msgstr "Bekijken en in quarantaine…"
 
-#: admin/views/dashboard.php:95 admin/views/quarantine-bulk.php:232
+#: admin/views/dashboard.php:97 admin/views/quarantine-bulk.php:288
 #: admin/views/quarantine-confirm.php:19 admin/views/quarantine-confirm.php:86
 msgid "Move to quarantine"
 msgstr "In quarantaine plaatsen"
 
-#: admin/views/dashboard.php:95 admin/views/finding-detail.php:218
+#: admin/views/dashboard.php:97 admin/views/finding-detail.php:218
 msgid "Move file to quarantine"
 msgstr "Bestand in quarantaine zetten"
 
-#: admin/views/dashboard.php:103
+#: admin/views/dashboard.php:105
 msgid "Overview"
 msgstr "Overzicht"
 
-#: admin/views/dashboard.php:105
+#: admin/views/dashboard.php:107
 msgid "Security Score"
 msgstr "Security Score"
 
-#: admin/views/dashboard.php:114
+#: admin/views/dashboard.php:116
 msgid "Scan complete."
 msgstr "Scan voltooid."
 
-#: admin/views/dashboard.php:118
+#: admin/views/dashboard.php:120
 msgid "Incomplete scan"
 msgstr "Onvolledige scan"
 
-#: admin/views/dashboard.php:127
+#: admin/views/dashboard.php:129
 msgid "How is the score calculated?"
 msgstr "Hoe wordt de score berekend?"
 
 #. translators: 1-4: points subtracted for critical, high, medium and low
 #. findings.
-#: admin/views/dashboard.php:132
+#: admin/views/dashboard.php:134
 #, php-format
 msgid ""
 "Start at 100. Each open finding subtracts points: CRITICAL %1$d, HIGH %2$d, "
@@ -411,62 +419,62 @@ msgstr ""
 "genegeerd zijn gemarkeerd tellen niet mee. Zolang er een CRITICAL-bevinding "
 "open staat, is de score maximaal 49. De score komt nooit onder 0."
 
-#: admin/views/dashboard.php:149
+#: admin/views/dashboard.php:151
 msgid "Critical"
 msgstr "Kritiek"
 
-#: admin/views/dashboard.php:155 includes/admin/class-ui.php:199
+#: admin/views/dashboard.php:157 includes/admin/class-ui.php:199
 msgid "High risk"
 msgstr "Hoog risico"
 
-#: admin/views/dashboard.php:161
+#: admin/views/dashboard.php:163
 msgid "Warnings"
 msgstr "Waarschuwingen"
 
-#: admin/views/dashboard.php:167
+#: admin/views/dashboard.php:169
 msgid "Changed since baseline"
 msgstr "Gewijzigd sinds baseline"
 
-#: admin/views/dashboard.php:167
+#: admin/views/dashboard.php:169
 msgid "Changed files (last scan)"
 msgstr "Gewijzigde bestanden (laatste scan)"
 
-#: admin/views/dashboard.php:183
+#: admin/views/dashboard.php:185
 msgid "View history"
 msgstr "Historie bekijken"
 
-#: admin/views/dashboard.php:186
+#: admin/views/dashboard.php:188
 msgid "Nothing open"
 msgstr "Niets open"
 
-#: admin/views/dashboard.php:189
+#: admin/views/dashboard.php:191
 msgid "Review needed"
 msgstr "Beoordeling nodig"
 
-#: admin/views/dashboard.php:197
+#: admin/views/dashboard.php:199
 msgid "Last scan"
 msgstr "Laatste scan"
 
 #. translators: 1: date, 2: number of files, 3: duration.
-#: admin/views/dashboard.php:206
+#: admin/views/dashboard.php:208
 #, php-format
 msgid "%1$s · %2$s files · %3$s"
 msgstr "%1$s · %2$s bestanden · %3$s"
 
-#: admin/views/dashboard.php:215
+#: admin/views/dashboard.php:217
 msgid "Never"
 msgstr "Nooit"
 
-#: admin/views/dashboard.php:216
+#: admin/views/dashboard.php:218
 msgid "Start your first scan to see results."
 msgstr "Start je eerste scan om resultaten te zien."
 
-#: admin/views/dashboard.php:226
+#: admin/views/dashboard.php:228
 msgid "Baseline"
 msgstr "Baseline"
 
 #. translators: 1: date, 2: number of files.
-#: admin/views/dashboard.php:232
+#: admin/views/dashboard.php:234
 #, php-format
 msgid ""
 "Locked on %1$s with %2$s files. Changes after this moment are reported as "
@@ -475,7 +483,7 @@ msgstr ""
 "Vastgezet op %1$s met %2$s bestanden. Wijzigingen na dit moment worden "
 "gemeld als nieuwe of gewijzigde bestanden."
 
-#: admin/views/dashboard.php:239
+#: admin/views/dashboard.php:241
 msgid ""
 "Not locked yet. The first scan is not treated as clean automatically: review"
 " the findings, mark what you trust, then lock the baseline."
@@ -484,16 +492,16 @@ msgstr ""
 "beschouwd: beoordeel de bevindingen, markeer wat je vertrouwt en zet daarna "
 "de baseline vast."
 
-#: admin/views/dashboard.php:245
+#: admin/views/dashboard.php:247
 msgid "Lock the baseline again at the current state"
 msgstr "Baseline opnieuw vastzetten op de huidige stand"
 
-#: admin/views/dashboard.php:245
+#: admin/views/dashboard.php:247
 msgid "Lock the baseline"
 msgstr "Baseline vastzetten"
 
 #. translators: %s: number of open findings.
-#: admin/views/dashboard.php:256
+#: admin/views/dashboard.php:258
 #, php-format
 msgid ""
 "%s finding still needs review. Locking does not mark it as trusted; it stays"
@@ -508,17 +516,17 @@ msgstr[1] ""
 "%s bevindingen hebben nog beoordeling nodig. Vastzetten markeert ze niet als"
 " vertrouwd; ze blijven open."
 
-#: admin/views/dashboard.php:260
+#: admin/views/dashboard.php:262
 msgid "All findings have been reviewed."
 msgstr "Alle bevindingen zijn beoordeeld."
 
-#: admin/views/dashboard.php:266 admin/views/finding-detail.php:174
-#: admin/views/quarantine-bulk.php:225 admin/views/quarantine-confirm.php:82
+#: admin/views/dashboard.php:268 admin/views/finding-detail.php:174
+#: admin/views/quarantine-bulk.php:275 admin/views/quarantine-confirm.php:82
 #: admin/views/repair-confirm.php:170 admin/views/repair.php:107
 msgid "Reason (optional, stored in the review log)"
 msgstr "Reden (optioneel, wordt bewaard in het beoordelingslog)"
 
-#: admin/views/dashboard.php:270
+#: admin/views/dashboard.php:272
 msgid ""
 "I have reviewed the files and want to use the current state as the trusted "
 "baseline."
@@ -526,118 +534,118 @@ msgstr ""
 "Ik heb de bestanden beoordeeld en wil de huidige stand gebruiken als "
 "vertrouwde baseline."
 
-#: admin/views/dashboard.php:272
+#: admin/views/dashboard.php:274
 msgid "Lock baseline"
 msgstr "Baseline vastzetten"
 
-#: admin/views/dashboard.php:279
+#: admin/views/dashboard.php:281
 msgid "Scan modules"
 msgstr "Scanmodules"
 
-#: admin/views/dashboard.php:285
+#: admin/views/dashboard.php:287
 msgid "Failed during the last scan"
 msgstr "Mislukt tijdens de laatste scan"
 
-#: admin/views/dashboard.php:289
+#: admin/views/dashboard.php:291
 msgid "Not scanned yet"
 msgstr "Nog niet gescand"
 
 #. translators: 1: number of findings, 2: highest risk.
-#: admin/views/dashboard.php:294
+#: admin/views/dashboard.php:296
 #, php-format
 msgid "%1$d to review (highest: %2$s)"
 msgid_plural "%1$d to review (highest: %2$s)"
 msgstr[0] "%1$d te beoordelen (hoogste: %2$s)"
 msgstr[1] "%1$d te beoordelen (hoogste: %2$s)"
 
-#: admin/views/dashboard.php:300
+#: admin/views/dashboard.php:302
 #, php-format
 msgid "In order · %d notice"
 msgid_plural "In order · %d notices"
 msgstr[0] "In orde · %d melding"
 msgstr[1] "In orde · %d meldingen"
 
-#: admin/views/dashboard.php:301
+#: admin/views/dashboard.php:303
 msgid "In order"
 msgstr "In orde"
 
-#: admin/views/dashboard.php:316
+#: admin/views/dashboard.php:318
 msgid "Recent scans"
 msgstr "Recente scans"
 
-#: admin/views/dashboard.php:318
+#: admin/views/dashboard.php:320
 msgid "No scans yet."
 msgstr "Nog geen scans."
 
-#: admin/views/dashboard.php:324
+#: admin/views/dashboard.php:326
 msgid "Started"
 msgstr "Gestart"
 
-#: admin/views/dashboard.php:325
+#: admin/views/dashboard.php:327
 msgid "Trigger"
 msgstr "Aanleiding"
 
-#: admin/views/dashboard.php:326 admin/views/findings.php:84
+#: admin/views/dashboard.php:328 admin/views/findings.php:84
 #: admin/views/findings.php:253 admin/views/quarantine.php:39
 #: admin/views/quarantine.php:121 admin/views/repair.php:126
 #: includes/admin/class-export.php:40
 msgid "Status"
 msgstr "Status"
 
-#: admin/views/dashboard.php:327 admin/views/quarantine-bulk.php:117
+#: admin/views/dashboard.php:329 admin/views/quarantine-bulk.php:166
 msgid "Files"
 msgstr "Bestanden"
 
-#: admin/views/dashboard.php:328 includes/admin/class-history-data.php:33
+#: admin/views/dashboard.php:330 includes/admin/class-history-data.php:33
 msgid "Changed"
 msgstr "Gewijzigd"
 
-#: admin/views/dashboard.php:329
+#: admin/views/dashboard.php:331
 msgid "New findings"
 msgstr "Nieuwe bevindingen"
 
-#: admin/views/dashboard.php:330
+#: admin/views/dashboard.php:332
 msgid "Score"
 msgstr "Score"
 
-#: admin/views/dashboard.php:331
+#: admin/views/dashboard.php:333
 msgid "Duration"
 msgstr "Duur"
 
-#: admin/views/dashboard.php:337
+#: admin/views/dashboard.php:339
 msgid "Running"
 msgstr "Bezig"
 
-#: admin/views/dashboard.php:338
+#: admin/views/dashboard.php:340
 msgid "Completed"
 msgstr "Voltooid"
 
-#: admin/views/dashboard.php:339
+#: admin/views/dashboard.php:341
 msgid "Incomplete"
 msgstr "Onvolledig"
 
-#: admin/views/dashboard.php:340
+#: admin/views/dashboard.php:342
 msgid "Failed"
 msgstr "Mislukt"
 
-#: admin/views/dashboard.php:343
+#: admin/views/dashboard.php:345
 msgid "Manual"
 msgstr "Handmatig"
 
-#: admin/views/dashboard.php:344
+#: admin/views/dashboard.php:346
 msgid "Scheduled"
 msgstr "Gepland"
 
-#: admin/views/dashboard.php:345
+#: admin/views/dashboard.php:347
 msgid "WP-CLI"
 msgstr "WP-CLI"
 
-#: admin/views/dashboard.php:367
+#: admin/views/dashboard.php:369
 msgid "Scheduled scans are switched off."
 msgstr "Geplande scans staan uit."
 
 #. translators: %s: date and time.
-#: admin/views/dashboard.php:370
+#: admin/views/dashboard.php:372
 #, php-format
 msgid "Next scheduled scan: %s (WP-Cron runs when your site gets visits)."
 msgstr ""
@@ -818,7 +826,7 @@ msgstr ""
 "Bekijk het oordeel over dit onderdeel, welke bestanden afwijken van de "
 "officiële versie en het advies voor een schone herinstallatie."
 
-#: admin/views/finding-detail.php:201 admin/views/quarantine-bulk.php:148
+#: admin/views/finding-detail.php:201 admin/views/quarantine-bulk.php:197
 msgid "Open Plugins and themes"
 msgstr "Plugins en thema's openen"
 
@@ -848,8 +856,8 @@ msgstr ""
 "Na een inbraak maken nieuwe salts elk gestolen inlogcookie waardeloos. Eerst"
 " wordt een gecontroleerde back-up gemaakt."
 
-#: admin/views/finding-detail.php:258 admin/views/quarantine-bulk.php:159
-#: admin/views/repair.php:65
+#: admin/views/finding-detail.php:258 admin/views/quarantine-bulk.php:157
+#: admin/views/quarantine-bulk.php:208 admin/views/repair.php:65
 msgid "New salts…"
 msgstr "Nieuwe salts…"
 
@@ -1242,7 +1250,7 @@ msgid "New SHA-256"
 msgstr "Nieuwe SHA-256"
 
 #: admin/views/history-detail.php:99 admin/views/history.php:76
-#: admin/views/quarantine-bulk.php:123 admin/views/quarantine-confirm.php:37
+#: admin/views/quarantine-bulk.php:172 admin/views/quarantine-confirm.php:37
 msgid "Size"
 msgstr "Grootte"
 
@@ -1309,13 +1317,13 @@ msgstr ""
 "Nog geen wijzigingen vastgelegd. Wijzigingen verschijnen vanaf de tweede "
 "scan."
 
-#: admin/views/history.php:74 admin/views/quarantine-bulk.php:122
+#: admin/views/history.php:74 admin/views/quarantine-bulk.php:171
 #: admin/views/quarantine-confirm.php:33 admin/views/quarantine.php:120
 #: admin/views/repair-confirm.php:57 admin/views/repair.php:124
 msgid "File"
 msgstr "Bestand"
 
-#: admin/views/quarantine-bulk.php:16 admin/views/quarantine-bulk.php:232
+#: admin/views/quarantine-bulk.php:16 admin/views/quarantine-bulk.php:291
 msgid "Move files to quarantine"
 msgstr "Bestanden in quarantaine plaatsen"
 
@@ -1332,16 +1340,16 @@ msgstr ""
 msgid "← Back to the findings"
 msgstr "← Terug naar de bevindingen"
 
-#: admin/views/quarantine-bulk.php:23 includes/admin/class-admin.php:605
+#: admin/views/quarantine-bulk.php:23 includes/admin/class-admin.php:625
 msgid "This selection has expired. Select the findings again."
 msgstr "Deze selectie is verlopen. Selecteer de bevindingen opnieuw."
 
-#: admin/views/quarantine-bulk.php:41
+#: admin/views/quarantine-bulk.php:42
 msgid "Summary"
 msgstr "Samenvatting"
 
 #. translators: 1: plugin or theme folder name, 2: number of files.
-#: admin/views/quarantine-bulk.php:50
+#: admin/views/quarantine-bulk.php:51
 #, php-format
 msgid ""
 "The whole theme %1$s (%2$d file) is taken off the website and kept in "
@@ -1356,7 +1364,7 @@ msgstr[1] ""
 "Het hele thema %1$s (%2$d bestanden) wordt van de website gehaald en bewaard"
 " in quarantaine."
 
-#: admin/views/quarantine-bulk.php:50
+#: admin/views/quarantine-bulk.php:51
 #, php-format
 msgid ""
 "The whole plugin %1$s (%2$d file) is taken off the website and kept in "
@@ -1371,12 +1379,12 @@ msgstr[1] ""
 "De hele plugin %1$s (%2$d bestanden) wordt van de website gehaald en bewaard"
 " in quarantaine."
 
-#: admin/views/quarantine-bulk.php:58
+#: admin/views/quarantine-bulk.php:59
 msgid "It is switched off first, without running its own code."
 msgstr "Hij wordt eerst uitgeschakeld, zonder zijn eigen code uit te voeren."
 
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:66
+#: admin/views/quarantine-bulk.php:67
 #, php-format
 msgid "%d file will be moved to quarantine."
 msgid_plural "%d files will be moved to quarantine."
@@ -1384,7 +1392,7 @@ msgstr[0] "%d bestand wordt in quarantaine geplaatst."
 msgstr[1] "%d bestanden worden in quarantaine geplaatst."
 
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:75
+#: admin/views/quarantine-bulk.php:76
 #, php-format
 msgid "%d of them is not part of a plugin or theme."
 msgid_plural "%d of them are not part of a plugin or theme."
@@ -1392,7 +1400,7 @@ msgstr[0] "Daarvan hoort %d bestand niet bij een plugin of thema."
 msgstr[1] "Daarvan horen %d bestanden niet bij een plugin of thema."
 
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:84
+#: admin/views/quarantine-bulk.php:85
 #, php-format
 msgid ""
 "%d must-use plugin or file in the main WordPress folder is left in place: "
@@ -1409,7 +1417,7 @@ msgstr[1] ""
 " zulke bestanden komen vaak van je hostingpartij en gaan alleen één voor één"
 " in quarantaine."
 
-#: admin/views/quarantine-bulk.php:89
+#: admin/views/quarantine-bulk.php:90
 msgid ""
 "Nothing is deleted: you can put everything back with one click under "
 "Sentinel Watch > Quarantine, or delete it there for good."
@@ -1418,7 +1426,7 @@ msgstr ""
 "met één klik terug, of verwijder je het daar definitief."
 
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:95
+#: admin/views/quarantine-bulk.php:96
 #, php-format
 msgid ""
 "%d file matches the official WordPress.org checksum and is skipped, unless "
@@ -1433,8 +1441,27 @@ msgstr[1] ""
 "%d bestanden komen overeen met de officiële checksums van WordPress.org en "
 "worden overgeslagen, tenzij je hieronder het vakje aanvinkt."
 
+#: admin/views/quarantine-bulk.php:106
+#, php-format
+msgid ""
+"%s is cleaned instead of quarantined: the suspicious lines are removed, the "
+"other rules stay, and a backup is made first."
+msgstr ""
+"%s wordt opgeschoond in plaats van in quarantaine gezet: de verdachte regels"
+" gaan eruit, de andere regels blijven staan en er wordt eerst een backup "
+"gemaakt."
+
+#: admin/views/quarantine-bulk.php:108
+#, php-format
+msgid ""
+"%s stays: the website needs it. New salts are made separately under Repair, "
+"because they log everyone out."
+msgstr ""
+"%s blijft staan: de website heeft het nodig. Nieuwe salts maak je apart "
+"onder Herstel, omdat iedereen dan wordt uitgelogd."
+
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:103
+#: admin/views/quarantine-bulk.php:117
 #, php-format
 msgid "%d file cannot be quarantined and is skipped (see the list)."
 msgid_plural "%d files cannot be quarantined and are skipped (see the list)."
@@ -1444,7 +1471,7 @@ msgstr[1] ""
 "%d bestanden kunnen niet in quarantaine en worden overgeslagen (zie de "
 "lijst)."
 
-#: admin/views/quarantine-bulk.php:109
+#: admin/views/quarantine-bulk.php:123
 msgid ""
 "Files that match the official checksums are exactly the files published on "
 "WordPress.org. Findings in them are almost always normal code of that plugin"
@@ -1457,7 +1484,7 @@ msgstr ""
 "bibliotheek). Ze in quarantaine plaatsen maakt de plugin meestal kapot "
 "zonder dat er malware verdwijnt."
 
-#: admin/views/quarantine-bulk.php:112
+#: admin/views/quarantine-bulk.php:126
 msgid ""
 "Some files belong to a plugin or theme. That plugin or theme may stop "
 "working, or break pages, until you restore the files or reinstall it from a "
@@ -1470,60 +1497,89 @@ msgstr ""
 "vervangen die je vertrouwt, is verwijderen en opnieuw installeren meestal "
 "beter."
 
-#: admin/views/quarantine-bulk.php:124 admin/views/quarantine-confirm.php:53
+#: admin/views/quarantine-bulk.php:132
+msgid "Cleaned instead of quarantined"
+msgstr "Opschonen in plaats van quarantaine"
+
+#: admin/views/quarantine-bulk.php:133
+msgid ""
+"The website does not work without these files, so they are not taken away. "
+"Their findings are real: the suspicious lines are removed instead."
+msgstr ""
+"Zonder deze bestanden werkt de website niet, dus ze worden niet weggehaald. "
+"De bevindingen kloppen wel: in plaats daarvan gaan de verdachte regels "
+"eruit."
+
+#: admin/views/quarantine-bulk.php:143
+msgid "Cleaned when you confirm below. Check the changes first if you like."
+msgstr ""
+"Wordt opgeschoond als je hieronder bevestigt. Bekijk eerst de wijzigingen "
+"als je wilt."
+
+#: admin/views/quarantine-bulk.php:143
+msgid "Not changed here. Use \"New salts\" if an attacker may have had access."
+msgstr ""
+"Wordt hier niet gewijzigd. Gebruik \"Nieuwe salts\" als een aanvaller "
+"toegang kan hebben gehad."
+
+#: admin/views/quarantine-bulk.php:157
+msgid "Show the changes"
+msgstr "Wijzigingen bekijken"
+
+#: admin/views/quarantine-bulk.php:173 admin/views/quarantine-confirm.php:53
 msgid "What happens"
 msgstr "Wat er gebeurt"
 
-#: admin/views/quarantine-bulk.php:130
+#: admin/views/quarantine-bulk.php:179
 msgid "no finding"
 msgstr "geen bevinding"
 
-#: admin/views/quarantine-bulk.php:131
+#: admin/views/quarantine-bulk.php:180
 msgid "folder"
 msgstr "map"
 
-#: admin/views/quarantine-bulk.php:135 admin/views/quarantine-bulk.php:162
+#: admin/views/quarantine-bulk.php:184 admin/views/quarantine-bulk.php:211
 msgid "Skipped:"
 msgstr "Overgeslagen:"
 
-#: admin/views/quarantine-bulk.php:159
+#: admin/views/quarantine-bulk.php:208
 msgid "Clean this .htaccess…"
 msgstr "Deze .htaccess opschonen…"
 
 #. translators: %d: number of files.
-#: admin/views/quarantine-bulk.php:167
+#: admin/views/quarantine-bulk.php:216
 #, php-format
 msgid "Whole folder to quarantine (%d file)"
 msgid_plural "Whole folder to quarantine (%d files)"
 msgstr[0] "Hele map naar quarantaine (%d bestand)"
 msgstr[1] "Hele map naar quarantaine (%d bestanden)"
 
-#: admin/views/quarantine-bulk.php:172
+#: admin/views/quarantine-bulk.php:221
 msgid "Skipped unless ticked: matches the official checksum"
 msgstr ""
 "Overgeslagen tenzij aangevinkt: komt overeen met de officiële checksum"
 
-#: admin/views/quarantine-bulk.php:174
+#: admin/views/quarantine-bulk.php:223
 msgid "Moved to quarantine"
 msgstr "In quarantaine geplaatst"
 
 #. translators: %d: number of files not shown.
-#: admin/views/quarantine-bulk.php:187
+#: admin/views/quarantine-bulk.php:236
 #, php-format
 msgid "And %d more files."
 msgstr "En nog %d bestanden."
 
-#: admin/views/quarantine-bulk.php:194
+#: admin/views/quarantine-bulk.php:244
 msgid "Confirm"
 msgstr "Bevestigen"
 
 #. translators: %s: plugin or theme.
-#: admin/views/quarantine-bulk.php:212
+#: admin/views/quarantine-bulk.php:262
 #, php-format
 msgid "Also include the files without findings of %s…"
 msgstr "Ook de bestanden zonder bevindingen van %s meenemen…"
 
-#: admin/views/quarantine-bulk.php:229
+#: admin/views/quarantine-bulk.php:279
 msgid ""
 "Also quarantine the files that match the official checksums (not "
 "recommended)."
@@ -1531,11 +1587,15 @@ msgstr ""
 "Ook de bestanden die overeenkomen met de officiële checksums in quarantaine "
 "plaatsen (niet aanbevolen)."
 
-#: admin/views/quarantine-bulk.php:231
+#: admin/views/quarantine-bulk.php:284
+msgid "Yes, remove the suspicious lines (a backup is made first)."
+msgstr "Ja, haal de verdachte regels weg (er wordt eerst een backup gemaakt)."
+
+#: admin/views/quarantine-bulk.php:287
 msgid "Yes, take this off the website and keep it in quarantine."
 msgstr "Ja, haal dit van de website en bewaar het in quarantaine."
 
-#: admin/views/quarantine-bulk.php:231
+#: admin/views/quarantine-bulk.php:290
 msgid ""
 "I understand that these files are removed from the website and kept in "
 "quarantine."
@@ -2246,7 +2306,7 @@ msgstr ""
 msgid "Tick the confirmation box to lock the baseline."
 msgstr "Vink het bevestigingsvakje aan om de baseline vast te zetten."
 
-#: includes/admin/class-admin.php:365 includes/admin/class-admin.php:1040
+#: includes/admin/class-admin.php:365 includes/admin/class-admin.php:1092
 msgid "Finding not found."
 msgstr "Bevinding niet gevonden."
 
@@ -2288,20 +2348,28 @@ msgstr "De updatecontrole staat uit in de instellingen."
 msgid "None of the selected findings belongs to a file."
 msgstr "Geen van de geselecteerde bevindingen hoort bij een bestand."
 
-#: includes/admin/class-admin.php:610
+#: includes/admin/class-admin.php:630
 msgid "Tick the confirmation box to move the files to quarantine."
 msgstr ""
 "Vink het bevestigingsvakje aan om de bestanden in quarantaine te plaatsen."
 
 #. translators: 1: files moved, 2: files skipped, 3: files that failed.
-#: includes/admin/class-admin.php:635
+#: includes/admin/class-admin.php:683
 #, php-format
 msgid "%1$d files moved to quarantine, %2$d skipped, %3$d failed."
 msgstr ""
 "%1$d bestanden in quarantaine geplaatst, %2$d overgeslagen, %3$d mislukt."
 
+#. translators: %d: number of .htaccess files.
+#: includes/admin/class-admin.php:686
+#, php-format
+msgid "%d .htaccess was cleaned (backup made first)."
+msgid_plural "%d .htaccess files were cleaned (backups made first)."
+msgstr[0] "%d .htaccess is opgeschoond (eerst een backup gemaakt)."
+msgstr[1] "%d .htaccess-bestanden zijn opgeschoond (eerst backups gemaakt)."
+
 #. translators: %d: number of plugins or themes.
-#: includes/admin/class-admin.php:638
+#: includes/admin/class-admin.php:690
 #, php-format
 msgid ""
 "%d plugin or theme was moved to quarantine as a whole and no longer runs on "
@@ -2316,28 +2384,28 @@ msgstr[1] ""
 "%d plugins of thema's zijn als geheel in quarantaine gezet en draaien niet "
 "meer op de website."
 
-#: includes/admin/class-admin.php:660
+#: includes/admin/class-admin.php:712
 msgid "Tick the confirmation box to delete the copies permanently."
 msgstr ""
 "Vink het bevestigingsvakje aan om de kopieën definitief te verwijderen."
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:676
+#: includes/admin/class-admin.php:728
 #, php-format
 msgid "%1$d copies deleted permanently, %2$d failed."
 msgstr "%1$d kopieën definitief verwijderd, %2$d mislukt."
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:679
+#: includes/admin/class-admin.php:731
 #, php-format
 msgid "%1$d files restored, %2$d failed."
 msgstr "%1$d bestanden teruggezet, %2$d mislukt."
 
-#: includes/admin/class-admin.php:714 includes/admin/class-admin.php:736
+#: includes/admin/class-admin.php:766 includes/admin/class-admin.php:788
 msgid "Tick the confirmation box to delete the copy permanently."
 msgstr "Vink het bevestigingsvakje aan om de kopie definitief te verwijderen."
 
-#: includes/admin/class-admin.php:804 includes/admin/class-admin.php:840
+#: includes/admin/class-admin.php:856 includes/admin/class-admin.php:892
 msgid "Tick the confirmation box first."
 msgstr "Vink eerst het bevestigingsvakje aan."
 
@@ -2397,16 +2465,24 @@ msgstr "Meerdere waarschuwingssignalen samen in deze plugin of dit thema."
 msgid "Hidden from the plugin list or not a normal plugin."
 msgstr "Verborgen in de pluginlijst of geen normale plugin."
 
-#: includes/admin/class-quick-actions.php:128
+#: includes/admin/class-quick-actions.php:141
+msgid ""
+"Suspicious lines in .htaccess. They are removed; the other rules stay and a "
+"backup is made first."
+msgstr ""
+"Verdachte regels in .htaccess. Die gaan eruit; de andere regels blijven "
+"staan en er wordt eerst een backup gemaakt."
+
+#: includes/admin/class-quick-actions.php:157
 msgid "You do not have permission to do this."
 msgstr "Je hebt geen toestemming om dit te doen."
 
-#: includes/admin/class-quick-actions.php:144
+#: includes/admin/class-quick-actions.php:173
 msgid "Nothing to do any more: run a new scan for an up-to-date list."
 msgstr ""
 "Er is niets meer te doen: start een nieuwe scan voor een actuele lijst."
 
-#: includes/admin/class-quick-actions.php:163
+#: includes/admin/class-quick-actions.php:197
 msgid ""
 "Must-use plugins and files in the main folder are quarantined one at a time:"
 " open the finding."
@@ -2414,18 +2490,19 @@ msgstr ""
 "Must-use plugins en bestanden in de hoofdmap gaan één voor één in "
 "quarantaine: open de bevinding."
 
-#: includes/admin/class-quick-actions.php:169
+#: includes/admin/class-quick-actions.php:203
+#: includes/admin/class-quick-actions.php:264
 msgid "One-click action with confirmation."
 msgstr "Actie met één klik en bevestiging."
 
 #. translators: 1: items moved, 2: items that failed.
-#: includes/admin/class-quick-actions.php:182
+#: includes/admin/class-quick-actions.php:216
 #, php-format
 msgid "%1$d taken off the website and kept in quarantine, %2$d failed."
 msgstr "%1$d van de website gehaald en bewaard in quarantaine, %2$d mislukt."
 
 #. translators: %d: number of files.
-#: includes/admin/class-quick-actions.php:189
+#: includes/admin/class-quick-actions.php:223
 #, php-format
 msgid ""
 "%d must-use plugin or file in the main folder was left in place: quarantine "
@@ -2440,11 +2517,15 @@ msgstr[1] ""
 "%d must-use plugins of bestanden in de hoofdmap zijn blijven staan: zet "
 "zulke bestanden één voor één in quarantaine."
 
-#: includes/admin/class-quick-actions.php:252
+#: includes/admin/class-quick-actions.php:253
+msgid "The .htaccess could not be cleaned."
+msgstr "De .htaccess kon niet worden opgeschoond."
+
+#: includes/admin/class-quick-actions.php:340
 msgid "Sure?"
 msgstr "Zeker weten?"
 
-#: includes/admin/class-quick-actions.php:254
+#: includes/admin/class-quick-actions.php:342
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -2756,22 +2837,34 @@ msgstr ""
 "te openen is."
 
 #: includes/core/class-quarantine.php:227
-#: includes/core/class-quarantine.php:258
-#: includes/core/class-quarantine.php:506
+#: includes/core/class-quarantine.php:260
+#: includes/core/class-quarantine.php:508
 msgid "Only files inside the WordPress folder can be quarantined."
 msgstr "Alleen bestanden binnen de WordPress-map kunnen in quarantaine."
 
-#: includes/core/class-quarantine.php:233
+#: includes/core/class-quarantine.php:234
 msgid ""
-"This file is needed for the website to work. Use Sentinel Watch > Repair "
-"(new salts, clean .htaccess) or remove the suspicious lines yourself instead"
-" of quarantining the whole file."
+"Not moved to quarantine: the website does not work without this file. The "
+"suspicious lines in it are still a risk. Remove them with \"Clean this "
+".htaccess\" (Sentinel Watch > Repair); the other rules stay and a backup is "
+"made first."
 msgstr ""
-"Dit bestand is nodig om de website te laten werken. Gebruik Sentinel Watch >"
-" Herstel (nieuwe salts, .htaccess opschonen) of haal de verdachte regels "
-"zelf weg, in plaats van het hele bestand in quarantaine te plaatsen."
+"Niet in quarantaine gezet: zonder dit bestand werkt de website niet. De "
+"verdachte regels erin zijn nog wel een risico. Haal ze weg met \"Deze "
+".htaccess opschonen\" (Sentinel Watch > Herstel); de andere regels blijven "
+"staan en er wordt eerst een backup gemaakt."
 
-#: includes/core/class-quarantine.php:236
+#: includes/core/class-quarantine.php:235
+msgid ""
+"Not moved to quarantine: the website does not work without this file. If it "
+"was changed by an attacker, give it new salts with \"New salts\" (Sentinel "
+"Watch > Repair) and remove suspicious lines yourself."
+msgstr ""
+"Niet in quarantaine gezet: zonder dit bestand werkt de website niet. Is het "
+"door een aanvaller gewijzigd, maak dan nieuwe salts met \"Nieuwe salts\" "
+"(Sentinel Watch > Herstel) en haal verdachte regels zelf weg."
+
+#: includes/core/class-quarantine.php:238
 msgid ""
 "This is a WordPress core file. Reinstall WordPress via Dashboard > Updates "
 "instead; that replaces core files with the official versions."
@@ -2779,22 +2872,22 @@ msgstr ""
 "Dit is een WordPress-corebestand. Installeer WordPress liever opnieuw via "
 "Dashboard > Updates; dat vervangt corebestanden door de officiële versies."
 
-#: includes/core/class-quarantine.php:240
-#: includes/core/class-quarantine.php:509
+#: includes/core/class-quarantine.php:242
+#: includes/core/class-quarantine.php:511
 msgid "Sentinel Watch does not quarantine its own files."
 msgstr "Sentinel Watch plaatst zijn eigen bestanden niet in quarantaine."
 
-#: includes/core/class-quarantine.php:244
+#: includes/core/class-quarantine.php:246
 msgid "This file is already in the quarantine folder."
 msgstr "Dit bestand staat al in de quarantainemap."
 
-#: includes/core/class-quarantine.php:248
-#: includes/core/class-quarantine.php:414
-#: includes/core/class-quarantine.php:499
+#: includes/core/class-quarantine.php:250
+#: includes/core/class-quarantine.php:416
+#: includes/core/class-quarantine.php:501
 msgid "Links are not quarantined."
 msgstr "Links worden niet in quarantaine geplaatst."
 
-#: includes/core/class-quarantine.php:251
+#: includes/core/class-quarantine.php:253
 msgid ""
 "This is a folder (a whole plugin or theme), not a file. Sentinel Watch "
 "quarantines single files: the files in it that have a finding are listed "
@@ -2805,17 +2898,17 @@ msgstr ""
 "staan apart in de lijst. Wil je de hele plugin vervangen, kijk dan bij "
 "Plugins en thema's."
 
-#: includes/core/class-quarantine.php:254
-#: includes/core/class-quarantine.php:417
+#: includes/core/class-quarantine.php:256
+#: includes/core/class-quarantine.php:419
 msgid "The file no longer exists."
 msgstr "Het bestand bestaat niet meer."
 
-#: includes/core/class-quarantine.php:261
-#: includes/core/class-quarantine.php:420
+#: includes/core/class-quarantine.php:263
+#: includes/core/class-quarantine.php:422
 msgid "The file is too large to quarantine (more than 32 MB)."
 msgstr "Het bestand is te groot voor quarantaine (meer dan 32 MB)."
 
-#: includes/core/class-quarantine.php:305
+#: includes/core/class-quarantine.php:307
 msgid ""
 "The file changed after the last scan. Run a new scan first, so you know what"
 " you are moving."
@@ -2823,50 +2916,50 @@ msgstr ""
 "Het bestand is veranderd sinds de laatste scan. Scan eerst opnieuw, zodat je"
 " weet wat je verplaatst."
 
-#: includes/core/class-quarantine.php:309
+#: includes/core/class-quarantine.php:311
 msgid "The file could not be read completely. Nothing was changed."
 msgstr "Het bestand kon niet volledig worden gelezen. Er is niets gewijzigd."
 
-#: includes/core/class-quarantine.php:315
+#: includes/core/class-quarantine.php:317
 msgid "The quarantine copy could not be written. Nothing was changed."
 msgstr ""
 "De quarantainekopie kon niet worden geschreven. Er is niets gewijzigd."
 
-#: includes/core/class-quarantine.php:323
+#: includes/core/class-quarantine.php:325
 msgid "The quarantine copy did not match the original. Nothing was changed."
 msgstr ""
 "De quarantainekopie kwam niet overeen met het origineel. Er is niets "
 "gewijzigd."
 
-#: includes/core/class-quarantine.php:331
+#: includes/core/class-quarantine.php:333
 msgid ""
 "The original file could not be removed (no permission). Nothing was changed."
 msgstr ""
 "Het originele bestand kon niet worden weggehaald (geen rechten). Er is niets"
 " gewijzigd."
 
-#: includes/core/class-quarantine.php:369
-#: includes/core/class-quarantine.php:609
+#: includes/core/class-quarantine.php:371
+#: includes/core/class-quarantine.php:611
 msgid "Moved to quarantine."
 msgstr "In quarantaine geplaatst."
 
 #. translators: %s: file path.
-#: includes/core/class-quarantine.php:395
+#: includes/core/class-quarantine.php:397
 #, php-format
 msgid "%s was moved to quarantine. You can restore it at any time."
 msgstr "%s is in quarantaine geplaatst. Je kunt het altijd terugzetten."
 
-#: includes/core/class-quarantine.php:495
+#: includes/core/class-quarantine.php:497
 msgid ""
 "Only the folder of one plugin or theme can be moved to quarantine as a "
 "whole."
 msgstr "Alleen de map van één plugin of thema kan als geheel in quarantaine."
 
-#: includes/core/class-quarantine.php:502
+#: includes/core/class-quarantine.php:504
 msgid "This folder no longer exists."
 msgstr "Deze map bestaat niet meer."
 
-#: includes/core/class-quarantine.php:512
+#: includes/core/class-quarantine.php:514
 msgid ""
 "This is the theme your website uses now. Switch to another theme under "
 "Appearance > Themes first."
@@ -2874,7 +2967,7 @@ msgstr ""
 "Dit is het thema dat je website nu gebruikt. Schakel eerst over naar een "
 "ander thema onder Weergave > Thema's."
 
-#: includes/core/class-quarantine.php:516
+#: includes/core/class-quarantine.php:518
 msgid ""
 "This folder contains links to other places. It was not moved; remove the "
 "plugin via Plugins instead."
@@ -2882,11 +2975,11 @@ msgstr ""
 "Deze map bevat links naar andere plekken. Hij is niet verplaatst; verwijder "
 "de plugin via Plugins."
 
-#: includes/core/class-quarantine.php:519
+#: includes/core/class-quarantine.php:521
 msgid "This folder is empty."
 msgstr "Deze map is leeg."
 
-#: includes/core/class-quarantine.php:522
+#: includes/core/class-quarantine.php:524
 msgid ""
 "This folder has more than 5,000 files, too many to move safely in one go. "
 "Remove the plugin via Plugins instead."
@@ -2895,7 +2988,7 @@ msgstr ""
 "verplaatsen. Verwijder de plugin via Plugins."
 
 #. translators: 1: file path, 2: reason.
-#: includes/core/class-quarantine.php:594
+#: includes/core/class-quarantine.php:596
 #, php-format
 msgid ""
 "%1$s could not be moved (%2$s). Everything was put back; nothing was "
@@ -2905,7 +2998,7 @@ msgstr ""
 "veranderd."
 
 #. translators: 1: folder, 2: number of files.
-#: includes/core/class-quarantine.php:630
+#: includes/core/class-quarantine.php:632
 #, php-format
 msgid ""
 "%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You"
@@ -2920,18 +3013,18 @@ msgstr[1] ""
 "%1$s (%2$d bestanden) staat nu in quarantaine. De website gebruikt het niet "
 "meer. Je kunt het terugzetten onder Sentinel Watch > Quarantaine."
 
-#: includes/core/class-quarantine.php:699
+#: includes/core/class-quarantine.php:701
 msgid "This plugin or theme is not in quarantine."
 msgstr "Deze plugin of dit thema staat niet in quarantaine."
 
 #. translators: 1: folder, 2: number of files not restored, 3: first reason.
-#: includes/core/class-quarantine.php:725
+#: includes/core/class-quarantine.php:727
 #, php-format
 msgid "%1$s was put back, except %2$d files: %3$s"
 msgstr "%1$s is teruggezet, behalve %2$d bestanden: %3$s"
 
 #. translators: %s: folder.
-#: includes/core/class-quarantine.php:736
+#: includes/core/class-quarantine.php:738
 #, php-format
 msgid ""
 "%s was put back. A plugin stays switched off: activate it again under "
@@ -2940,26 +3033,26 @@ msgstr ""
 "%s is teruggezet. Een plugin blijft uitgeschakeld: activeer hem onder "
 "Plugins alleen als je hem vertrouwt. Start een scan om hem te controleren."
 
-#: includes/core/class-quarantine.php:752
-#: includes/core/class-quarantine.php:872
+#: includes/core/class-quarantine.php:754
+#: includes/core/class-quarantine.php:874
 msgid "This quarantine copy does not exist any more."
 msgstr "Deze quarantainekopie bestaat niet meer."
 
 #. translators: %s: folder.
 #. translators: %s: file path.
-#: includes/core/class-quarantine.php:772
-#: includes/core/class-quarantine.php:902
+#: includes/core/class-quarantine.php:774
+#: includes/core/class-quarantine.php:904
 #, php-format
 msgid "The quarantine copy of %s was deleted permanently."
 msgstr "De quarantainekopie van %s is definitief verwijderd."
 
-#: includes/core/class-quarantine.php:793
+#: includes/core/class-quarantine.php:795
 msgid "This file is not in quarantine."
 msgstr "Dit bestand staat niet in quarantaine."
 
 #. translators: 1: path, 2: hash of the file now in place, 3: hash of the
 #. quarantined file.
-#: includes/core/class-quarantine.php:803
+#: includes/core/class-quarantine.php:805
 #, php-format
 msgid ""
 "There is already a file at %1$s (SHA-256 %2$s). The quarantined version "
@@ -2970,27 +3063,27 @@ msgstr ""
 "(SHA-256 %3$s) is niet teruggezet, dus er is niets overschreven. Verplaats "
 "of verwijder eerst het huidige bestand."
 
-#: includes/core/class-quarantine.php:812
+#: includes/core/class-quarantine.php:814
 msgid "The quarantine copy is missing or damaged. Nothing was restored."
 msgstr ""
 "De quarantainekopie ontbreekt of is beschadigd. Er is niets teruggezet."
 
-#: includes/core/class-quarantine.php:816
+#: includes/core/class-quarantine.php:818
 msgid "The original folder could not be created. Nothing was restored."
 msgstr ""
 "De oorspronkelijke map kon niet worden aangemaakt. Er is niets teruggezet."
 
-#: includes/core/class-quarantine.php:820
+#: includes/core/class-quarantine.php:822
 msgid "The file could not be written back. Check the folder permissions."
 msgstr ""
 "Het bestand kon niet worden teruggeschreven. Controleer de maprechten."
 
-#: includes/core/class-quarantine.php:832
+#: includes/core/class-quarantine.php:834
 msgid "Restored from quarantine."
 msgstr "Teruggezet uit quarantaine."
 
 #. translators: %s: file path.
-#: includes/core/class-quarantine.php:855
+#: includes/core/class-quarantine.php:857
 #, php-format
 msgid ""
 "%s was restored. Its findings need review again; run a scan to check it."
@@ -2998,11 +3091,11 @@ msgstr ""
 "%s is teruggezet. De bevindingen moeten opnieuw beoordeeld worden; voer een "
 "scan uit om het te controleren."
 
-#: includes/core/class-quarantine.php:875
+#: includes/core/class-quarantine.php:877
 msgid "WordPress cannot write files directly on this server."
 msgstr "WordPress kan op deze server niet rechtstreeks bestanden schrijven."
 
-#: includes/core/class-quarantine.php:880
+#: includes/core/class-quarantine.php:882
 msgid "The quarantine copy was deleted permanently."
 msgstr "De quarantainekopie is definitief verwijderd."
 

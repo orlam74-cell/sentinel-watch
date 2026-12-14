@@ -116,6 +116,35 @@ final class Quick_Actions {
 				'finding'  => (int) $row->id,
 			);
 		}
+		// A main .htaccess with suspicious lines: cleaned (not quarantined), one at a time.
+		if ( \NalO\SentinelWatch\Core\Repair::availability()['ok'] ) {
+			foreach ( \NalO\SentinelWatch\Core\Repair::installs() as $install ) {
+				$rel = '' === $install ? '.htaccess' : $install . '/.htaccess';
+				if ( ! is_file( Paths::absolute( $rel ) ) ) {
+					continue;
+				}
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+				$sev = (array) $wpdb->get_col( $wpdb->prepare( "SELECT severity FROM {$table} WHERE path = %s AND status = 'open' AND resolved_scan_id IS NULL AND line > 0 AND severity IN ( %s, %s, %s )", $rel, Severity::CRITICAL, Severity::HIGH, Severity::MEDIUM ) );
+				if ( ! $sev ) {
+					continue;
+				}
+				$top = in_array( Severity::CRITICAL, $sev, true ) ? Severity::CRITICAL : ( in_array( Severity::HIGH, $sev, true ) ? Severity::HIGH : Severity::MEDIUM );
+				array_unshift(
+					$items,
+					array(
+						'key'      => 'h:' . $install,
+						'path'     => $rel,
+						'folder'   => false,
+						'type'     => 'htaccess',
+						'name'     => $rel,
+						'install'  => $install,
+						'why'      => __( 'Suspicious lines in .htaccess. They are removed; the other rules stay and a backup is made first.', 'sentinel-watch' ),
+						'severity' => $top,
+						'repair'   => true,
+					)
+				);
+			}
+		}
 		return array_slice( $items, 0, self::MAX_ITEMS );
 	}
 
@@ -144,6 +173,11 @@ final class Quick_Actions {
 			Admin::flash( __( 'Nothing to do any more: run a new scan for an up-to-date list.', 'sentinel-watch' ), 'error' );
 			wp_safe_redirect( Admin::url( Admin::PAGE_DASH ) );
 			exit;
+		}
+		// Cleaning a .htaccess is a repair, always one at a time.
+		$repairs = array_values( array_filter( $chosen, static fn( $i ) => ! empty( $i['repair'] ) ) );
+		if ( $repairs ) {
+			self::clean_htaccess( (string) $repairs[0]['install'], $confirmed && 1 === count( $chosen ) );
 		}
 		if ( ! $confirmed ) {
 			Admin::start_bulk_for( array_column( $chosen, 'path' ) );
@@ -195,6 +229,47 @@ final class Quick_Actions {
 	}
 
 	/**
+	 * Clean one .htaccess: complete plugin blocks without a finding stay, the rest is rebuilt.
+	 * Without confirmation the normal repair screen opens with the same preview.
+	 *
+	 * @param string $install   Installation folder ('' for the main site).
+	 * @param bool   $confirmed Confirmed on the page.
+	 */
+	private static function clean_htaccess( string $install, bool $confirmed ): void {
+		$kind = \NalO\SentinelWatch\Core\Repair::KIND_HTACCESS;
+		$page = Admin::url(
+			Admin::PAGE_REPAIR,
+			array(
+				'repair'  => $kind,
+				'install' => $install,
+			)
+		);
+		if ( ! $confirmed ) {
+			wp_safe_redirect( $page );
+			exit;
+		}
+		$plan = \NalO\SentinelWatch\Core\Repair::preview( $kind, $install, array( 'keep' => null ) );
+		if ( empty( $plan['ok'] ) ) {
+			Admin::flash( (string) ( $plan['message'] ?? __( 'The .htaccess could not be cleaned.', 'sentinel-watch' ) ), 'error' );
+			wp_safe_redirect( $page );
+			exit;
+		}
+		$result = \NalO\SentinelWatch\Core\Repair::apply(
+			$kind,
+			$install,
+			(string) $plan['sha256'],
+			array(
+				'keep'   => (array) $plan['keep'],
+				'create' => false,
+				'reason' => __( 'One-click action with confirmation.', 'sentinel-watch' ),
+			)
+		);
+		Admin::flash( (string) $result['message'], $result['ok'] ? 'success' : 'error' );
+		wp_safe_redirect( Admin::url( Admin::PAGE_DASH ) . '#sntw-actions' );
+		exit;
+	}
+
+	/**
 	 * What a form key points at: d:<folder>, f:<file> or n:<finding id>.
 	 *
 	 * @param string $key Key.
@@ -212,7 +287,20 @@ final class Quick_Actions {
 			$kind  = is_dir( Paths::absolute( $value ) ) ? 'd:' : 'f:';
 		}
 		$value = trim( Paths::normalize( $value ), '/' );
-		if ( '' === $value ) {
+		if ( '' === $value && 'h:' !== $kind ) {
+			return null;
+		}
+		if ( 'h:' === $kind ) {
+			$install = trim( Paths::normalize( substr( $key, 2 ) ), '/' );
+			$rel     = '' === $install ? '.htaccess' : $install . '/.htaccess';
+			if ( in_array( $install, \NalO\SentinelWatch\Core\Repair::installs(), true ) && is_file( Paths::absolute( $rel ) ) ) {
+				return array(
+					'path'    => $rel,
+					'folder'  => false,
+					'repair'  => true,
+					'install' => $install,
+				);
+			}
 			return null;
 		}
 		if ( 'd:' === $kind && Quarantine::component_folder( $value ) ) {

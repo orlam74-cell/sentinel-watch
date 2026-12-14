@@ -58,12 +58,12 @@ echo Ui::header( __( 'Security dashboard', 'sentinel-watch' ), __( 'Read-only ch
 	<?php
 	$sntw_quick_form = array( \NalO\SentinelWatch\Admin\Quick_Actions::class, 'render_form' );
 	// Must-use plugins and files in the main folder are never part of "all at once".
-	$sntw_bulk_recs = array_values( array_filter( $sntw_recs, static fn( $r ) => empty( $r['single'] ) ) );
+	$sntw_bulk_recs = array_values( array_filter( $sntw_recs, static fn( $r ) => empty( $r['single'] ) && empty( $r['repair'] ) ) );
 	if ( count( $sntw_bulk_recs ) > 1 ) {
 		/* translators: %d: number of items. */
 		$sntw_quick_form( array_column( $sntw_bulk_recs, 'key' ), sprintf( __( 'Move all %d to quarantine', 'sentinel-watch' ), count( $sntw_bulk_recs ) ), __( 'Yes, move all to quarantine', 'sentinel-watch' ), true );
 	}
-	if ( count( $sntw_bulk_recs ) < count( $sntw_recs ) ) {
+	if ( array_filter( $sntw_recs, static fn( $r ) => ! empty( $r['single'] ) ) ) {
 		echo '<p class="sntw-muted">' . esc_html__( 'Must-use plugins and files in the main WordPress folder often come from your host. Check those one at a time.', 'sentinel-watch' ) . '</p>';
 	}
 	?>
@@ -89,7 +89,9 @@ echo Ui::header( __( 'Security dashboard', 'sentinel-watch' ), __( 'Read-only ch
 					</strong>
 					<span class="sntw-row-meta"><?php echo esc_html( $sntw_rec['why'] ); ?> <code><?php echo esc_html( $sntw_rec['path'] ); ?></code></span>
 				</div>
-				<?php if ( ! empty( $sntw_rec['single'] ) ) : ?>
+				<?php if ( ! empty( $sntw_rec['repair'] ) ) : ?>
+					<?php $sntw_quick_form( array( $sntw_rec['key'] ), __( 'Clean up', 'sentinel-watch' ), __( 'Yes, clean up', 'sentinel-watch' ), false ); ?>
+				<?php elseif ( ! empty( $sntw_rec['single'] ) ) : ?>
 					<a class="button" href="<?php echo esc_url( \NalO\SentinelWatch\Admin\Admin::url( \NalO\SentinelWatch\Admin\Admin::PAGE_QUAR, array( 'confirm' => (int) $sntw_rec['finding'] ) ) ); ?>"><?php esc_html_e( 'Check and quarantine…', 'sentinel-watch' ); ?></a>
 				<?php else : ?>
 					<?php $sntw_quick_form( array( $sntw_rec['key'] ), $sntw_rec['folder'] ? __( 'Move to quarantine', 'sentinel-watch' ) : __( 'Move file to quarantine', 'sentinel-watch' ), __( 'Yes, move to quarantine', 'sentinel-watch' ), false ); ?>

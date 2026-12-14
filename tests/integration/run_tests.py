@@ -911,6 +911,18 @@ def t44_nested_weight_and_score():
                 f'note={note}; classic-editor files verified in staging02={verified}')
 
 
+def t45_htaccess_cleaned_not_quarantined():
+    """A main .htaccess with suspicious lines is offered for cleaning, never as a skipped quarantine file."""
+    dexec(f"printf 'Options -Indexes\\nAddHandler cgi-script .cgi\\nOptions +ExecCGI\\n' > {WEB}/oldcopy/.htaccess && chown www-data:www-data {WEB}/oldcopy/.htaccess", user='root')
+    scan()
+    recs = json.loads(wp('eval', 'echo wp_json_encode( array_column( \\NalO\\SentinelWatch\\Admin\\Quick_Actions::recommendations(), "key" ) );').stdout or '[]')
+    kinds = wp('eval', 'echo wp_json_encode( array_map( array( \\NalO\\SentinelWatch\\Admin\\Admin::class, "repair_kind_for" ), array( "oldcopy/.htaccess", ".htaccess", "wp-config.php", "oldcopy/wp-config.php", "wp-content/uploads/.htaccess", "oldcopy/sub/.htaccess" ) ) );').stdout
+    refusal = wp('eval', 'echo \\NalO\\SentinelWatch\\Core\\Quarantine::refusal( "oldcopy/.htaccess" );').stdout
+    ok = ('h:oldcopy' in recs and not any(k == 'f:oldcopy/.htaccess' for k in recs)
+          and json.loads(kinds) == ['htaccess', 'htaccess', 'salts', 'salts', '', ''] and 'still a risk' in refusal)
+    return ok, f'recommended keys={[k for k in recs if "htaccess" in k or k.startswith("h:")]}; repair kinds={kinds}; refusal text={refusal[:70]!r}'
+
+
 def t30_updater_fake_github():
     sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'updater-check.php'), f'{CT}:/tmp/updater-check.php'])
     out = wp('eval-file', '/tmp/updater-check.php').stdout
@@ -1181,6 +1193,7 @@ def main():
         (42, 'Bulk quarantine holds must-use plugins and root files; one at a time still works', t42_bulk_holds_host_and_root_files),
         (43, 'Large image is a note, large script makes the scan incomplete', t43_large_files),
         (44, 'Nested copy: weight by reachability and age, counted once in the score, its wp.org plugins verified', t44_nested_weight_and_score),
+        (45, 'Main .htaccess with suspicious lines: cleaned, not a skipped quarantine file', t45_htaccess_cleaned_not_quarantined),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

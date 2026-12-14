@@ -230,7 +230,9 @@ final class Quarantine {
 		$folder = '.' === $folder ? '' : $folder;
 		// The main .htaccess of an installation is repaired, not quarantined; one in a sub-folder may go.
 		if ( 'wp-config.php' === $name || ( '.htaccess' === $name && ( '' === $folder || in_array( $folder, Paths::nested_installs(), true ) ) ) ) {
-			return __( 'This file is needed for the website to work. Use Sentinel Watch > Repair (new salts, clean .htaccess) or remove the suspicious lines yourself instead of quarantining the whole file.', 'sentinel-watch' );
+			return '.htaccess' === $name
+				? __( 'Not moved to quarantine: the website does not work without this file. The suspicious lines in it are still a risk. Remove them with "Clean this .htaccess" (Sentinel Watch > Repair); the other rules stay and a backup is made first.', 'sentinel-watch' )
+				: __( 'Not moved to quarantine: the website does not work without this file. If it was changed by an attacker, give it new salts with "New salts" (Sentinel Watch > Repair) and remove suspicious lines yourself.', 'sentinel-watch' );
 		}
 		if ( 'core' === $origin['source'] ) {
 			return __( 'This is a WordPress core file. Reinstall WordPress via Dashboard > Updates instead; that replaces core files with the official versions.', 'sentinel-watch' );

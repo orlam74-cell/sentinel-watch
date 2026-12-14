@@ -1124,5 +1124,23 @@
  "%d open finding in this copy; together they count as this one finding in the Security Score.": [
   "%d open bevinding in deze kopie; die telt in de Security Score mee als deze ene bevinding.",
   "%d open bevindingen in deze kopie; samen tellen ze in de Security Score mee als deze ene bevinding."
- ]
+ ],
+ "Clean up": "Opschonen",
+ "Yes, clean up": "Ja, opschonen",
+ "%s is cleaned instead of quarantined: the suspicious lines are removed, the other rules stay, and a backup is made first.": "%s wordt opgeschoond in plaats van in quarantaine gezet: de verdachte regels gaan eruit, de andere regels blijven staan en er wordt eerst een backup gemaakt.",
+ "%s stays: the website needs it. New salts are made separately under Repair, because they log everyone out.": "%s blijft staan: de website heeft het nodig. Nieuwe salts maak je apart onder Herstel, omdat iedereen dan wordt uitgelogd.",
+ "Cleaned instead of quarantined": "Opschonen in plaats van quarantaine",
+ "The website does not work without these files, so they are not taken away. Their findings are real: the suspicious lines are removed instead.": "Zonder deze bestanden werkt de website niet, dus ze worden niet weggehaald. De bevindingen kloppen wel: in plaats daarvan gaan de verdachte regels eruit.",
+ "Cleaned when you confirm below. Check the changes first if you like.": "Wordt opgeschoond als je hieronder bevestigt. Bekijk eerst de wijzigingen als je wilt.",
+ "Not changed here. Use \"New salts\" if an attacker may have had access.": "Wordt hier niet gewijzigd. Gebruik \"Nieuwe salts\" als een aanvaller toegang kan hebben gehad.",
+ "Show the changes": "Wijzigingen bekijken",
+ "Yes, remove the suspicious lines (a backup is made first).": "Ja, haal de verdachte regels weg (er wordt eerst een backup gemaakt).",
+ "%d .htaccess was cleaned (backup made first).": [
+  "%d .htaccess is opgeschoond (eerst een backup gemaakt).",
+  "%d .htaccess-bestanden zijn opgeschoond (eerst backups gemaakt)."
+ ],
+ "Suspicious lines in .htaccess. They are removed; the other rules stay and a backup is made first.": "Verdachte regels in .htaccess. Die gaan eruit; de andere regels blijven staan en er wordt eerst een backup gemaakt.",
+ "The .htaccess could not be cleaned.": "De .htaccess kon niet worden opgeschoond.",
+ "Not moved to quarantine: the website does not work without this file. The suspicious lines in it are still a risk. Remove them with \"Clean this .htaccess\" (Sentinel Watch > Repair); the other rules stay and a backup is made first.": "Niet in quarantaine gezet: zonder dit bestand werkt de website niet. De verdachte regels erin zijn nog wel een risico. Haal ze weg met \"Deze .htaccess opschonen\" (Sentinel Watch > Herstel); de andere regels blijven staan en er wordt eerst een backup gemaakt.",
+ "Not moved to quarantine: the website does not work without this file. If it was changed by an attacker, give it new salts with \"New salts\" (Sentinel Watch > Repair) and remove suspicious lines yourself.": "Niet in quarantaine gezet: zonder dit bestand werkt de website niet. Is het door een aanvaller gewijzigd, maak dan nieuwe salts met \"Nieuwe salts\" (Sentinel Watch > Herstel) en haal verdachte regels zelf weg."
 }
