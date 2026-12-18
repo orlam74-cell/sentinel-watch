@@ -274,6 +274,22 @@ final class Findings_Repo {
 	}
 
 	/**
+	 * Resolve the open findings of one module for one path right away (for example after an update
+	 * made a known vulnerability go away), without waiting for the next scan.
+	 *
+	 * @param string $module Module id.
+	 * @param string $path   Relative path.
+	 * @param string $reason Reason shown in the review log.
+	 */
+	public static function resolve_open_for( string $module, string $path, string $reason ): int {
+		global $wpdb;
+		$table   = esc_sql( Schema::table( 'findings' ) );
+		$scan_id = max( 1, (int) get_option( 'sntw_last_scan_id', 0 ) );
+		$now     = current_time( 'mysql', true );
+		return (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET resolved_scan_id = %d, status = %s, status_reason = %s, status_changed_at = %s, updated_at = %s WHERE module = %s AND path_hash = %s AND resolved_scan_id IS NULL AND status = %s", $scan_id, self::STATUS_RESOLVED, $reason, $now, $now, $module, Files_Repo::path_hash( $path ), self::STATUS_OPEN ) );
+	}
+
+	/**
 	 * Give findings that an older version closed as resolved for a quarantined file the status "quarantined".
 	 *
 	 * @param int[] $ids Finding ids.
@@ -416,7 +432,7 @@ final class Findings_Repo {
 	public static function new_critical( int $scan_id ): array {
 		global $wpdb;
 		$table = esc_sql( Schema::table( 'findings' ) );
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, module, rule_id, path FROM {$table} WHERE first_scan_id = %d AND severity = 'critical' AND status = 'open'", $scan_id ) );
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, module, rule_id, path FROM {$table} WHERE first_scan_id = %d AND severity = 'critical' AND status = 'open' AND module <> 'vulns'", $scan_id ) );
 	}
 
 	/**

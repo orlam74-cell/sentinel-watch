@@ -58,6 +58,7 @@ final class Admin {
 		add_action( 'admin_post_sntw_component_added', array( self::class, 'handle_component_added' ) );
 		add_action( 'admin_post_sntw_quick_quarantine', array( Quick_Actions::class, 'handle' ) );
 		add_action( 'admin_post_sntw_update_check', array( self::class, 'handle_update_check' ) );
+		add_action( 'admin_post_sntw_vuln_sync', array( self::class, 'handle_vuln_sync' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( SNTW_FILE ), array( self::class, 'action_links' ) );
 	}
 
@@ -420,6 +421,24 @@ final class Admin {
 			self::flash( \NalO\SentinelWatch\Core\Updater::status_text(), 'ok' === ( $status['code'] ?? '' ) ? 'success' : 'error' );
 		}
 		wp_safe_redirect( self::url( self::PAGE_SETTINGS ) );
+		exit;
+	}
+
+	/**
+	 * Link: update the vulnerability data now (within a time budget; the rest continues by cron).
+	 */
+	public static function handle_vuln_sync(): void {
+		self::require_cap();
+		check_admin_referer( 'sntw_vuln_sync' );
+		$result = \NalO\SentinelWatch\Core\Vuln_Feed::run( 25.0 );
+		if ( ! $result['done'] ) {
+			\NalO\SentinelWatch\Core\Scheduler::vuln_continue_soon();
+			self::flash( $result['message'] . ' ' . __( 'The rest continues in the background; refresh this page in a minute.', 'sentinel-watch' ), 'success' );
+		} else {
+			self::flash( $result['message'] . ( $result['ok'] ? ' ' . __( 'Run a scan to update the findings.', 'sentinel-watch' ) : '' ), $result['ok'] ? 'success' : 'error' );
+		}
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : self::url( self::PAGE_SETTINGS ) );
 		exit;
 	}
 

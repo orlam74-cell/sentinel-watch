@@ -158,15 +158,41 @@ final class Rest_Api_Scanner extends Abstract_Scanner {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 		$version = '';
+		$slug    = '';
 		foreach ( get_plugins() as $file => $data ) {
 			if ( in_array( dirname( (string) $file ), array( 'really-simple-ssl', 'really-simple-ssl-pro', 'really-simple-security-pro', 'really-simple-ssl-pro-multisite' ), true ) && is_plugin_active( (string) $file ) ) {
 				$version = (string) ( $data['Version'] ?? '' );
+				$slug    = dirname( (string) $file );
 				break;
 			}
 		}
 		if ( '' === $version ) {
 			return null;
 		}
+		// Known vulnerabilities come from the public CVE data (module Known vulnerabilities).
+		if ( \NalO\SentinelWatch\Core\Vuln_Feed::enabled() && \NalO\SentinelWatch\Core\Vuln_Feed::generation() > 0 ) {
+			$known = array();
+			foreach ( array_unique( array( $slug, 'really-simple-ssl' ) ) as $candidate ) {
+				foreach ( Vulns_Scanner::analyze( 'plugin', $candidate, $version )['vulns'] as $v ) {
+					if ( Severity::rank( (string) $v['severity'] ) >= Severity::rank( Severity::HIGH ) ) {
+						$known[ (string) $v['id'] ] = true;
+					}
+				}
+			}
+			if ( $known ) {
+				return array(
+					'safe' => false,
+					/* translators: 1: plugin version, 2: CVE numbers. */
+					'note' => sprintf( __( 'Really Simple Security %1$s has known serious vulnerabilities (%2$s). Update the plugin now.', 'sentinel-watch' ), $version, implode( ', ', array_keys( $known ) ) ),
+				);
+			}
+			return array(
+				'safe' => true,
+				/* translators: %s: plugin version. */
+				'note' => sprintf( __( 'Two-step login of Really Simple Security %s: open on purpose, because you are not logged in yet at that step. The public CVE data lists no serious vulnerability for this version.', 'sentinel-watch' ), $version ),
+			);
+		}
+		// Without vulnerability data: the one flaw known in exactly this route.
 		// CVE-2024-10924: login bypass in the two-step check of versions 9.0.0 up to 9.1.1.1, fixed in 9.1.2.
 		if ( version_compare( $version, '9.0.0', '>=' ) && version_compare( $version, '9.1.2', '<' ) ) {
 			return array(

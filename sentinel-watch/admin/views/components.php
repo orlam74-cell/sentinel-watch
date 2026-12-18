@@ -214,6 +214,23 @@ endif;
 						?>
 						</p>
 					<?php endif; ?>
+					<?php
+					$sntw_vr = '' === (string) $sntw_item['install'] && in_array( $sntw_item['kind'], array( 'plugin', 'theme' ), true ) ? \NalO\SentinelWatch\Scanners\Vulns_Scanner::analyze( (string) $sntw_item['kind'], strtolower( basename( (string) $sntw_item['prefix'] ) ), (string) $sntw_item['version'] ) : array( 'vulns' => array() );
+					if ( $sntw_vr['vulns'] ) :
+						?>
+						<br><span class="sntw-verdict sntw-verdict-hidden"><?php Ui::out( Ui::icon( 'alert' ) ); ?><span>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: number of vulnerabilities, 2: severity. */
+								_n( '%1$d known vulnerability (%2$s)', '%1$d known vulnerabilities (worst: %2$s)', count( $sntw_vr['vulns'] ), 'sentinel-watch' ),
+								count( $sntw_vr['vulns'] ),
+								\NalO\SentinelWatch\Core\Severity::label( (string) $sntw_vr['severity'] )
+							)
+						);
+						?>
+						</span></span>
+					<?php endif; ?>
 					<?php if ( ! empty( $sntw_item['lookalike'] ) ) : ?>
 						<p class="sntw-muted"><?php esc_html_e( 'Uses the publisher name of a plugin that was verified with WordPress.org, but this one could not be checked. Make sure it really comes from that publisher.', 'sentinel-watch' ); ?></p>
 					<?php endif; ?>

@@ -38,6 +38,8 @@ final class Cli {
 	public static function register(): void {
 		if ( class_exists( '\WP_CLI' ) ) {
 			\WP_CLI::add_command( SNTW_SLUG, self::class );
+			// The product is called NalO Shield since 0.5.0; the old command stays for scripts.
+			\WP_CLI::add_command( 'nalo-shield', self::class );
 		}
 	}
 
@@ -497,6 +499,98 @@ final class Cli {
 		if ( $failed ) {
 			\WP_CLI::error( sprintf( '%1$d of %2$d failed.', $failed, count( $targets ) ) );
 		}
+	}
+
+	/**
+	 * Known vulnerabilities: update the data from OSV.dev, show its status, or list what affects
+	 * this site now (plugins, themes, WordPress and PHP).
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<action>]
+	 * : update, status or list (default).
+	 *
+	 * [--format=<format>]
+	 * : Output format for list.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - json
+	 *   - csv
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp sentinel-watch vulns update
+	 *     wp sentinel-watch vulns
+	 *
+	 * @param array<int,string>    $args       Positional args.
+	 * @param array<string,string> $assoc_args Options.
+	 */
+	public function vulns( array $args, array $assoc_args ): void {
+		$action = $args[0] ?? 'list';
+		if ( 'update' === $action ) {
+			$result = \NalO\SentinelWatch\Core\Vuln_Feed::run(
+				null,
+				static function ( string $line ): void {
+					\WP_CLI::log( $line );
+				}
+			);
+			if ( ! $result['ok'] ) {
+				\WP_CLI::error( $result['message'] );
+			}
+			\WP_CLI::success( $result['message'] );
+			return;
+		}
+		if ( 'status' === $action ) {
+			$state = \NalO\SentinelWatch\Core\Vuln_Feed::state();
+			\WP_CLI::log( \NalO\SentinelWatch\Core\Vuln_Feed::status_text() );
+			\WP_CLI::log( 'Source: ' . \NalO\SentinelWatch\Core\Vuln_Feed::BASE_URL . ' (newest entry ' . ( '' !== $state['modified'] ? $state['modified'] : '-' ) . ')' );
+			$php = \NalO\SentinelWatch\Core\Php_Check::release_info();
+			\WP_CLI::log( sprintf( 'PHP %1$s: newest in branch %2$s, supported: %3$s (source %4$s)', \NalO\SentinelWatch\Core\Php_Check::running(), '' !== $php['latest'] ? $php['latest'] : '?', null === $php['supported'] ? '?' : ( $php['supported'] ? 'yes' : 'no' ), '' !== $php['source'] ? $php['source'] : '-' ) );
+			return;
+		}
+		if ( 'list' !== $action ) {
+			\WP_CLI::error( 'Unknown action. Use update, status or list.' );
+		}
+		if ( 0 === \NalO\SentinelWatch\Core\Vuln_Feed::generation() ) {
+			\WP_CLI::warning( 'No vulnerability data yet: run wp sentinel-watch vulns update.' );
+		}
+		$rows = array();
+		foreach ( \NalO\SentinelWatch\Scanners\Vulns_Scanner::installed() as $component ) {
+			$finding = \NalO\SentinelWatch\Scanners\Vulns_Scanner::finding_for( $component );
+			if ( ! $finding ) {
+				continue;
+			}
+			foreach ( (array) $finding->context['vulns'] as $v ) {
+				$rows[] = array(
+					'component' => $component['type'] . ':' . $component['slug'],
+					'version'   => $component['version'],
+					'id'        => '' !== $v['id'] ? $v['id'] : 'wordpress.org',
+					'cvss'      => null === $v['cvss'] ? '' : number_format( (float) $v['cvss'], 1 ),
+					'severity'  => (string) $v['severity'],
+					'fix'       => \NalO\SentinelWatch\Scanners\Vulns_Scanner::fix_text( $v ),
+					'title'     => (string) $v['title'],
+				);
+			}
+		}
+		foreach ( \NalO\SentinelWatch\Core\Php_Check::findings( 'vulns' ) as $finding ) {
+			$rows[] = array(
+				'component' => 'php',
+				'version'   => \NalO\SentinelWatch\Core\Php_Check::running(),
+				'id'        => $finding->rule_id,
+				'cvss'      => '',
+				'severity'  => $finding->severity,
+				'fix'       => (string) ( $finding->context['latest'] ?? '' ),
+				'title'     => str_replace( "\n", ' ', $finding->evidence ),
+			);
+		}
+		if ( ! $rows ) {
+			\WP_CLI::success( 'No known vulnerabilities in the installed plugins, themes, WordPress or PHP.' );
+			return;
+		}
+		\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'component', 'version', 'id', 'cvss', 'severity', 'fix', 'title' ) );
 	}
 
 	/**

@@ -1,10 +1,10 @@
-=== Sentinel Watch ===
+=== NalO Shield ===
 Contributors: nalo
-Tags: security, malware, scanner, file integrity, checksums
+Tags: security, malware, scanner, vulnerabilities, checksums
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.6
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,9 @@ Security and malware scanner: file integrity, official checksums, suspicious cod
 
 == Description ==
 
-Sentinel Watch scans your WordPress installation and reports what it finds. Scans only read files and settings and write to the plugin's own database tables and options. Files on your site change only when an administrator explicitly confirms an action: moving a file to quarantine, restoring it, deleting the quarantine copy, writing new salts or cleaning .htaccess.
+NalO Shield was called Sentinel Watch up to version 0.4.6. Only the name changed: the plugin folder, settings, scan history, quarantine, WP-CLI command (`wp sentinel-watch`, now also `wp nalo-shield`) and the update channel stay the same, so an existing installation updates in place.
+
+NalO Shield scans your WordPress installation and reports what it finds. Scans only read files and settings and write to the plugin's own database tables and options. Files on your site change only when an administrator explicitly confirms an action: moving a file to quarantine, restoring it, deleting the quarantine copy, writing new salts or cleaning .htaccess.
 
 What it checks:
 
@@ -24,6 +26,7 @@ What it checks:
 * wp-config.php: unexpected includes, encoded code, debug and file-editing settings. Secret values are never shown or stored; they are replaced with [VERBORGEN].
 * REST API: public user listings and routes without a permission check.
 * Plugins that are hidden from the Plugins screen (removed from the list by a filter, or active without being listed), must-use plugins and drop-ins. Files that mention a hosting provider's management tools (such as Strato) get an extra note.
+* Known vulnerabilities (CVE) in the installed versions of plugins, themes and WordPress, with the CVE number, severity score and the version that fixes it, and whether the PHP version of the server still gets security fixes.
 * Other WordPress installations inside the site folder (for example a staging copy): their core files and WordPress.org plugins are checked against the official checksums for their own version, and their findings can be filtered per installation.
 
 = Manual quarantine =
@@ -39,6 +42,18 @@ From a finding you can move a suspicious file to quarantine, after a confirmatio
 = Plugins and themes =
 
 The screen Plugins and themes gives one verdict per plugin and theme: it matches the official WordPress.org version, it differs (with the number of modified, added and missing files), or it cannot be checked (themes, premium and custom plugins). Components with several warning signs together get the finding "Several warning signs in one plugin or theme": more than one file with suspicious code, PHP added to a plugin that otherwise matches the official version, or PHP files that changed together while the version stayed the same. Each component gets advice; for a modified WordPress.org plugin you can move only the added files to quarantine and are pointed to a clean reinstall. The list can be grouped by publisher. The publisher name comes from the header and is never used for the verdict.
+
+= Known vulnerabilities =
+
+Twice a day the plugin downloads the public CVE data for WordPress from OSV.dev (osv-vulnerabilities.storage.googleapis.com). OSV.dev, run by Google, converts the official CVE records (cve.org) that the WordPress security CNAs Wordfence, Patchstack and WPScan publish, and adds the plugin or theme slug and the affected version ranges. A full download of about 30 MB runs once a week; in between only changed entries are fetched. The data is stored in the plugin's own table and compared locally with what is installed, so nothing about your site is sent.
+
+* One finding per plugin, theme or WordPress version, listing each CVE (linked to cve.org), its CVSS score and severity, and the version that fixes it. Inactive plugins and themes count one level lower.
+* The finding offers WordPress's own one-click update to the version that is outside every known vulnerability. When no fixed version exists, it says so and offers to deactivate the plugin or move it to quarantine. After an update the finding closes immediately.
+* New HIGH or CRITICAL vulnerabilities in what is installed are e-mailed right away when the data is updated, once per vulnerability.
+* WordPress itself is also checked against WordPress.org's list of insecure versions.
+* PHP: the running version is checked with php.net. A branch without security support is HIGH; an older release of a supported branch is MEDIUM when the newer one is a security release. Only the branch (for example 8.3) is sent. PHP cannot be updated from WordPress, so the advice points to the hosting control panel.
+* Plugins that declare another update source (Update URI header) are skipped, so a custom plugin with the same folder name as a WordPress.org plugin is not confused with it.
+* Limits: the data covers CVEs published from 2022 on. Some entries only say "up to and including version X"; then the fixed version is the first one after X.
 
 = Repairs =
 
@@ -61,6 +76,8 @@ When "Fetch checksums from WordPress.org" is enabled (default), the plugin reque
 
 When "Check GitHub for new versions" is enabled (default), the plugin reads the public release list of its GitHub repository (api.github.com) so that new versions appear on the Plugins page. It sends only its own version in the user agent; never your site address or other site data. An update is installed only when its SHA-256 matches the checksum file published with the release.
 
+When "Known vulnerabilities" is enabled (default), the plugin downloads the public WordPress CVE data from osv-vulnerabilities.storage.googleapis.com, asks www.php.net for the newest release of the running PHP branch, and asks api.wordpress.org which WordPress versions are insecure (and, as fallback, whether the PHP branch is still secure). It sends only the PHP version or branch and its own version in the user agent; never your site address, plugin list or other site data.
+
 No other external services, fonts, scripts or CDNs are used.
 
 = Limitations =
@@ -73,7 +90,7 @@ No other external services, fonts, scripts or CDNs are used.
 
 1. Upload the ZIP via Plugins > Add New > Upload Plugin, or extract it to wp-content/plugins/sentinel-watch.
 2. Activate the plugin.
-3. Go to Sentinel Watch > Dashboard and click "Start scan".
+3. Go to NalO Shield > Dashboard and click "Start scan".
 4. Review the findings. When the current state is correct, lock the baseline on the dashboard.
 
 == Frequently Asked Questions ==
@@ -99,12 +116,22 @@ Yes, with WP-CLI:
 * `wp sentinel-watch repair salts|htaccess [--install=<folder>] [--keep=<blocks>] [--dry-run] --yes`
 * `wp sentinel-watch repair backups|restore <id> --yes`
 * `wp sentinel-watch components [list] [--verdict=modified]` and `wp sentinel-watch components quarantine-added <folder> --yes`
+* `wp sentinel-watch vulns [list|update|status]`
 
 = What happens when I uninstall? =
 
 By default the scan history, baseline and review log are kept, so nothing is lost if you reinstall. Enable "Delete all data" in the settings before uninstalling to remove all tables, options and scheduled tasks. The quarantine folder (with the repair backups) is always kept, with a manifest.json that lists the stored files. Deactivating never deletes data.
 
 == Changelog ==
+
+= 0.5.0 =
+* New name: NalO Shield (was Sentinel Watch). Technical names stay the same, so updates, settings and history carry over; `wp nalo-shield` works next to `wp sentinel-watch`.
+* New: known vulnerabilities. Installed plugins, themes and WordPress are compared with the public CVE data (cve.org records via OSV.dev, updated twice a day). Each finding lists the CVE numbers, CVSS score, severity and the version that fixes them, with WordPress's own one-click update; the finding closes right after the update.
+* New: PHP version check with php.net. A PHP branch without security support is reported HIGH, a missed security release MEDIUM.
+* New: e-mail as soon as new data shows a HIGH or CRITICAL vulnerability in what is installed (once per vulnerability).
+* Plugins and themes screen shows the number of known vulnerabilities per component.
+* The fixed check for CVE-2024-10924 in Really Simple Security now uses the CVE data (kept as fallback while no data has been downloaded).
+* New setting "Known vulnerabilities" and WP-CLI command `wp sentinel-watch vulns`.
 
 = 0.4.6 =
 * The Wordfence firewall rules file is now recognised as Wordfence really writes it (its header also checks WFWAF_RULES_LOADED, and rules run over several lines). Findings of the malware and PHP code scanners on firewall-rule lines are no longer shown; code added elsewhere in the file still is.
@@ -115,7 +142,7 @@ By default the scan history, baseline and review log are kept, so nothing is los
 * When moving a file to quarantine fails, you stay on the finding and see the reason in red, instead of landing on the quarantine list without the file.
 * Clearer reason when a file changed after the last scan.
 * Folder metadata from macOS and Windows (.DS_Store, Thumbs.db, desktop.ini) is no longer reported; these files never run.
-* File history: files written by an update are shown as "Changed by update" instead of "Changed", also for Sentinel Watch's own update and for a plugin or theme ZIP uploaded by hand.
+* File history: files written by an update are shown as "Changed by update" instead of "Changed", also for NalO Shield's own update and for a plugin or theme ZIP uploaded by hand.
 
 = 0.4.4 =
 * Every finding page about a file now starts with "What you can do" and one button that works: "Clean up this .htaccess" for a main .htaccess, "Move file to quarantine" for other files, New salts for wp-config.php. No more quarantine button that then refuses.

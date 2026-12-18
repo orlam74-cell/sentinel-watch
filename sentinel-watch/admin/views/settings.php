@@ -46,7 +46,7 @@ settings_errors();
 		<tr>
 			<th scope="row"><?php esc_html_e( 'Plugin updates', 'sentinel-watch' ); ?></th>
 			<td>
-				<label><input type="checkbox" name="<?php echo esc_attr( $sntw_name( 'update_check' ) ); ?>" value="1" <?php checked( ! empty( $sntw_s['update_check'] ) ); ?>> <?php esc_html_e( 'Check GitHub for new versions of Sentinel Watch', 'sentinel-watch' ); ?></label>
+				<label><input type="checkbox" name="<?php echo esc_attr( $sntw_name( 'update_check' ) ); ?>" value="1" <?php checked( ! empty( $sntw_s['update_check'] ) ); ?>> <?php esc_html_e( 'Check GitHub for new versions of NalO Shield', 'sentinel-watch' ); ?></label>
 				<p class="description"><?php esc_html_e( 'New versions then appear on the Plugins page and can be installed with one click. Only the public release list is read and the plugin version is sent as user agent: never your site address or other site data. An update is installed only when its SHA-256 checksum matches the one published with the release.', 'sentinel-watch' ); ?></p>
 				<?php $sntw_upd = \NalO\SentinelWatch\Core\Updater::status_text(); ?>
 				<p class="description">
@@ -55,6 +55,19 @@ settings_errors();
 					echo esc_html( sprintf( __( 'Installed version: %s.', 'sentinel-watch' ), SNTW_VERSION ) . ( '' !== $sntw_upd ? ' ' . $sntw_upd : '' ) );
 					?>
 					<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=sntw_update_check' ), 'sntw_update_check' ) ); ?>"><?php esc_html_e( 'Check for updates now', 'sentinel-watch' ); ?></a>
+				</p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Known vulnerabilities', 'sentinel-watch' ); ?></th>
+			<td>
+				<label><input type="checkbox" name="<?php echo esc_attr( $sntw_name( 'vuln_check' ) ); ?>" value="1" <?php checked( ! empty( $sntw_s['vuln_check'] ) ); ?>> <?php esc_html_e( 'Check plugins, themes, WordPress and PHP for published vulnerabilities (CVE)', 'sentinel-watch' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Twice a day the public CVE data for WordPress is downloaded from OSV.dev (osv-vulnerabilities.storage.googleapis.com; about 30 MB once a week, small updates in between) and compared with your installed versions on this server. The PHP version is checked with php.net (only the PHP branch, for example 8.3, is sent) and WordPress with WordPress.org. Nothing else about your site is sent. New serious vulnerabilities are e-mailed right away when e-mail is on.', 'sentinel-watch' ); ?></p>
+				<p class="description">
+					<?php echo esc_html( \NalO\SentinelWatch\Core\Vuln_Feed::status_text() ); ?>
+					<?php if ( ! empty( $sntw_s['vuln_check'] ) ) : ?>
+						<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=sntw_vuln_sync' ), 'sntw_vuln_sync' ) ); ?>"><?php esc_html_e( 'Update now', 'sentinel-watch' ); ?></a>
+					<?php endif; ?>
 				</p>
 			</td>
 		</tr>
@@ -81,6 +94,7 @@ settings_errors();
 			<td>
 				<label><input type="checkbox" name="<?php echo esc_attr( $sntw_name( 'email_enabled' ) ); ?>" value="1" <?php checked( ! empty( $sntw_s['email_enabled'] ) ); ?>> <?php esc_html_e( 'Send an e-mail when a scan finds a new CRITICAL finding', 'sentinel-watch' ); ?></label>
 				<p class="description"><?php esc_html_e( 'At most one e-mail per scan, with a summary and a link only. No code or file contents.', 'sentinel-watch' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Also when new vulnerability data shows a HIGH or CRITICAL known vulnerability in an installed plugin, theme or WordPress (once per vulnerability, without waiting for a scan).', 'sentinel-watch' ); ?></p>
 			</td>
 		</tr>
 		<tr>

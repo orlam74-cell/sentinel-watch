@@ -155,6 +155,6 @@ final class Review_Service {
 	 * @param string $path Path.
 	 */
 	public static function is_file_path( string $path ): bool {
-		return '' !== $path && '/' !== $path[0] && 'wordpress-core' !== $path && ! str_starts_with( $path, 'plugin:' ) && ! str_starts_with( $path, 'theme:' );
+		return '' !== $path && '/' !== $path[0] && ! in_array( $path, array( 'wordpress-core', 'server/php', 'vulnerability-data' ), true ) && ! str_starts_with( $path, 'plugin:' ) && ! str_starts_with( $path, 'theme:' );
 	}
 }

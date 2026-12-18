@@ -26,6 +26,7 @@ final class Settings {
 			'scan_frequency'           => 'daily',
 			'checksums_enabled'        => true,
 			'update_check'             => true,
+			'vuln_check'               => true,
 			'email_enabled'            => true,
 			'email_recipient'          => '',
 			'excluded_paths'           => array(
@@ -100,6 +101,7 @@ final class Settings {
 
 		$out['checksums_enabled']        = ! empty( $input['checksums_enabled'] );
 		$out['update_check']             = ! empty( $input['update_check'] );
+		$out['vuln_check']               = ! empty( $input['vuln_check'] );
 		$out['email_enabled']            = ! empty( $input['email_enabled'] );
 		$out['delete_data_on_uninstall'] = ! empty( $input['delete_data_on_uninstall'] );
 

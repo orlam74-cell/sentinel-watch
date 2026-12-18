@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Integration tests for Sentinel Watch against a Docker WordPress site.
+"""Integration tests for NalO Shield against a Docker WordPress site.
 
 Usage: run_tests.py <env-name> <image> <port> [--only 1,2,3]
 Creates a fresh site with docker/setup.sh, then runs the numbered tests from the
@@ -103,6 +103,8 @@ def setup_site():
     # WordPress itself checks for updates; the scanner reads that data to know which plugins come from WordPress.org.
     wp('eval', 'wp_update_plugins(); wp_update_themes(); wp_version_check();', check=False)
     out = wp('plugin', 'activate', 'sentinel-watch').stdout
+    # Known vulnerabilities: the real public data (as the twice-daily cron would fetch it).
+    wp('sentinel-watch', 'vulns', 'update', check=False)
     return out
 
 
@@ -114,7 +116,8 @@ def t01_clean():
     res = scan()
     items = findings()
     bad = [f for f in items if f['severity'] in ('CRITICAL', 'HIGH', 'MEDIUM')]
-    updates = [f for f in items if f['rule'].endswith('.update_available')]
+    # Available updates and known vulnerabilities of the shipped WordPress/PHP versions are real, not false positives.
+    updates = [f for f in items if f['rule'].endswith('.update_available') or f['module'] == 'vulns']
     file_rules = [f for f in items if f['module'] in ('integrity', 'core', 'files', 'php', 'malware', 'htaccess') and f not in updates]
     s = res['scan']
     bad = [f for f in bad if f not in updates]
@@ -142,8 +145,9 @@ def t_hosts():
     wp('transient', 'delete', '--all')  # force fresh checksum requests
     res = scan()
     hosts = sorted(set(h.split(' ')[0] for h in res['hosts']))
-    uas = sorted(set(h.split('UA=')[1] for h in res['hosts'] if 'api.wordpress.org' in h))
-    allowed = {'api.wordpress.org', 'downloads.wordpress.org', 'localhost'}
+    uas = sorted(set(h.split('UA=')[1] for h in res['hosts'] if 'localhost' not in h.split(' ')[0]))
+    # Known vulnerabilities: OSV.dev bucket (public CVE data) and php.net (only the PHP branch).
+    allowed = {'api.wordpress.org', 'downloads.wordpress.org', 'localhost', 'osv-vulnerabilities.storage.googleapis.com', 'www.php.net'}
     ok = set(hosts) <= allowed and 'api.wordpress.org' in hosts and all('://' not in ua and 'localhost' not in ua for ua in uas)
     return ok, f'hosts={hosts} user_agents_to_wporg={uas}'
 
@@ -358,7 +362,7 @@ def t20_uninstall():
     cron2 = wp('cron', 'event', 'list', '--field=hook').stdout
     qd = QDIR or ''
     q_kept = bool(qd) and dexec(f'test -d "{qd}" && test -f "{qd}/manifest.json" && echo yes || echo no').stdout.strip() == 'yes'
-    ok = q_kept and no_cron and len(tables_kept) == 9 and opt_kept and int(count_after_reactivate) > 0 and not tables_gone and not opts and 'sntw_' not in cron2
+    ok = q_kept and no_cron and len(tables_kept) == 10 and opt_kept and int(count_after_reactivate) > 0 and not tables_gone and not opts and 'sntw_' not in cron2
     return ok, f'quarantine folder + manifest kept={q_kept}; deactivate removes cron={no_cron}; uninstall default keeps {len(tables_kept)} tables + settings={opt_kept}, history after reinstall={count_after_reactivate} scans; with "delete all data": tables left={len(tables_gone)} options left={opts}'
 
 
@@ -1054,6 +1058,64 @@ def t49_security_plugin_login_route():
     return ok, f'version 9.8.5={safe}; version 9.1.0 (CVE-2024-10924)={bad}'
 
 
+def t50_known_vulnerabilities():
+    """Known vulnerabilities from the public CVE data (OSV.dev): per plugin/theme with CVE, severity and fix; update closes it; PHP check; incremental update."""
+    import tempfile
+    state = json.loads(wp('eval', 'echo wp_json_encode( \\NalO\\SentinelWatch\\Core\\Vuln_Feed::state() );').stdout)
+    # Real old versions from WordPress.org: one active with a critical CVE, one inactive.
+    # (Contact Form 7 first: while Really Simple Security 9.1.1 is active, WP-CLI installs and updates stop silently.)
+    cf7_install = wp('plugin', 'install', 'contact-form-7', '--version=5.8', '--force', check=False)
+    wp('plugin', 'install', 'really-simple-ssl', '--version=9.1.1', '--activate', check=False)
+    # Two inert stand-ins with the slug of a plugin with known CVEs: one names another update source.
+    with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+        fh.write("<?php\n/*\n * Plugin Name: Statistics stand-in (inert)\n * Version: 13.1.0\n * Update URI: https://example.test/own-statistics\n */\n")
+    put(fh.name, 'wp-content/plugins/wp-statistics/wp-statistics.php')
+    os.unlink(fh.name)
+    wp('eval', 'wp_update_plugins(); wp_update_themes();', check=False)
+    res = scan()
+    items = [f for f in findings('active') if f['module'] == 'vulns']
+    by_path = {f['path']: f for f in items}
+    rss = by_path.get('wp-content/plugins/really-simple-ssl')
+    cf7 = by_path.get('wp-content/plugins/contact-form-7')
+    rss_ctx = ctx_of('wp-content/plugins/really-simple-ssl', 'vuln.plugin') if rss else {}
+    ids = [v['id'] for v in rss_ctx.get('vulns', [])]
+    alert = [m for m in res['mails'] if 'Known vulnerability' in m['subject'] or 'Bekend lek' in m['subject']]
+    alert_ok = len(alert) == 1 and 'CVE-2024-10924' in alert[0]['message'] and 'really' in alert[0]['message'].lower()
+    # Same data, next scan: no second alert.
+    res2 = scan()
+    alert2 = [m for m in res2['mails'] if 'Known vulnerability' in m['subject']]
+    # Updating closes the finding right away (WordPress's own updater, no scan).
+    # (Really Simple Security 9.1.1 makes WP-CLI writes stop silently while it is active: deactivate first.)
+    wp('plugin', 'deactivate', 'really-simple-ssl', check=False)
+    wp('plugin', 'update', 'really-simple-ssl', check=False)
+    after = [f for f in findings('active') if f['module'] == 'vulns' and f['path'] == 'wp-content/plugins/really-simple-ssl']
+    # Unit checks and the PHP check (php.net answers faked; only the branch is sent).
+    sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'vuln-check.php'), f'{CT}:/tmp/vuln-check.php'])
+    out = wp('eval-file', '/tmp/vuln-check.php').stdout
+    u = json.loads(out[out.find('{'):])
+    php_ok = (u['php'] == {'8.1.29': ['php.unsupported:high'], '8.3.20': ['php.outdated:medium'], '8.3.38': []}
+              and all(x.split(' UA=')[0].endswith(('version=8.1', 'version=8.3')) and 'localhost' not in x for x in u['urls']))
+    unit_ok = u['cvss'] == [9.8, 5.4, 2.7, None] and u['versions'] == [0, -1, 1, True, False, False, True, False]
+    # Incremental update: only entries changed since a moment today are fetched.
+    wp('eval', '$s = get_option( "sntw_vuln_state" ); $s["modified"] = gmdate( "Y-m-d" ) . "T00:00:00"; $s["synced_at"] = time() - DAY_IN_SECONDS; update_option( "sntw_vuln_state", $s );')
+    inc = wp('sentinel-watch', 'vulns', 'update', check=False)
+    state2 = json.loads(wp('eval', 'echo wp_json_encode( \\NalO\\SentinelWatch\\Core\\Vuln_Feed::state() );').stdout)
+    inc_ok = inc.returncode == 0 and state2['gen'] == state['gen'] and state2['count'] >= state['count'] - 5 and state2['synced_at'] > time.time() - 300
+    for slug in ('really-simple-ssl', 'contact-form-7'):
+        wp('plugin', 'deactivate', slug, check=False)
+        wp('plugin', 'delete', slug, check=False)
+    dexec(f'rm -rf {WEB}/wp-content/plugins/wp-statistics', user='root')
+    scan()
+    ok = (state['gen'] >= 1 and state['count'] > 30000 and rss and rss['severity'] == 'CRITICAL' and 'CVE-2024-10924' in ids
+          # The newest version WordPress offers can still be affected (WP 6.5 gets 9.8.1): then the finding stays open.
+          and ((rss_ctx.get('fix') == 'update' and not after) or (rss_ctx.get('fix') == 'partial' and len(after) == 1)) and cf7 and cf7['severity'] in ('LOW', 'MEDIUM') and 'wp-content/plugins/wp-statistics' not in by_path
+          and alert_ok and not alert2 and php_ok and unit_ok and inc_ok)
+    return ok, (f"data: {state['count']} vulnerabilities (gen {state['gen']}); RSS 9.1.1 active={rss['severity'] if rss else None} ids={ids[:4]} fix={rss_ctx.get('fix')}->{rss_ctx.get('fix_version')}; "
+                f"CF7 5.8 inactive={cf7['severity'] if cf7 else None} (install: {(cf7_install.stdout + cf7_install.stderr).strip().splitlines()[-1:]}); stand-in with own Update URI skipped={'wp-content/plugins/wp-statistics' not in by_path}; "
+                f"alert mails={len(alert)} (ok={alert_ok}), second scan={len(alert2)}; open after update={len(after)}; php={u['php']} urls={[x.split(' UA=')[0] for x in u['urls']]}; "
+                f"cvss={u['cvss']} versions={u['versions']}; incremental exit={inc.returncode} '{inc.stdout.strip().splitlines()[-1] if inc.stdout.strip() else inc.stderr.strip()}'")
+
+
 def t30_updater_fake_github():
     sh(['docker', 'cp', os.path.join(ROOT, 'tests', 'integration', 'updater-check.php'), f'{CT}:/tmp/updater-check.php'])
     out = wp('eval-file', '/tmp/updater-check.php').stdout
@@ -1285,7 +1347,7 @@ def main():
         (1, 'Clean WordPress installation', t01_clean),
         (11, 'REST API with public user information', t11_rest_users),
         (10, 'Unchanged files between two scans', t10_unchanged),
-        ('net', 'Only WordPress.org (and the site itself) contacted', t_hosts),
+        ('net', 'Only WordPress.org, the vulnerability data, php.net and the site itself contacted', t_hosts),
         (13, 'Baseline flow without false positives', t13_baseline),
         (2, 'Normal customised .htaccess', t02_normal_htaccess),
         (3, 'Suspicious external redirect in .htaccess', t03_htaccess_redirect),
@@ -1329,6 +1391,7 @@ def main():
         (47, 'Wordfence firewall data files are not reported; added code and look-alikes are', t47_wordfence_firewall_data),
         (48, '.DS_Store and similar are no findings; changes by a recorded update (also our own) are labelled as update', t48_metadata_and_updates),
         (49, 'Two-step login route of Really Simple Security: INFO when up to date, HIGH for the CVE-2024-10924 versions', t49_security_plugin_login_route),
+        (50, 'Known vulnerabilities: CVE per plugin with severity and fix, alert once, update closes it, PHP version, incremental data update', t50_known_vulnerabilities),
         (17, 'WP-CLI commands', t17_cli),
         ('dbg', 'No PHP notices from the plugin with WP_DEBUG on', debug_log_check),
         (20, 'Uninstall with and without "delete all data"', t20_uninstall),

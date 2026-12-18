@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       Sentinel Watch
+ * Plugin Name:       NalO Shield
  * Plugin URI:        https://www.linkedin.com/in/olanbottenheft/
- * Description:       Security and malware scanner: file integrity monitoring, official checksum comparison, detection of suspicious code, hidden plugins, .htaccess and wp-config changes and REST API exposure, with manual quarantine and repairs.
- * Version:           0.4.6
+ * Description:       Security and malware scanner (formerly Sentinel Watch): known vulnerabilities (CVE) in plugins, themes, WordPress and PHP, file integrity monitoring, official checksum comparison, detection of suspicious code, hidden plugins, .htaccess and wp-config changes and REST API exposure, with manual quarantine and repairs.
+ * Version:           0.5.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            NalO
@@ -23,8 +23,8 @@ defined( 'ABSPATH' ) || exit;
  * Product identity lives in this block only. Renaming the product means changing
  * these constants, the plugin header above and the text domain.
  */
-define( 'SNTW_VERSION', '0.4.6' );
-define( 'SNTW_PRODUCT_NAME', 'Sentinel Watch' );
+define( 'SNTW_VERSION', '0.5.0' );
+define( 'SNTW_PRODUCT_NAME', 'NalO Shield' );
 define( 'SNTW_SLUG', 'sentinel-watch' );
 define( 'SNTW_BRAND_LINE', 'Crafted by NalO · Design, Development & AI' );
 define( 'SNTW_BRAND_URL', 'https://www.linkedin.com/in/olanbottenheft/' );

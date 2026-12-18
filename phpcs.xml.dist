@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Sentinel Watch">
-	<description>WordPress Coding Standards for Sentinel Watch.</description>
+<ruleset name="NalO Shield">
+	<description>WordPress Coding Standards for NalO Shield.</description>
 	<file>./sentinel-watch</file>
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>

@@ -38,6 +38,7 @@ final class Registry {
 				new Config_Scanner(),
 				new Rest_Api_Scanner(),
 				new Plugins_Scanner(),
+				new Vulns_Scanner(),
 				// Last: it reads the findings of all other modules.
 				new Components_Scanner(),
 			);

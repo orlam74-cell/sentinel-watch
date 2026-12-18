@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall Sentinel Watch.
+ * Uninstall NalO Shield.
  *
  * By default all tables and settings are kept, so the history survives a reinstall.
  * Only when "Delete all data" is switched on in the settings, every sntw_ table,
@@ -11,7 +11,7 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-foreach ( array( 'sntw_scheduled_scan', 'sntw_continue_scan', 'sntw_cleanup' ) as $sntw_hook ) {
+foreach ( array( 'sntw_scheduled_scan', 'sntw_continue_scan', 'sntw_cleanup', 'sntw_vuln_sync', 'sntw_vuln_sync_continue' ) as $sntw_hook ) {
 	wp_clear_scheduled_hook( $sntw_hook );
 }
 
@@ -38,7 +38,7 @@ if ( is_string( $sntw_qdir ) && '' !== $sntw_qdir && is_dir( $sntw_qdir ) ) {
 			$sntw_qdir . '/manifest.json',
 			wp_json_encode(
 				array(
-					'note'    => 'Sentinel Watch was uninstalled. Each file is stored gzip-compressed as <sha256>.gz. Unpack it with gunzip and copy it back to "path" (relative to the WordPress folder). Backups of wp-config.php and .htaccess made by the repair actions are in the backups folder.',
+					'note'    => 'NalO Shield was uninstalled. Each file is stored gzip-compressed as <sha256>.gz. Unpack it with gunzip and copy it back to "path" (relative to the WordPress folder). Backups of wp-config.php and .htaccess made by the repair actions are in the backups folder.',
 					'files'   => $sntw_qrows,
 					'backups' => $sntw_brows,
 				),
@@ -48,7 +48,7 @@ if ( is_string( $sntw_qdir ) && '' !== $sntw_qdir && is_dir( $sntw_qdir ) ) {
 	}
 }
 
-foreach ( array( 'scans', 'files', 'file_events', 'findings', 'file_contents', 'trust_rules', 'audit_log', 'quarantine', 'backups' ) as $sntw_table ) {
+foreach ( array( 'scans', 'files', 'file_events', 'findings', 'file_contents', 'trust_rules', 'audit_log', 'quarantine', 'backups', 'vulns' ) as $sntw_table ) {
 	$sntw_name = $wpdb->prefix . 'sntw_' . $sntw_table;
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed table names.
 	$wpdb->query( "DROP TABLE IF EXISTS `{$sntw_name}`" );

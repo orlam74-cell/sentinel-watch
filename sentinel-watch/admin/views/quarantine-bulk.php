@@ -87,7 +87,7 @@ $sntw_comp     = '' !== $sntw['component'] ? ( Components::all()[ $sntw['compone
 			</li>
 		<?php endif; ?>
 		<?php if ( $sntw_folders ) : ?>
-			<li><?php esc_html_e( 'Nothing is deleted: you can put everything back with one click under Sentinel Watch > Quarantine, or delete it there for good.', 'sentinel-watch' ); ?></li>
+			<li><?php esc_html_e( 'Nothing is deleted: you can put everything back with one click under NalO Shield > Quarantine, or delete it there for good.', 'sentinel-watch' ); ?></li>
 		<?php endif; ?>
 		<?php if ( $sntw_verified ) : ?>
 			<li>

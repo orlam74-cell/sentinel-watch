@@ -283,7 +283,7 @@ final class Scan_Runner {
 			Lock::release( Lock::SCAN_LOCK, $this->scan_id );
 			return array(
 				'error'   => true,
-				'message' => __( 'Sentinel Watch was updated while this scan was running. The scan was stopped; start a new scan.', 'sentinel-watch' ),
+				'message' => __( 'NalO Shield was updated while this scan was running. The scan was stopped; start a new scan.', 'sentinel-watch' ),
 			);
 		}
 
@@ -722,7 +722,7 @@ final class Scan_Runner {
 			}
 			if ( $changed ) {
 				// Confirmed by official checksums, or written by a recorded update of its plugin, theme
-				// or WordPress (also Sentinel Watch itself): a change by update, not an unexplained one.
+				// or WordPress (also NalO Shield itself): a change by update, not an unexplained one.
 				$by_update = File_Context::CHECKSUM_MATCH === $cs_status || ( ! Paths::is_critical( $rel ) && Updates_Tracker::explains_change( $origin, $mtime ) );
 				$event     = $by_update ? Events_Repo::UPDATED : Events_Repo::MODIFIED;
 				Events_Repo::add(
@@ -1094,6 +1094,10 @@ final class Scan_Runner {
 
 		if ( ! $failed ) {
 			Notifier::maybe_notify( $this->scan_id );
+			// Known vulnerabilities are mailed once per vulnerability, by their own alert.
+			if ( Vuln_Feed::enabled() && Vuln_Feed::generation() > 0 ) {
+				\NalO\SentinelWatch\Scanners\Vulns_Scanner::alert_new();
+			}
 		}
 		/**
 		 * Fires when a scan has finished.
@@ -1261,7 +1265,7 @@ final class Scan_Runner {
 				/* translators: %d: number of files or folders. */
 				return sprintf( _n( '%d file or folder could not be read.', '%d files or folders could not be read.', (int) $reason['count'], 'sentinel-watch' ), (int) $reason['count'] );
 			case 'plugin_updated':
-				return __( 'Sentinel Watch was updated while this scan was running, so it was stopped. A new scan uses the new version from the start.', 'sentinel-watch' );
+				return __( 'NalO Shield was updated while this scan was running, so it was stopped. A new scan uses the new version from the start.', 'sentinel-watch' );
 			case 'module_failed':
 				/* translators: %s: module name. */
 				return sprintf( __( 'The module "%s" failed during this scan.', 'sentinel-watch' ), (string) $reason['module'] );

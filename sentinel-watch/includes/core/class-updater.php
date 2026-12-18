@@ -331,7 +331,7 @@ final class Updater {
 			$release = self::latest_uncached();
 		}
 		if ( null === $release || $release['package'] !== $package ) {
-			return new \WP_Error( 'sntw_update_unknown', __( 'This package does not belong to the latest Sentinel Watch release.', 'sentinel-watch' ) );
+			return new \WP_Error( 'sntw_update_unknown', __( 'This package does not belong to the latest NalO Shield release.', 'sentinel-watch' ) );
 		}
 
 		$sha = wp_safe_remote_get( $release['sha256_url'], self::request_args() );
