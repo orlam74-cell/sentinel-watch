@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Integration tests for Sentinel Watch against a Docker WordPress site.
+"""Integration tests for NalO Shield against a Docker WordPress site.
 
 Usage: run_tests.py <env-name> <image> <port> [--only 1,2,3]
 Creates a fresh site with docker/setup.sh, then runs the numbered tests from the
@@ -1107,8 +1107,9 @@ def t50_known_vulnerabilities():
     dexec(f'rm -rf {WEB}/wp-content/plugins/wp-statistics', user='root')
     scan()
     ok = (state['gen'] >= 1 and state['count'] > 30000 and rss and rss['severity'] == 'CRITICAL' and 'CVE-2024-10924' in ids
-          and rss_ctx.get('fix') == 'update' and cf7 and cf7['severity'] in ('LOW', 'MEDIUM') and 'wp-content/plugins/wp-statistics' not in by_path
-          and alert_ok and not alert2 and not after and php_ok and unit_ok and inc_ok)
+          # The newest version WordPress offers can still be affected (WP 6.5 gets 9.8.1): then the finding stays open.
+          and ((rss_ctx.get('fix') == 'update' and not after) or (rss_ctx.get('fix') == 'partial' and len(after) == 1)) and cf7 and cf7['severity'] in ('LOW', 'MEDIUM') and 'wp-content/plugins/wp-statistics' not in by_path
+          and alert_ok and not alert2 and php_ok and unit_ok and inc_ok)
     return ok, (f"data: {state['count']} vulnerabilities (gen {state['gen']}); RSS 9.1.1 active={rss['severity'] if rss else None} ids={ids[:4]} fix={rss_ctx.get('fix')}->{rss_ctx.get('fix_version')}; "
                 f"CF7 5.8 inactive={cf7['severity'] if cf7 else None} (install: {(cf7_install.stdout + cf7_install.stderr).strip().splitlines()[-1:]}); stand-in with own Update URI skipped={'wp-content/plugins/wp-statistics' not in by_path}; "
                 f"alert mails={len(alert)} (ok={alert_ok}), second scan={len(alert2)}; open after update={len(after)}; php={u['php']} urls={[x.split(' UA=')[0] for x in u['urls']]}; "

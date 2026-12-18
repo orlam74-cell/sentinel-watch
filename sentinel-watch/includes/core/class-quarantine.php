@@ -54,7 +54,7 @@ final class Quarantine {
 			return self::state( false, 'file_mods_disallowed', __( 'Quarantine is switched off because DISALLOW_FILE_MODS is set: this site does not allow WordPress to change files.', 'sentinel-watch' ) );
 		}
 		if ( ! self::filesystem() ) {
-			return self::state( false, 'no_direct_fs', __( 'Quarantine is switched off because WordPress cannot write files directly on this server (it would need FTP details). Sentinel Watch never asks for FTP passwords.', 'sentinel-watch' ) );
+			return self::state( false, 'no_direct_fs', __( 'Quarantine is switched off because WordPress cannot write files directly on this server (it would need FTP details). NalO Shield never asks for FTP passwords.', 'sentinel-watch' ) );
 		}
 		$dir = self::dir();
 		if ( '' === $dir ) {
@@ -172,7 +172,7 @@ final class Quarantine {
 		if ( ! $fs ) {
 			return;
 		}
-		$fs->put_contents( $dir . '/.htaccess', "# Sentinel Watch quarantine: no web access.\n<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n", FS_CHMOD_FILE );
+		$fs->put_contents( $dir . '/.htaccess', "# NalO Shield quarantine: no web access.\n<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n", FS_CHMOD_FILE );
 		$fs->put_contents( $dir . '/web.config', "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration><system.webServer><authorization><deny users=\"*\" /></authorization></system.webServer></configuration>\n", FS_CHMOD_FILE );
 		$fs->put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n", FS_CHMOD_FILE );
 	}
@@ -231,15 +231,15 @@ final class Quarantine {
 		// The main .htaccess of an installation is repaired, not quarantined; one in a sub-folder may go.
 		if ( 'wp-config.php' === $name || ( '.htaccess' === $name && ( '' === $folder || in_array( $folder, Paths::nested_installs(), true ) ) ) ) {
 			return '.htaccess' === $name
-				? __( 'Not moved to quarantine: the website does not work without this file. The suspicious lines in it are still a risk. Remove them with "Clean this .htaccess" (Sentinel Watch > Repair); the other rules stay and a backup is made first.', 'sentinel-watch' )
-				: __( 'Not moved to quarantine: the website does not work without this file. If it was changed by an attacker, give it new salts with "New salts" (Sentinel Watch > Repair) and remove suspicious lines yourself.', 'sentinel-watch' );
+				? __( 'Not moved to quarantine: the website does not work without this file. The suspicious lines in it are still a risk. Remove them with "Clean this .htaccess" (NalO Shield > Repair); the other rules stay and a backup is made first.', 'sentinel-watch' )
+				: __( 'Not moved to quarantine: the website does not work without this file. If it was changed by an attacker, give it new salts with "New salts" (NalO Shield > Repair) and remove suspicious lines yourself.', 'sentinel-watch' );
 		}
 		if ( 'core' === $origin['source'] ) {
 			return __( 'This is a WordPress core file. Reinstall WordPress via Dashboard > Updates instead; that replaces core files with the official versions.', 'sentinel-watch' );
 		}
 		$self = Paths::relative( untrailingslashit( SNTW_DIR ) );
 		if ( '' !== $self && str_starts_with( $rel, $self . '/' ) ) {
-			return __( 'Sentinel Watch does not quarantine its own files.', 'sentinel-watch' );
+			return __( 'NalO Shield does not quarantine its own files.', 'sentinel-watch' );
 		}
 		$qdir = self::relative_dir();
 		if ( '' !== $qdir && str_starts_with( $rel, $qdir . '/' ) ) {
@@ -250,7 +250,7 @@ final class Quarantine {
 			return __( 'Links are not quarantined.', 'sentinel-watch' );
 		}
 		if ( is_dir( $abs ) ) {
-			return __( 'This is a folder (a whole plugin or theme), not a file. Sentinel Watch quarantines single files: the files in it that have a finding are listed separately. To replace the whole plugin, see Plugins and themes.', 'sentinel-watch' );
+			return __( 'This is a folder (a whole plugin or theme), not a file. NalO Shield quarantines single files: the files in it that have a finding are listed separately. To replace the whole plugin, see Plugins and themes.', 'sentinel-watch' );
 		}
 		if ( ! is_file( $abs ) ) {
 			return __( 'The file no longer exists.', 'sentinel-watch' );
@@ -508,7 +508,7 @@ final class Quarantine {
 			return __( 'Only files inside the WordPress folder can be quarantined.', 'sentinel-watch' );
 		}
 		if ( trailingslashit( wp_normalize_path( $real ) ) === trailingslashit( wp_normalize_path( (string) realpath( SNTW_DIR ) ) ) ) {
-			return __( 'Sentinel Watch does not quarantine its own files.', 'sentinel-watch' );
+			return __( 'NalO Shield does not quarantine its own files.', 'sentinel-watch' );
 		}
 		if ( '' === $info['install'] && 'theme' === $info['type'] && in_array( $info['name'], array( get_stylesheet(), get_template() ), true ) ) {
 			return __( 'This is the theme your website uses now. Switch to another theme under Appearance > Themes first.', 'sentinel-watch' );
@@ -629,7 +629,7 @@ final class Quarantine {
 			'group'   => $group,
 			'message' => sprintf(
 				/* translators: 1: folder, 2: number of files. */
-				_n( '%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine.', '%1$s (%2$d files) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine.', count( $moved ), 'sentinel-watch' ),
+				_n( '%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You can put it back under NalO Shield > Quarantine.', '%1$s (%2$d files) was moved to quarantine. The website no longer uses it. You can put it back under NalO Shield > Quarantine.', count( $moved ), 'sentinel-watch' ),
 				$folder,
 				count( $moved )
 			),

@@ -46,7 +46,7 @@ settings_errors();
 		<tr>
 			<th scope="row"><?php esc_html_e( 'Plugin updates', 'sentinel-watch' ); ?></th>
 			<td>
-				<label><input type="checkbox" name="<?php echo esc_attr( $sntw_name( 'update_check' ) ); ?>" value="1" <?php checked( ! empty( $sntw_s['update_check'] ) ); ?>> <?php esc_html_e( 'Check GitHub for new versions of Sentinel Watch', 'sentinel-watch' ); ?></label>
+				<label><input type="checkbox" name="<?php echo esc_attr( $sntw_name( 'update_check' ) ); ?>" value="1" <?php checked( ! empty( $sntw_s['update_check'] ) ); ?>> <?php esc_html_e( 'Check GitHub for new versions of NalO Shield', 'sentinel-watch' ); ?></label>
 				<p class="description"><?php esc_html_e( 'New versions then appear on the Plugins page and can be installed with one click. Only the public release list is read and the plugin version is sent as user agent: never your site address or other site data. An update is installed only when its SHA-256 checksum matches the one published with the release.', 'sentinel-watch' ); ?></p>
 				<?php $sntw_upd = \NalO\SentinelWatch\Core\Updater::status_text(); ?>
 				<p class="description">

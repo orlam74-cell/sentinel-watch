@@ -85,7 +85,7 @@ endif;
 		</div>
 		<ol>
 			<li><?php esc_html_e( 'The new values are made on this server with PHP\'s secure random generator. They are never shown, stored or sent anywhere.', 'sentinel-watch' ); ?></li>
-			<li><?php esc_html_e( 'Only the values inside these 8 lines change. Sentinel Watch checks that the rest of the file stays exactly the same.', 'sentinel-watch' ); ?></li>
+			<li><?php esc_html_e( 'Only the values inside these 8 lines change. NalO Shield checks that the rest of the file stays exactly the same.', 'sentinel-watch' ); ?></li>
 			<li><?php esc_html_e( 'A checked backup of the current file is kept first. Afterwards the front page and the login page are checked; on a server error the backup is put back at once.', 'sentinel-watch' ); ?></li>
 		</ol>
 		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><?php esc_html_e( 'Everyone who is logged in to this installation is logged out, you too. You go straight to the login page.', 'sentinel-watch' ); ?></span></p>

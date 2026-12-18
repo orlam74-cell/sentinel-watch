@@ -51,7 +51,7 @@ echo Ui::header( __( 'Security dashboard', 'sentinel-watch' ), __( 'Read-only ch
 	<p>
 		<?php
 		/* translators: %d: number of items. */
-		echo esc_html( sprintf( _n( 'Sentinel Watch found %d thing that is best taken off your website now.', 'Sentinel Watch found %d things that are best taken off your website now.', count( $sntw_recs ), 'sentinel-watch' ), count( $sntw_recs ) ) );
+		echo esc_html( sprintf( _n( 'NalO Shield found %d thing that is best taken off your website now.', 'NalO Shield found %d things that are best taken off your website now.', count( $sntw_recs ), 'sentinel-watch' ), count( $sntw_recs ) ) );
 		?>
 		<?php esc_html_e( 'Nothing is deleted: everything is kept in quarantine and can be put back with one click.', 'sentinel-watch' ); ?>
 	</p>

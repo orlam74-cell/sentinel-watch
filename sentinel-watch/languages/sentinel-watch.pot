@@ -8,15 +8,15 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T12:23:58+00:00\n"
-"Project-Id-Version: Sentinel Watch 0.5.0\n"
+"POT-Creation-Date: 2026-12-18T12:41:50+00:00\n"
+"Project-Id-Version: NalO Shield 0.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sentinel-watch\n"
 "X-Domain: sentinel-watch\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: sentinel-watch.php:3
-msgid "Sentinel Watch"
+msgid "NalO Shield"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -28,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: sentinel-watch.php:5
-msgid "Security and malware scanner: file integrity monitoring, official checksum comparison, detection of suspicious code, hidden plugins, .htaccess and wp-config changes and REST API exposure, with manual quarantine and repairs."
+msgid "Security and malware scanner (formerly Sentinel Watch): known vulnerabilities (CVE) in plugins, themes, WordPress and PHP, file integrity monitoring, official checksum comparison, detection of suspicious code, hidden plugins, .htaccess and wp-config changes and REST API exposure, with manual quarantine and repairs."
 msgstr ""
 
 #. Author of the plugin
@@ -296,8 +296,8 @@ msgstr ""
 #. translators: %d: number of items.
 #: admin/views/dashboard.php:54
 #, php-format
-msgid "Sentinel Watch found %d thing that is best taken off your website now."
-msgid_plural "Sentinel Watch found %d things that are best taken off your website now."
+msgid "NalO Shield found %d thing that is best taken off your website now."
+msgid_plural "NalO Shield found %d things that are best taken off your website now."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1420,7 +1420,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/views/quarantine-bulk.php:90
-msgid "Nothing is deleted: you can put everything back with one click under Sentinel Watch > Quarantine, or delete it there for good."
+msgid "Nothing is deleted: you can put everything back with one click under NalO Shield > Quarantine, or delete it there for good."
 msgstr ""
 
 #. translators: %d: number of files.
@@ -1572,7 +1572,7 @@ msgid "Only when the copy is correct, the file is removed from its place."
 msgstr ""
 
 #: admin/views/quarantine-confirm.php:57
-msgid "The findings of this file are closed. You can restore the file at any time under Sentinel Watch > Quarantine."
+msgid "The findings of this file are closed. You can restore the file at any time under NalO Shield > Quarantine."
 msgstr ""
 
 #. translators: %s: hosting provider.
@@ -1773,7 +1773,7 @@ msgid "The new values are made on this server with PHP's secure random generator
 msgstr ""
 
 #: admin/views/repair-confirm.php:88
-msgid "Only the values inside these 8 lines change. Sentinel Watch checks that the rest of the file stays exactly the same."
+msgid "Only the values inside these 8 lines change. NalO Shield checks that the rest of the file stays exactly the same."
 msgstr ""
 
 #: admin/views/repair-confirm.php:89
@@ -1898,7 +1898,7 @@ msgid "Off: standard WordPress behaviour."
 msgstr ""
 
 #: admin/views/repair.php:101
-msgid "For visitors who are not logged in, this removes the user list from the REST API (/wp-json/wp/v2/users), answers ?author=1 links with \"not found\" and leaves users out of the XML sitemap. Logged-in users, the block editor and author pages with a normal link keep working. No file is changed: switch it off here, or deactivate Sentinel Watch, and everything works as before."
+msgid "For visitors who are not logged in, this removes the user list from the REST API (/wp-json/wp/v2/users), answers ?author=1 links with \"not found\" and leaves users out of the XML sitemap. Logged-in users, the block editor and author pages with a normal link keep working. No file is changed: switch it off here, or deactivate NalO Shield, and everything works as before."
 msgstr ""
 
 #: admin/views/repair.php:106
@@ -1923,7 +1923,7 @@ msgid "No repairs have been made yet."
 msgstr ""
 
 #: admin/views/repair.php:118
-msgid "Backups are never deleted automatically. Putting one back only works while the file is still exactly as Sentinel Watch wrote it."
+msgid "Backups are never deleted automatically. Putting one back only works while the file is still exactly as NalO Shield wrote it."
 msgstr ""
 
 #: admin/views/repair.php:150
@@ -1980,7 +1980,7 @@ msgid "Plugin updates"
 msgstr ""
 
 #: admin/views/settings.php:49
-msgid "Check GitHub for new versions of Sentinel Watch"
+msgid "Check GitHub for new versions of NalO Shield"
 msgstr ""
 
 #: admin/views/settings.php:50
@@ -2581,7 +2581,7 @@ msgid "Quarantine is switched off because DISALLOW_FILE_MODS is set: this site d
 msgstr ""
 
 #: includes/core/class-quarantine.php:57
-msgid "Quarantine is switched off because WordPress cannot write files directly on this server (it would need FTP details). Sentinel Watch never asks for FTP passwords."
+msgid "Quarantine is switched off because WordPress cannot write files directly on this server (it would need FTP details). NalO Shield never asks for FTP passwords."
 msgstr ""
 
 #: includes/core/class-quarantine.php:61
@@ -2599,11 +2599,11 @@ msgid "Only files inside the WordPress folder can be quarantined."
 msgstr ""
 
 #: includes/core/class-quarantine.php:234
-msgid "Not moved to quarantine: the website does not work without this file. The suspicious lines in it are still a risk. Remove them with \"Clean this .htaccess\" (Sentinel Watch > Repair); the other rules stay and a backup is made first."
+msgid "Not moved to quarantine: the website does not work without this file. The suspicious lines in it are still a risk. Remove them with \"Clean this .htaccess\" (NalO Shield > Repair); the other rules stay and a backup is made first."
 msgstr ""
 
 #: includes/core/class-quarantine.php:235
-msgid "Not moved to quarantine: the website does not work without this file. If it was changed by an attacker, give it new salts with \"New salts\" (Sentinel Watch > Repair) and remove suspicious lines yourself."
+msgid "Not moved to quarantine: the website does not work without this file. If it was changed by an attacker, give it new salts with \"New salts\" (NalO Shield > Repair) and remove suspicious lines yourself."
 msgstr ""
 
 #: includes/core/class-quarantine.php:238
@@ -2612,7 +2612,7 @@ msgstr ""
 
 #: includes/core/class-quarantine.php:242
 #: includes/core/class-quarantine.php:511
-msgid "Sentinel Watch does not quarantine its own files."
+msgid "NalO Shield does not quarantine its own files."
 msgstr ""
 
 #: includes/core/class-quarantine.php:246
@@ -2626,7 +2626,7 @@ msgid "Links are not quarantined."
 msgstr ""
 
 #: includes/core/class-quarantine.php:253
-msgid "This is a folder (a whole plugin or theme), not a file. Sentinel Watch quarantines single files: the files in it that have a finding are listed separately. To replace the whole plugin, see Plugins and themes."
+msgid "This is a folder (a whole plugin or theme), not a file. NalO Shield quarantines single files: the files in it that have a finding are listed separately. To replace the whole plugin, see Plugins and themes."
 msgstr ""
 
 #: includes/core/class-quarantine.php:256
@@ -2703,8 +2703,8 @@ msgstr ""
 #. translators: 1: folder, 2: number of files.
 #: includes/core/class-quarantine.php:632
 #, php-format
-msgid "%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine."
-msgid_plural "%1$s (%2$d files) was moved to quarantine. The website no longer uses it. You can put it back under Sentinel Watch > Quarantine."
+msgid "%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You can put it back under NalO Shield > Quarantine."
+msgid_plural "%1$s (%2$d files) was moved to quarantine. The website no longer uses it. You can put it back under NalO Shield > Quarantine."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2782,7 +2782,7 @@ msgid "Repairs are switched off because DISALLOW_FILE_MODS is set: this site doe
 msgstr ""
 
 #: includes/core/class-repair.php:94
-msgid "Repairs are switched off because WordPress cannot write files directly on this server (it would need FTP details). Sentinel Watch never asks for FTP passwords."
+msgid "Repairs are switched off because WordPress cannot write files directly on this server (it would need FTP details). NalO Shield never asks for FTP passwords."
 msgstr ""
 
 #: includes/core/class-repair.php:96
@@ -2803,7 +2803,7 @@ msgid "wp-config.php was not found."
 msgstr ""
 
 #: includes/core/class-repair.php:133
-msgid "This file is a link. Sentinel Watch does not change links."
+msgid "This file is a link. NalO Shield does not change links."
 msgstr ""
 
 #: includes/core/class-repair.php:140
@@ -2811,7 +2811,7 @@ msgid "This file cannot be read or written by WordPress. Change it yourself or a
 msgstr ""
 
 #: includes/core/class-repair.php:161
-msgid "There is no .htaccess file here. Sentinel Watch only creates one when you tick \"Create the file\"."
+msgid "There is no .htaccess file here. NalO Shield only creates one when you tick \"Create the file\"."
 msgstr ""
 
 #. translators: 1: expected SHA-256, 2: current SHA-256.
@@ -2837,7 +2837,7 @@ msgstr ""
 #. translators: 1: file path, 2: HTTP status details.
 #: includes/core/class-repair.php:304
 #, php-format
-msgid "After the change the site answered with a server error (%2$s) and the previous version of %1$s could NOT be put back. Restore it from Sentinel Watch > Repair > Backups or ask your host."
+msgid "After the change the site answered with a server error (%2$s) and the previous version of %1$s could NOT be put back. Restore it from NalO Shield > Repair > Backups or ask your host."
 msgstr ""
 
 #. translators: %s: file path.
@@ -2849,7 +2849,7 @@ msgstr ""
 #. translators: 1: file path, 2: kept blocks.
 #: includes/core/class-repair.php:335
 #, php-format
-msgid "The suspicious lines were removed from %1$s. Kept: the WordPress rules and %2$s. A backup was kept under Sentinel Watch > Repair > Backups."
+msgid "The suspicious lines were removed from %1$s. Kept: the WordPress rules and %2$s. A backup was kept under NalO Shield > Repair > Backups."
 msgstr ""
 
 #: includes/core/class-repair.php:337
@@ -2859,17 +2859,17 @@ msgstr ""
 #. translators: %s: file path.
 #: includes/core/class-repair.php:340
 #, php-format
-msgid "%s now contains only the WordPress rules. A backup was kept under Sentinel Watch > Repair > Backups."
+msgid "%s now contains only the WordPress rules. A backup was kept under NalO Shield > Repair > Backups."
 msgstr ""
 
 #: includes/core/class-repair.php:360
 msgid "This backup cannot be put back (it was already put back or the change was undone)."
 msgstr ""
 
-#. translators: 1: file path, 2: SHA-256 written by Sentinel Watch, 3: current SHA-256.
+#. translators: 1: file path, 2: SHA-256 written by NalO Shield, 3: current SHA-256.
 #: includes/core/class-repair.php:368
 #, php-format
-msgid "%1$s was changed after the repair (SHA-256 written by Sentinel Watch %2$s, now %3$s). The backup was not put back, so these newer changes are not lost."
+msgid "%1$s was changed after the repair (SHA-256 written by NalO Shield %2$s, now %3$s). The backup was not put back, so these newer changes are not lost."
 msgstr ""
 
 #: includes/core/class-repair.php:378
@@ -2979,7 +2979,7 @@ msgid "Another scan is running."
 msgstr ""
 
 #: includes/core/class-scan-runner.php:286
-msgid "Sentinel Watch was updated while this scan was running. The scan was stopped; start a new scan."
+msgid "NalO Shield was updated while this scan was running. The scan was stopped; start a new scan."
 msgstr ""
 
 #: includes/core/class-scan-runner.php:403
@@ -3056,7 +3056,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/core/class-scan-runner.php:1268
-msgid "Sentinel Watch was updated while this scan was running, so it was stopped. A new scan uses the new version from the start."
+msgid "NalO Shield was updated while this scan was running, so it was stopped. A new scan uses the new version from the start."
 msgstr ""
 
 #. translators: %s: module name.
@@ -3138,7 +3138,7 @@ msgid "See the release page on GitHub."
 msgstr ""
 
 #: includes/core/class-updater.php:334
-msgid "This package does not belong to the latest Sentinel Watch release."
+msgid "This package does not belong to the latest NalO Shield release."
 msgstr ""
 
 #: includes/core/class-updater.php:339
@@ -4183,7 +4183,7 @@ msgid "Open yourdomain/wp-json/wp/v2/users in a private browser window."
 msgstr ""
 
 #: includes/detection/class-rules.php:561
-msgid "Use Sentinel Watch > Repair > Hide usernames from visitors (or the same option in another security plugin), rename an account called admin, and use strong passwords with two-factor authentication."
+msgid "Use NalO Shield > Repair > Hide usernames from visitors (or the same option in another security plugin), rename an account called admin, and use strong passwords with two-factor authentication."
 msgstr ""
 
 #: includes/detection/class-rules.php:565
@@ -4367,7 +4367,7 @@ msgid "One suspicious file can be a false alarm. Several together in one compone
 msgstr ""
 
 #: includes/detection/class-rules.php:638
-msgid "Open Plugins and themes in Sentinel Watch and look at this component: which files differ from the official version and which findings belong to it."
+msgid "Open Plugins and themes in NalO Shield and look at this component: which files differ from the official version and which findings belong to it."
 msgstr ""
 
 #: includes/detection/class-rules.php:639
@@ -4581,7 +4581,7 @@ msgid "The PHP version is shown under Tools > Site Health > Info > Server, and i
 msgstr ""
 
 #: includes/detection/class-rules.php:723
-msgid "Choose a supported PHP version in your hosting control panel (test the site afterwards), or ask your host to do it. Sentinel Watch cannot change PHP itself."
+msgid "Choose a supported PHP version in your hosting control panel (test the site afterwards), or ask your host to do it. NalO Shield cannot change PHP itself."
 msgstr ""
 
 #: includes/detection/class-rules.php:727

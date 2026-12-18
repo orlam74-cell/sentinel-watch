@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall Sentinel Watch.
+ * Uninstall NalO Shield.
  *
  * By default all tables and settings are kept, so the history survives a reinstall.
  * Only when "Delete all data" is switched on in the settings, every sntw_ table,
@@ -38,7 +38,7 @@ if ( is_string( $sntw_qdir ) && '' !== $sntw_qdir && is_dir( $sntw_qdir ) ) {
 			$sntw_qdir . '/manifest.json',
 			wp_json_encode(
 				array(
-					'note'    => 'Sentinel Watch was uninstalled. Each file is stored gzip-compressed as <sha256>.gz. Unpack it with gunzip and copy it back to "path" (relative to the WordPress folder). Backups of wp-config.php and .htaccess made by the repair actions are in the backups folder.',
+					'note'    => 'NalO Shield was uninstalled. Each file is stored gzip-compressed as <sha256>.gz. Unpack it with gunzip and copy it back to "path" (relative to the WordPress folder). Backups of wp-config.php and .htaccess made by the repair actions are in the backups folder.',
 					'files'   => $sntw_qrows,
 					'backups' => $sntw_brows,
 				),

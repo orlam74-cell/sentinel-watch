@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Sentinel Watch 0.5.0\n"
+"Project-Id-Version: NalO Shield 0.5.0\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,8 +11,8 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: sentinel-watch.php:3
-msgid "Sentinel Watch"
-msgstr "Sentinel Watch"
+msgid "NalO Shield"
+msgstr "NalO Shield"
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
@@ -23,14 +23,17 @@ msgstr "https://www.linkedin.com/in/olanbottenheft/"
 #. Description of the plugin
 #: sentinel-watch.php:5
 msgid ""
-"Security and malware scanner: file integrity monitoring, official checksum "
-"comparison, detection of suspicious code, hidden plugins, .htaccess and wp-"
-"config changes and REST API exposure, with manual quarantine and repairs."
+"Security and malware scanner (formerly Sentinel Watch): known "
+"vulnerabilities (CVE) in plugins, themes, WordPress and PHP, file integrity "
+"monitoring, official checksum comparison, detection of suspicious code, "
+"hidden plugins, .htaccess and wp-config changes and REST API exposure, with "
+"manual quarantine and repairs."
 msgstr ""
-"Beveiligings- en malwarescanner: bewaking van bestandsintegriteit, "
-"vergelijking met officiële checksums, detectie van verdachte code, verborgen"
-" plugins, wijzigingen in .htaccess en wp-config en blootstelling van de REST"
-" API, met handmatige quarantaine en herstelacties."
+"Beveiligings- en malwarescanner (voorheen Sentinel Watch): bekende lekken "
+"(CVE) in plugins, thema's, WordPress en PHP, bewaking van "
+"bestandsintegriteit, vergelijking met officiële checksums, detectie van "
+"verdachte code, verborgen plugins, wijzigingen in .htaccess en wp-config en "
+"blootstelling van de REST API, met handmatige quarantaine en herstelacties."
 
 #. Author of the plugin
 #: sentinel-watch.php:9
@@ -327,13 +330,12 @@ msgstr "Aanbevolen acties"
 #. translators: %d: number of items.
 #: admin/views/dashboard.php:54
 #, php-format
-msgid "Sentinel Watch found %d thing that is best taken off your website now."
+msgid "NalO Shield found %d thing that is best taken off your website now."
 msgid_plural ""
-"Sentinel Watch found %d things that are best taken off your website now."
-msgstr[0] ""
-"Sentinel Watch vond %d ding dat je het best nu van je website haalt."
+"NalO Shield found %d things that are best taken off your website now."
+msgstr[0] "NalO Shield vond %d ding dat je het best nu van je website haalt."
 msgstr[1] ""
-"Sentinel Watch vond %d dingen die je het best nu van je website haalt."
+"NalO Shield vond %d dingen die je het best nu van je website haalt."
 
 #: admin/views/dashboard.php:56
 msgid ""
@@ -1561,11 +1563,11 @@ msgstr[1] ""
 
 #: admin/views/quarantine-bulk.php:90
 msgid ""
-"Nothing is deleted: you can put everything back with one click under "
-"Sentinel Watch > Quarantine, or delete it there for good."
+"Nothing is deleted: you can put everything back with one click under NalO "
+"Shield > Quarantine, or delete it there for good."
 msgstr ""
-"Er wordt niets verwijderd: onder Sentinel Watch > Quarantaine zet je alles "
-"met één klik terug, of verwijder je het daar definitief."
+"Er wordt niets verwijderd: onder NalO Shield > Quarantaine zet je alles met "
+"één klik terug, of verwijder je het daar definitief."
 
 #. translators: %d: number of files.
 #: admin/views/quarantine-bulk.php:96
@@ -1780,10 +1782,10 @@ msgstr "Pas als de kopie klopt, wordt het bestand van zijn plek gehaald."
 #: admin/views/quarantine-confirm.php:57
 msgid ""
 "The findings of this file are closed. You can restore the file at any time "
-"under Sentinel Watch > Quarantine."
+"under NalO Shield > Quarantine."
 msgstr ""
 "De bevindingen van dit bestand worden gesloten. Je kunt het bestand altijd "
-"terugzetten via Sentinel Watch > Quarantaine."
+"terugzetten via NalO Shield > Quarantaine."
 
 #. translators: %s: hosting provider.
 #: admin/views/quarantine-confirm.php:63
@@ -2028,11 +2030,11 @@ msgstr ""
 
 #: admin/views/repair-confirm.php:88
 msgid ""
-"Only the values inside these 8 lines change. Sentinel Watch checks that the "
+"Only the values inside these 8 lines change. NalO Shield checks that the "
 "rest of the file stays exactly the same."
 msgstr ""
-"Alleen de waarden in deze 8 regels veranderen. Sentinel Watch controleert "
-"dat de rest van het bestand precies hetzelfde blijft."
+"Alleen de waarden in deze 8 regels veranderen. NalO Shield controleert dat "
+"de rest van het bestand precies hetzelfde blijft."
 
 #: admin/views/repair-confirm.php:89
 msgid ""
@@ -2203,14 +2205,14 @@ msgid ""
 " API (/wp-json/wp/v2/users), answers ?author=1 links with \"not found\" and "
 "leaves users out of the XML sitemap. Logged-in users, the block editor and "
 "author pages with a normal link keep working. No file is changed: switch it "
-"off here, or deactivate Sentinel Watch, and everything works as before."
+"off here, or deactivate NalO Shield, and everything works as before."
 msgstr ""
 "Voor bezoekers die niet zijn ingelogd haalt dit de gebruikerslijst uit de "
 "REST API (/wp-json/wp/v2/users), beantwoordt het ?author=1-links met \"niet "
 "gevonden\" en laat het gebruikers weg uit de XML-sitemap. Voor ingelogde "
 "gebruikers, de blokeditor en auteurspagina's met een gewone link blijft "
 "alles werken. Er wordt geen bestand gewijzigd: zet het hier uit, of "
-"deactiveer Sentinel Watch, en alles werkt weer zoals voorheen."
+"deactiveer NalO Shield, en alles werkt weer zoals voorheen."
 
 #: admin/views/repair.php:106
 msgid "I want usernames to be visible again."
@@ -2238,10 +2240,10 @@ msgstr "Er zijn nog geen herstelacties uitgevoerd."
 #: admin/views/repair.php:118
 msgid ""
 "Backups are never deleted automatically. Putting one back only works while "
-"the file is still exactly as Sentinel Watch wrote it."
+"the file is still exactly as NalO Shield wrote it."
 msgstr ""
 "Back-ups worden nooit automatisch verwijderd. Terugzetten lukt alleen zolang"
-" het bestand nog precies is zoals Sentinel Watch het schreef."
+" het bestand nog precies is zoals NalO Shield het schreef."
 
 #: admin/views/repair.php:150
 msgid "Put old version back"
@@ -2307,8 +2309,8 @@ msgid "Plugin updates"
 msgstr "Plugin-updates"
 
 #: admin/views/settings.php:49
-msgid "Check GitHub for new versions of Sentinel Watch"
-msgstr "Op GitHub controleren op nieuwe versies van Sentinel Watch"
+msgid "Check GitHub for new versions of NalO Shield"
+msgstr "Op GitHub controleren op nieuwe versies van NalO Shield"
 
 #: admin/views/settings.php:50
 msgid ""
@@ -3090,11 +3092,11 @@ msgstr ""
 #: includes/core/class-quarantine.php:57
 msgid ""
 "Quarantine is switched off because WordPress cannot write files directly on "
-"this server (it would need FTP details). Sentinel Watch never asks for FTP "
+"this server (it would need FTP details). NalO Shield never asks for FTP "
 "passwords."
 msgstr ""
 "Quarantaine staat uit omdat WordPress op deze server niet rechtstreeks "
-"bestanden kan schrijven (daarvoor zijn FTP-gegevens nodig). Sentinel Watch "
+"bestanden kan schrijven (daarvoor zijn FTP-gegevens nodig). NalO Shield "
 "vraagt nooit om FTP-wachtwoorden."
 
 #: includes/core/class-quarantine.php:61
@@ -3121,23 +3123,23 @@ msgstr "Alleen bestanden binnen de WordPress-map kunnen in quarantaine."
 msgid ""
 "Not moved to quarantine: the website does not work without this file. The "
 "suspicious lines in it are still a risk. Remove them with \"Clean this "
-".htaccess\" (Sentinel Watch > Repair); the other rules stay and a backup is "
+".htaccess\" (NalO Shield > Repair); the other rules stay and a backup is "
 "made first."
 msgstr ""
 "Niet in quarantaine gezet: zonder dit bestand werkt de website niet. De "
 "verdachte regels erin zijn nog wel een risico. Haal ze weg met \"Deze "
-".htaccess opschonen\" (Sentinel Watch > Herstel); de andere regels blijven "
+".htaccess opschonen\" (NalO Shield > Herstel); de andere regels blijven "
 "staan en er wordt eerst een backup gemaakt."
 
 #: includes/core/class-quarantine.php:235
 msgid ""
 "Not moved to quarantine: the website does not work without this file. If it "
-"was changed by an attacker, give it new salts with \"New salts\" (Sentinel "
-"Watch > Repair) and remove suspicious lines yourself."
+"was changed by an attacker, give it new salts with \"New salts\" (NalO "
+"Shield > Repair) and remove suspicious lines yourself."
 msgstr ""
 "Niet in quarantaine gezet: zonder dit bestand werkt de website niet. Is het "
 "door een aanvaller gewijzigd, maak dan nieuwe salts met \"Nieuwe salts\" "
-"(Sentinel Watch > Herstel) en haal verdachte regels zelf weg."
+"(NalO Shield > Herstel) en haal verdachte regels zelf weg."
 
 #: includes/core/class-quarantine.php:238
 msgid ""
@@ -3149,8 +3151,8 @@ msgstr ""
 
 #: includes/core/class-quarantine.php:242
 #: includes/core/class-quarantine.php:511
-msgid "Sentinel Watch does not quarantine its own files."
-msgstr "Sentinel Watch plaatst zijn eigen bestanden niet in quarantaine."
+msgid "NalO Shield does not quarantine its own files."
+msgstr "NalO Shield plaatst zijn eigen bestanden niet in quarantaine."
 
 #: includes/core/class-quarantine.php:246
 msgid "This file is already in the quarantine folder."
@@ -3164,11 +3166,11 @@ msgstr "Links worden niet in quarantaine geplaatst."
 
 #: includes/core/class-quarantine.php:253
 msgid ""
-"This is a folder (a whole plugin or theme), not a file. Sentinel Watch "
+"This is a folder (a whole plugin or theme), not a file. NalO Shield "
 "quarantines single files: the files in it that have a finding are listed "
 "separately. To replace the whole plugin, see Plugins and themes."
 msgstr ""
-"Dit is een map (een hele plugin of thema), geen bestand. Sentinel Watch zet "
+"Dit is een map (een hele plugin of thema), geen bestand. NalO Shield zet "
 "losse bestanden in quarantaine: de bestanden in deze map met een bevinding "
 "staan apart in de lijst. Wil je de hele plugin vervangen, kijk dan bij "
 "Plugins en thema's."
@@ -3279,16 +3281,16 @@ msgstr ""
 #, php-format
 msgid ""
 "%1$s (%2$d file) was moved to quarantine. The website no longer uses it. You"
-" can put it back under Sentinel Watch > Quarantine."
+" can put it back under NalO Shield > Quarantine."
 msgid_plural ""
 "%1$s (%2$d files) was moved to quarantine. The website no longer uses it. "
-"You can put it back under Sentinel Watch > Quarantine."
+"You can put it back under NalO Shield > Quarantine."
 msgstr[0] ""
 "%1$s (%2$d bestand) staat nu in quarantaine. De website gebruikt het niet "
-"meer. Je kunt het terugzetten onder Sentinel Watch > Quarantaine."
+"meer. Je kunt het terugzetten onder NalO Shield > Quarantaine."
 msgstr[1] ""
 "%1$s (%2$d bestanden) staat nu in quarantaine. De website gebruikt het niet "
-"meer. Je kunt het terugzetten onder Sentinel Watch > Quarantaine."
+"meer. Je kunt het terugzetten onder NalO Shield > Quarantaine."
 
 #: includes/core/class-quarantine.php:701
 msgid "This plugin or theme is not in quarantine."
@@ -3387,11 +3389,11 @@ msgstr ""
 #: includes/core/class-repair.php:94
 msgid ""
 "Repairs are switched off because WordPress cannot write files directly on "
-"this server (it would need FTP details). Sentinel Watch never asks for FTP "
+"this server (it would need FTP details). NalO Shield never asks for FTP "
 "passwords."
 msgstr ""
 "Herstelacties staan uit omdat WordPress op deze server niet rechtstreeks "
-"bestanden kan schrijven (daar zijn FTP-gegevens voor nodig). Sentinel Watch "
+"bestanden kan schrijven (daar zijn FTP-gegevens voor nodig). NalO Shield "
 "vraagt nooit om FTP-wachtwoorden."
 
 #: includes/core/class-repair.php:96
@@ -3419,8 +3421,8 @@ msgid "wp-config.php was not found."
 msgstr "wp-config.php is niet gevonden."
 
 #: includes/core/class-repair.php:133
-msgid "This file is a link. Sentinel Watch does not change links."
-msgstr "Dit bestand is een link. Sentinel Watch past geen links aan."
+msgid "This file is a link. NalO Shield does not change links."
+msgstr "Dit bestand is een link. NalO Shield past geen links aan."
 
 #: includes/core/class-repair.php:140
 msgid ""
@@ -3432,11 +3434,11 @@ msgstr ""
 
 #: includes/core/class-repair.php:161
 msgid ""
-"There is no .htaccess file here. Sentinel Watch only creates one when you "
-"tick \"Create the file\"."
+"There is no .htaccess file here. NalO Shield only creates one when you tick "
+"\"Create the file\"."
 msgstr ""
-"Hier staat geen .htaccess-bestand. Sentinel Watch maakt er alleen een aan "
-"als je kiest voor \"Het bestand aanmaken\"."
+"Hier staat geen .htaccess-bestand. NalO Shield maakt er alleen een aan als "
+"je kiest voor \"Het bestand aanmaken\"."
 
 #. translators: 1: expected SHA-256, 2: current SHA-256.
 #: includes/core/class-repair.php:200
@@ -3476,12 +3478,12 @@ msgstr ""
 #, php-format
 msgid ""
 "After the change the site answered with a server error (%2$s) and the "
-"previous version of %1$s could NOT be put back. Restore it from Sentinel "
-"Watch > Repair > Backups or ask your host."
+"previous version of %1$s could NOT be put back. Restore it from NalO Shield "
+"> Repair > Backups or ask your host."
 msgstr ""
 "Na de wijziging gaf de site een serverfout (%2$s) en de vorige versie van "
-"%1$s kon NIET worden teruggezet. Zet hem terug via Sentinel Watch > Herstel "
-"> Back-ups of vraag je hoster."
+"%1$s kon NIET worden teruggezet. Zet hem terug via NalO Shield > Herstel > "
+"Back-ups of vraag je hoster."
 
 #. translators: %s: file path.
 #: includes/core/class-repair.php:330
@@ -3498,10 +3500,10 @@ msgstr ""
 #, php-format
 msgid ""
 "The suspicious lines were removed from %1$s. Kept: the WordPress rules and "
-"%2$s. A backup was kept under Sentinel Watch > Repair > Backups."
+"%2$s. A backup was kept under NalO Shield > Repair > Backups."
 msgstr ""
 "De verdachte regels zijn uit %1$s gehaald. Behouden: de regels van WordPress"
-" en %2$s. Een back-up staat onder Sentinel Watch > Herstel > Back-ups."
+" en %2$s. Een back-up staat onder NalO Shield > Herstel > Back-ups."
 
 #: includes/core/class-repair.php:337
 msgid "the redirect to your own site (https/www)"
@@ -3511,11 +3513,11 @@ msgstr "de doorsturing naar je eigen site (https/www)"
 #: includes/core/class-repair.php:340
 #, php-format
 msgid ""
-"%s now contains only the WordPress rules. A backup was kept under Sentinel "
-"Watch > Repair > Backups."
+"%s now contains only the WordPress rules. A backup was kept under NalO "
+"Shield > Repair > Backups."
 msgstr ""
-"%s bevat nu alleen de regels van WordPress. Een back-up staat onder Sentinel"
-" Watch > Herstel > Back-ups."
+"%s bevat nu alleen de regels van WordPress. Een back-up staat onder NalO "
+"Shield > Herstel > Back-ups."
 
 #: includes/core/class-repair.php:360
 msgid ""
@@ -3525,16 +3527,16 @@ msgstr ""
 "Deze back-up kan niet worden teruggezet (hij is al teruggezet of de "
 "wijziging is teruggedraaid)."
 
-#. translators: 1: file path, 2: SHA-256 written by Sentinel Watch, 3: current
+#. translators: 1: file path, 2: SHA-256 written by NalO Shield, 3: current
 #. SHA-256.
 #: includes/core/class-repair.php:368
 #, php-format
 msgid ""
-"%1$s was changed after the repair (SHA-256 written by Sentinel Watch %2$s, "
-"now %3$s). The backup was not put back, so these newer changes are not lost."
+"%1$s was changed after the repair (SHA-256 written by NalO Shield %2$s, now "
+"%3$s). The backup was not put back, so these newer changes are not lost."
 msgstr ""
-"%1$s is na de herstelactie gewijzigd (SHA-256 geschreven door Sentinel Watch"
-" %2$s, nu %3$s). De back-up is niet teruggezet, zodat deze nieuwere "
+"%1$s is na de herstelactie gewijzigd (SHA-256 geschreven door NalO Shield "
+"%2$s, nu %3$s). De back-up is niet teruggezet, zodat deze nieuwere "
 "wijzigingen niet verloren gaan."
 
 #: includes/core/class-repair.php:378
@@ -3685,11 +3687,11 @@ msgstr "Er loopt een andere scan."
 
 #: includes/core/class-scan-runner.php:286
 msgid ""
-"Sentinel Watch was updated while this scan was running. The scan was "
-"stopped; start a new scan."
+"NalO Shield was updated while this scan was running. The scan was stopped; "
+"start a new scan."
 msgstr ""
-"Sentinel Watch is bijgewerkt terwijl deze scan liep. De scan is gestopt; "
-"start een nieuwe scan."
+"NalO Shield is bijgewerkt terwijl deze scan liep. De scan is gestopt; start "
+"een nieuwe scan."
 
 #: includes/core/class-scan-runner.php:403
 msgid "Starting"
@@ -3781,11 +3783,11 @@ msgstr[1] "%d bestanden of mappen konden niet worden gelezen."
 
 #: includes/core/class-scan-runner.php:1268
 msgid ""
-"Sentinel Watch was updated while this scan was running, so it was stopped. A"
-" new scan uses the new version from the start."
+"NalO Shield was updated while this scan was running, so it was stopped. A "
+"new scan uses the new version from the start."
 msgstr ""
-"Sentinel Watch is bijgewerkt terwijl deze scan liep, daarom is hij gestopt. "
-"Een nieuwe scan gebruikt vanaf het begin de nieuwe versie."
+"NalO Shield is bijgewerkt terwijl deze scan liep, daarom is hij gestopt. Een"
+" nieuwe scan gebruikt vanaf het begin de nieuwe versie."
 
 #. translators: %s: module name.
 #: includes/core/class-scan-runner.php:1271
@@ -3879,8 +3881,8 @@ msgid "See the release page on GitHub."
 msgstr "Zie de releasepagina op GitHub."
 
 #: includes/core/class-updater.php:334
-msgid "This package does not belong to the latest Sentinel Watch release."
-msgstr "Dit pakket hoort niet bij de nieuwste release van Sentinel Watch."
+msgid "This package does not belong to the latest NalO Shield release."
+msgstr "Dit pakket hoort niet bij de nieuwste release van NalO Shield."
 
 #: includes/core/class-updater.php:339
 msgid ""
@@ -5373,13 +5375,13 @@ msgstr ""
 
 #: includes/detection/class-rules.php:561
 msgid ""
-"Use Sentinel Watch > Repair > Hide usernames from visitors (or the same "
-"option in another security plugin), rename an account called admin, and use "
-"strong passwords with two-factor authentication."
+"Use NalO Shield > Repair > Hide usernames from visitors (or the same option "
+"in another security plugin), rename an account called admin, and use strong "
+"passwords with two-factor authentication."
 msgstr ""
-"Gebruik Sentinel Watch > Herstel > Gebruikersnamen verbergen voor bezoekers "
-"(of dezelfde optie in een andere beveiligingsplugin), hernoem een account "
-"met de naam admin en gebruik sterke wachtwoorden met tweestapsverificatie."
+"Gebruik NalO Shield > Herstel > Gebruikersnamen verbergen voor bezoekers (of"
+" dezelfde optie in een andere beveiligingsplugin), hernoem een account met "
+"de naam admin en gebruik sterke wachtwoorden met tweestapsverificatie."
 
 #: includes/detection/class-rules.php:565
 msgid "REST API could not be checked"
@@ -5674,10 +5676,10 @@ msgstr ""
 
 #: includes/detection/class-rules.php:638
 msgid ""
-"Open Plugins and themes in Sentinel Watch and look at this component: which "
+"Open Plugins and themes in NalO Shield and look at this component: which "
 "files differ from the official version and which findings belong to it."
 msgstr ""
-"Open Plugins en thema's in Sentinel Watch en bekijk dit onderdeel: welke "
+"Open Plugins en thema's in NalO Shield en bekijk dit onderdeel: welke "
 "bestanden afwijken van de officiële versie en welke bevindingen erbij horen."
 
 #: includes/detection/class-rules.php:639
@@ -6045,12 +6047,12 @@ msgstr ""
 #: includes/detection/class-rules.php:723
 msgid ""
 "Choose a supported PHP version in your hosting control panel (test the site "
-"afterwards), or ask your host to do it. Sentinel Watch cannot change PHP "
+"afterwards), or ask your host to do it. NalO Shield cannot change PHP "
 "itself."
 msgstr ""
 "Kies een ondersteunde PHP-versie in het controlepaneel van je hosting (test "
-"daarna de site), of vraag je hoster dat te doen. Sentinel Watch kan PHP zelf"
-" niet aanpassen."
+"daarna de site), of vraag je hoster dat te doen. NalO Shield kan PHP zelf "
+"niet aanpassen."
 
 #: includes/detection/class-rules.php:727
 msgid "PHP update available"

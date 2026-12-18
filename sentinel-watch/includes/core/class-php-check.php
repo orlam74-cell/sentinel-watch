@@ -25,6 +25,35 @@ final class Php_Check {
 	public const FAIL_CACHE_TTL = HOUR_IN_SECONDS;
 
 	/**
+	 * End of security support per branch, as published on php.net/supported-versions.
+	 * Used as a floor when php.net cannot be reached: the WordPress.org fallback lags.
+	 */
+	public const END_OF_LIFE = array(
+		'8.0' => '2023-11-26',
+		'8.1' => '2025-12-31',
+		'8.2' => '2026-12-31',
+		'8.3' => '2027-12-31',
+		'8.4' => '2028-12-31',
+		'8.5' => '2029-12-31',
+	);
+
+	/**
+	 * Is the branch past its known end of security support?
+	 *
+	 * @param string $branch Branch (major.minor).
+	 * @return bool|null Null when unknown.
+	 */
+	public static function past_end_of_life( string $branch ): ?bool {
+		if ( version_compare( $branch, '8.0', '<' ) ) {
+			return true;
+		}
+		if ( ! isset( self::END_OF_LIFE[ $branch ] ) ) {
+			return null;
+		}
+		return gmdate( 'Y-m-d' ) > self::END_OF_LIFE[ $branch ];
+	}
+
+	/**
 	 * Running PHP version.
 	 */
 	public static function running(): string {
@@ -98,6 +127,11 @@ final class Php_Check {
 				$out['secure']    = (bool) $body['is_secure'];
 				$out['supported'] = (bool) $body['is_secure'];
 			}
+		}
+		if ( 'php.net' !== $out['source'] && true === self::past_end_of_life( $branch ) ) {
+			$out['ok']        = true;
+			$out['supported'] = false;
+			$out['source']    = '' === $out['source'] ? 'php.net/supported-versions' : $out['source'] . ' + php.net/supported-versions';
 		}
 		set_transient( self::CACHE_KEY, $out, $out['ok'] ? self::CACHE_TTL : self::FAIL_CACHE_TTL );
 		return $out;

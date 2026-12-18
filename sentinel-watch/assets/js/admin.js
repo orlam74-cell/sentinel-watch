@@ -1,5 +1,5 @@
 /**
- * Sentinel Watch admin script (vanilla JS, no build step).
+ * NalO Shield admin script (vanilla JS, no build step).
  * Starts scans through the internal REST API and drives batches while the dashboard is open.
  * Everything also works without JavaScript through the normal forms and WP-Cron.
  */

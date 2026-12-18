@@ -91,7 +91,7 @@ final class Repair {
 			if ( 'file_mods_disallowed' === $a['code'] ) {
 				$a['message'] = __( 'Repairs are switched off because DISALLOW_FILE_MODS is set: this site does not allow WordPress to change files.', 'sentinel-watch' );
 			} elseif ( 'no_direct_fs' === $a['code'] ) {
-				$a['message'] = __( 'Repairs are switched off because WordPress cannot write files directly on this server (it would need FTP details). Sentinel Watch never asks for FTP passwords.', 'sentinel-watch' );
+				$a['message'] = __( 'Repairs are switched off because WordPress cannot write files directly on this server (it would need FTP details). NalO Shield never asks for FTP passwords.', 'sentinel-watch' );
 			} elseif ( 'no_dir' === $a['code'] ) {
 				$a['message'] = __( 'Repairs are switched off because no protected folder for backups could be created.', 'sentinel-watch' );
 			} elseif ( 'dir_public' === $a['code'] ) {
@@ -130,7 +130,7 @@ final class Repair {
 		}
 		$out['path'] = Paths::relative( $abs );
 		if ( is_link( $abs ) ) {
-			$out['message'] = __( 'This file is a link. Sentinel Watch does not change links.', 'sentinel-watch' );
+			$out['message'] = __( 'This file is a link. NalO Shield does not change links.', 'sentinel-watch' );
 			return $out;
 		}
 		$exists        = is_file( $abs );
@@ -158,7 +158,7 @@ final class Repair {
 		}
 
 		if ( ! $exists && empty( $options['create'] ) ) {
-			$out['message']    = __( 'There is no .htaccess file here. Sentinel Watch only creates one when you tick "Create the file".', 'sentinel-watch' );
+			$out['message']    = __( 'There is no .htaccess file here. NalO Shield only creates one when you tick "Create the file".', 'sentinel-watch' );
 			$out['can_create'] = true;
 			return $out;
 		}
@@ -301,7 +301,7 @@ final class Repair {
 					)
 					: sprintf(
 						/* translators: 1: file path, 2: HTTP status details. */
-						__( 'After the change the site answered with a server error (%2$s) and the previous version of %1$s could NOT be put back. Restore it from Sentinel Watch > Repair > Backups or ask your host.', 'sentinel-watch' ),
+						__( 'After the change the site answered with a server error (%2$s) and the previous version of %1$s could NOT be put back. Restore it from NalO Shield > Repair > Backups or ask your host.', 'sentinel-watch' ),
 						Paths::relative( $abs ),
 						$health['detail']
 					),
@@ -332,19 +332,19 @@ final class Repair {
 				)
 				: ( ( $plan['keep'] ?? array() ) ? sprintf(
 					/* translators: 1: file path, 2: kept blocks. */
-					__( 'The suspicious lines were removed from %1$s. Kept: the WordPress rules and %2$s. A backup was kept under Sentinel Watch > Repair > Backups.', 'sentinel-watch' ),
+					__( 'The suspicious lines were removed from %1$s. Kept: the WordPress rules and %2$s. A backup was kept under NalO Shield > Repair > Backups.', 'sentinel-watch' ),
 					Paths::relative( $abs ),
 					implode( ', ', array_map( static fn( $n ) => self::OWN_REDIRECT_BLOCK === $n ? __( 'the redirect to your own site (https/www)', 'sentinel-watch' ) : (string) $n, (array) $plan['keep'] ) )
 				) : sprintf(
 					/* translators: %s: file path. */
-					__( '%s now contains only the WordPress rules. A backup was kept under Sentinel Watch > Repair > Backups.', 'sentinel-watch' ),
+					__( '%s now contains only the WordPress rules. A backup was kept under NalO Shield > Repair > Backups.', 'sentinel-watch' ),
 					Paths::relative( $abs )
 				) ),
 		);
 	}
 
 	/**
-	 * Put a backup back (one click). Only when the file is still exactly as Sentinel Watch wrote it.
+	 * Put a backup back (one click). Only when the file is still exactly as NalO Shield wrote it.
 	 *
 	 * @param int    $id     Backup id.
 	 * @param string $reason Reason.
@@ -364,8 +364,8 @@ final class Repair {
 		if ( ! hash_equals( (string) $row->sha256_after, $current ) ) {
 			return self::fail(
 				sprintf(
-					/* translators: 1: file path, 2: SHA-256 written by Sentinel Watch, 3: current SHA-256. */
-					__( '%1$s was changed after the repair (SHA-256 written by Sentinel Watch %2$s, now %3$s). The backup was not put back, so these newer changes are not lost.', 'sentinel-watch' ),
+					/* translators: 1: file path, 2: SHA-256 written by NalO Shield, 3: current SHA-256. */
+					__( '%1$s was changed after the repair (SHA-256 written by NalO Shield %2$s, now %3$s). The backup was not put back, so these newer changes are not lost.', 'sentinel-watch' ),
 					(string) $row->path,
 					(string) $row->sha256_after,
 					'' !== $current ? $current : '-'

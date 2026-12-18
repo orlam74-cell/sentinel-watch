@@ -558,7 +558,7 @@ final class Rules {
 				__( 'The endpoint wp-json/wp/v2/users lists users with their login slug and ID without logging in. This is standard WordPress behaviour for authors with published posts, but it gives attackers valid user names for password guessing.', 'sentinel-watch' ),
 				__( 'Easier brute-force and phishing attacks on your accounts.', 'sentinel-watch' ),
 				__( 'Open yourdomain/wp-json/wp/v2/users in a private browser window.', 'sentinel-watch' ),
-				__( 'Use Sentinel Watch > Repair > Hide usernames from visitors (or the same option in another security plugin), rename an account called admin, and use strong passwords with two-factor authentication.', 'sentinel-watch' ),
+				__( 'Use NalO Shield > Repair > Hide usernames from visitors (or the same option in another security plugin), rename an account called admin, and use strong passwords with two-factor authentication.', 'sentinel-watch' ),
 				Severity::KIND_VULNERABILITY
 			),
 			'rest.unreachable'            => self::r(
@@ -635,7 +635,7 @@ final class Rules {
 				__( 'Several warning signs in one plugin or theme', 'sentinel-watch' ),
 				__( 'Several signals point to the same plugin or theme: more than one file with suspicious code, PHP files added to a plugin that otherwise matches the official version, or PHP files that changed together while the version stayed the same.', 'sentinel-watch' ),
 				__( 'One suspicious file can be a false alarm. Several together in one component is a typical sign that the component was tampered with, for example by a backdoor that was placed in more than one file.', 'sentinel-watch' ),
-				__( 'Open Plugins and themes in Sentinel Watch and look at this component: which files differ from the official version and which findings belong to it.', 'sentinel-watch' ),
+				__( 'Open Plugins and themes in NalO Shield and look at this component: which files differ from the official version and which findings belong to it.', 'sentinel-watch' ),
 				__( 'Do not clean file by file. Reinstall a clean copy of the same version (for WordPress.org plugins: delete and install again, or run wp plugin install <slug> --version=<version> --force). For premium plugins and themes, download a fresh copy from the vendor. Then change all passwords and run a new scan.', 'sentinel-watch' )
 			),
 			'plugin.hidden_by_filter'     => self::r(
@@ -720,7 +720,7 @@ final class Rules {
 				__( 'The PHP version of the server belongs to a branch that the PHP project no longer supports. New vulnerabilities in PHP itself are not fixed for it any more.', 'sentinel-watch' ),
 				__( 'Known and future flaws in PHP stay open on your server. Some hosts patch old versions themselves; ask yours.', 'sentinel-watch' ),
 				__( 'The PHP version is shown under Tools > Site Health > Info > Server, and in your hosting control panel.', 'sentinel-watch' ),
-				__( 'Choose a supported PHP version in your hosting control panel (test the site afterwards), or ask your host to do it. Sentinel Watch cannot change PHP itself.', 'sentinel-watch' ),
+				__( 'Choose a supported PHP version in your hosting control panel (test the site afterwards), or ask your host to do it. NalO Shield cannot change PHP itself.', 'sentinel-watch' ),
 				Severity::KIND_VULNERABILITY
 			),
 			'php.outdated'                => self::r(

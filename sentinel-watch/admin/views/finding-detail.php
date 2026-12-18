@@ -58,7 +58,7 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 					<p><?php echo esc_html( $sntw_rule['title'] ); ?>.
 					<?php
 					$sntw_users_rule = 'rest.users_exposed' === (string) $sntw_row->rule_id;
-					if ( ! $sntw_users_rule && ! empty( $sntw_context['count'] ) && (int) $sntw_context['count'] > 1 ) {
+					if ( ! $sntw_users_rule && 'vulns' !== (string) $sntw_row->module && ! empty( $sntw_context['count'] ) && (int) $sntw_context['count'] > 1 ) {
 						/* translators: %d: number of occurrences. */
 						echo ' ' . esc_html( sprintf( __( 'Seen %d times in this file.', 'sentinel-watch' ), (int) $sntw_context['count'] ) );
 					}

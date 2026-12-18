@@ -54,7 +54,7 @@ endif;
 	<ol>
 		<li><?php esc_html_e( 'A compressed copy is stored in the protected quarantine folder and checked against the SHA-256 above.', 'sentinel-watch' ); ?></li>
 		<li><?php esc_html_e( 'Only when the copy is correct, the file is removed from its place.', 'sentinel-watch' ); ?></li>
-		<li><?php esc_html_e( 'The findings of this file are closed. You can restore the file at any time under Sentinel Watch > Quarantine.', 'sentinel-watch' ); ?></li>
+		<li><?php esc_html_e( 'The findings of this file are closed. You can restore the file at any time under NalO Shield > Quarantine.', 'sentinel-watch' ); ?></li>
 	</ol>
 	<?php if ( ! empty( $sntw['host'] ) ) : ?>
 		<p class="sntw-callout sntw-callout-warning"><?php Ui::out( Ui::icon( 'alert' ) ); ?> <span><strong>

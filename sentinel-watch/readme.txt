@@ -1,4 +1,4 @@
-=== Sentinel Watch ===
+=== NalO Shield ===
 Contributors: nalo
 Tags: security, malware, scanner, vulnerabilities, checksums
 Requires at least: 6.5
@@ -12,7 +12,9 @@ Security and malware scanner: file integrity, official checksums, suspicious cod
 
 == Description ==
 
-Sentinel Watch scans your WordPress installation and reports what it finds. Scans only read files and settings and write to the plugin's own database tables and options. Files on your site change only when an administrator explicitly confirms an action: moving a file to quarantine, restoring it, deleting the quarantine copy, writing new salts or cleaning .htaccess.
+NalO Shield was called Sentinel Watch up to version 0.4.6. Only the name changed: the plugin folder, settings, scan history, quarantine, WP-CLI command (`wp sentinel-watch`, now also `wp nalo-shield`) and the update channel stay the same, so an existing installation updates in place.
+
+NalO Shield scans your WordPress installation and reports what it finds. Scans only read files and settings and write to the plugin's own database tables and options. Files on your site change only when an administrator explicitly confirms an action: moving a file to quarantine, restoring it, deleting the quarantine copy, writing new salts or cleaning .htaccess.
 
 What it checks:
 
@@ -88,7 +90,7 @@ No other external services, fonts, scripts or CDNs are used.
 
 1. Upload the ZIP via Plugins > Add New > Upload Plugin, or extract it to wp-content/plugins/sentinel-watch.
 2. Activate the plugin.
-3. Go to Sentinel Watch > Dashboard and click "Start scan".
+3. Go to NalO Shield > Dashboard and click "Start scan".
 4. Review the findings. When the current state is correct, lock the baseline on the dashboard.
 
 == Frequently Asked Questions ==
@@ -123,6 +125,7 @@ By default the scan history, baseline and review log are kept, so nothing is los
 == Changelog ==
 
 = 0.5.0 =
+* New name: NalO Shield (was Sentinel Watch). Technical names stay the same, so updates, settings and history carry over; `wp nalo-shield` works next to `wp sentinel-watch`.
 * New: known vulnerabilities. Installed plugins, themes and WordPress are compared with the public CVE data (cve.org records via OSV.dev, updated twice a day). Each finding lists the CVE numbers, CVSS score, severity and the version that fixes them, with WordPress's own one-click update; the finding closes right after the update.
 * New: PHP version check with php.net. A PHP branch without security support is reported HIGH, a missed security release MEDIUM.
 * New: e-mail as soon as new data shows a HIGH or CRITICAL vulnerability in what is installed (once per vulnerability).
@@ -139,7 +142,7 @@ By default the scan history, baseline and review log are kept, so nothing is los
 * When moving a file to quarantine fails, you stay on the finding and see the reason in red, instead of landing on the quarantine list without the file.
 * Clearer reason when a file changed after the last scan.
 * Folder metadata from macOS and Windows (.DS_Store, Thumbs.db, desktop.ini) is no longer reported; these files never run.
-* File history: files written by an update are shown as "Changed by update" instead of "Changed", also for Sentinel Watch's own update and for a plugin or theme ZIP uploaded by hand.
+* File history: files written by an update are shown as "Changed by update" instead of "Changed", also for NalO Shield's own update and for a plugin or theme ZIP uploaded by hand.
 
 = 0.4.4 =
 * Every finding page about a file now starts with "What you can do" and one button that works: "Clean up this .htaccess" for a main .htaccess, "Move file to quarantine" for other files, New salts for wp-config.php. No more quarantine button that then refuses.

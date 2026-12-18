@@ -38,6 +38,8 @@ final class Cli {
 	public static function register(): void {
 		if ( class_exists( '\WP_CLI' ) ) {
 			\WP_CLI::add_command( SNTW_SLUG, self::class );
+			// The product is called NalO Shield since 0.5.0; the old command stays for scripts.
+			\WP_CLI::add_command( 'nalo-shield', self::class );
 		}
 	}
 
