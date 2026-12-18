@@ -14,13 +14,13 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Schema {
 
-	public const DB_VERSION        = '4';
+	public const DB_VERSION        = '5';
 	public const DB_VERSION_OPTION = 'sntw_db_version';
 
 	/**
 	 * Table names without the WordPress prefix.
 	 */
-	public const TABLES = array( 'scans', 'files', 'file_events', 'findings', 'file_contents', 'trust_rules', 'audit_log', 'quarantine', 'backups' );
+	public const TABLES = array( 'scans', 'files', 'file_events', 'findings', 'file_contents', 'trust_rules', 'audit_log', 'quarantine', 'backups', 'vulns' );
 
 	/**
 	 * Full table name.
@@ -59,6 +59,7 @@ final class Schema {
 		$audit   = self::table( 'audit_log' );
 		$quar    = self::table( 'quarantine' );
 		$backups = self::table( 'backups' );
+		$vulns   = self::table( 'vulns' );
 
 		$sql = array();
 
@@ -244,6 +245,24 @@ final class Schema {
 			PRIMARY KEY  (id),
 			KEY kind (kind),
 			KEY status (status)
+		) {$charset};";
+
+		// Known vulnerabilities (OSV.dev WordPress data); one row per affected version range.
+		$sql[] = "CREATE TABLE {$vulns} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			gen int(10) unsigned NOT NULL DEFAULT 0,
+			vuln_id varchar(40) NOT NULL,
+			type varchar(10) NOT NULL,
+			slug varchar(191) NOT NULL,
+			introduced varchar(40) NOT NULL DEFAULT '',
+			fixed varchar(40) NOT NULL DEFAULT '',
+			last_affected varchar(40) NOT NULL DEFAULT '',
+			cvss decimal(3,1) DEFAULT NULL,
+			title varchar(255) NOT NULL DEFAULT '',
+			published varchar(30) NOT NULL DEFAULT '',
+			PRIMARY KEY  (id),
+			KEY type_slug (type,slug,gen),
+			KEY vuln_id (vuln_id)
 		) {$charset};";
 
 		foreach ( $sql as $statement ) {

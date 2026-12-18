@@ -59,6 +59,17 @@ final class Updates_Tracker {
 		foreach ( array_unique( $components ) as $component ) {
 			self::mark( $component, $now );
 		}
+		// A known vulnerability that the update fixed disappears right away, not at the next scan.
+		if ( Vuln_Feed::enabled() && Vuln_Feed::generation() > 0 ) {
+			foreach ( array_unique( $components ) as $component ) {
+				$parts = explode( ':', $component, 2 );
+				try {
+					\NalO\SentinelWatch\Scanners\Vulns_Scanner::recheck_after_update( $parts[0], 'core' === $parts[0] ? 'wordpress' : strtolower( (string) ( $parts[1] ?? '' ) ) );
+				} catch ( \Throwable $e ) {
+					unset( $e ); // Never break an update; the next scan catches up.
+				}
+			}
+		}
 	}
 
 	/**

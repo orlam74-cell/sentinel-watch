@@ -20,7 +20,7 @@ final class Rules {
 	/**
 	 * Bump when detection logic changes, so unchanged files are analyzed again.
 	 */
-	public const VERSION = '0.4.6';
+	public const VERSION = '0.5.0';
 
 	/**
 	 * Cached catalog.
@@ -681,6 +681,55 @@ final class Rules {
 				$risk_backdoor,
 				__( 'Check whether the plugin creates this file itself (for example a cache or log file).', 'sentinel-watch' ),
 				$fix_unknown
+			),
+			// Known vulnerabilities (public CVE data) and the PHP version.
+			'vuln.plugin'                 => self::r(
+				__( 'Plugin with a known vulnerability', 'sentinel-watch' ),
+				__( 'The installed version of this plugin is named in a published security advisory (CVE). The details list each CVE number, its severity score (CVSS) and the version that fixes it.', 'sentinel-watch' ),
+				__( 'Attackers scan websites for exactly these versions, often within days of publication. Depending on the flaw they can take over accounts, read data or run their own code.', 'sentinel-watch' ),
+				__( 'Compare the installed version with the "fixed in" version in the details. The CVE number links to the full advisory.', 'sentinel-watch' ),
+				__( 'Update the plugin. Without a fixed version: deactivate and delete it, or replace it with another plugin.', 'sentinel-watch' ),
+				Severity::KIND_VULNERABILITY
+			),
+			'vuln.theme'                  => self::r(
+				__( 'Theme with a known vulnerability', 'sentinel-watch' ),
+				__( 'The installed version of this theme is named in a published security advisory (CVE). The details list each CVE number, its severity score (CVSS) and the version that fixes it.', 'sentinel-watch' ),
+				__( 'Also a theme that is not active can be reachable through its own files.', 'sentinel-watch' ),
+				__( 'Compare the installed version with the "fixed in" version in the details.', 'sentinel-watch' ),
+				__( 'Update the theme. Delete themes you do not use.', 'sentinel-watch' ),
+				Severity::KIND_VULNERABILITY
+			),
+			'vuln.core'                   => self::r(
+				__( 'WordPress version with known vulnerabilities', 'sentinel-watch' ),
+				__( 'WordPress.org or the public CVE data lists this WordPress version as affected by security problems that a later release fixes.', 'sentinel-watch' ),
+				__( 'Vulnerabilities in WordPress itself affect every site on that version and are widely known.', 'sentinel-watch' ),
+				__( 'Go to Dashboard > Updates.', 'sentinel-watch' ),
+				__( 'Make a backup and update WordPress.', 'sentinel-watch' ),
+				Severity::KIND_VULNERABILITY
+			),
+			'vuln.data_unavailable'       => self::r(
+				__( 'Vulnerability data not up to date', 'sentinel-watch' ),
+				__( 'The list of known vulnerabilities has not been downloaded yet, or its last update is more than two days old. Plugins, themes and WordPress were only checked against the data that is present.', 'sentinel-watch' ),
+				__( 'A vulnerability published recently may be missed.', 'sentinel-watch' ),
+				__( 'The details show the last update and, if it failed, why.', 'sentinel-watch' ),
+				__( 'Click "Update now". If it keeps failing, ask your host to allow outgoing connections to osv-vulnerabilities.storage.googleapis.com.', 'sentinel-watch' ),
+				Severity::KIND_INFO
+			),
+			'php.unsupported'             => self::r(
+				__( 'PHP version without security updates', 'sentinel-watch' ),
+				__( 'The PHP version of the server belongs to a branch that the PHP project no longer supports. New vulnerabilities in PHP itself are not fixed for it any more.', 'sentinel-watch' ),
+				__( 'Known and future flaws in PHP stay open on your server. Some hosts patch old versions themselves; ask yours.', 'sentinel-watch' ),
+				__( 'The PHP version is shown under Tools > Site Health > Info > Server, and in your hosting control panel.', 'sentinel-watch' ),
+				__( 'Choose a supported PHP version in your hosting control panel (test the site afterwards), or ask your host to do it. Sentinel Watch cannot change PHP itself.', 'sentinel-watch' ),
+				Severity::KIND_VULNERABILITY
+			),
+			'php.outdated'                => self::r(
+				__( 'PHP update available', 'sentinel-watch' ),
+				__( 'The server runs an older release of a PHP branch that is still supported. A newer release of the same branch exists and php.net lists what it fixes.', 'sentinel-watch' ),
+				__( 'When the newer release is a security release, the server misses those fixes. Some hosts (and Linux distributions) apply fixes without changing the version number.', 'sentinel-watch' ),
+				__( 'Compare the running version with the newest one in the details.', 'sentinel-watch' ),
+				__( 'Ask your host when the newer PHP release will be installed. This cannot be done from WordPress.', 'sentinel-watch' ),
+				Severity::KIND_VULNERABILITY
 			),
 			'core.update_available'       => self::r(
 				__( 'WordPress update available', 'sentinel-watch' ),

@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Sentinel Watch 0.4.6\n"
+"Project-Id-Version: Sentinel Watch 0.5.0\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -59,7 +59,7 @@ msgid "None"
 msgstr "Geen"
 
 #: admin/views/components.php:85 admin/views/components.php:157
-#: admin/views/finding-detail.php:246 includes/admin/class-admin.php:72
+#: admin/views/finding-detail.php:255 includes/admin/class-admin.php:73
 #: includes/scanners/class-components-scanner.php:54
 msgid "Plugins and themes"
 msgstr "Plugins en thema's"
@@ -182,7 +182,15 @@ msgid_plural "%d files compared"
 msgstr[0] "%d bestand vergeleken"
 msgstr[1] "%d bestanden vergeleken"
 
-#: admin/views/components.php:218
+#. translators: 1: number of vulnerabilities, 2: severity.
+#: admin/views/components.php:226
+#, php-format
+msgid "%1$d known vulnerability (%2$s)"
+msgid_plural "%1$d known vulnerabilities (worst: %2$s)"
+msgstr[0] "%1$d bekend lek (%2$s)"
+msgstr[1] "%1$d bekende lekken (ergste: %2$s)"
+
+#: admin/views/components.php:235
 msgid ""
 "Uses the publisher name of a plugin that was verified with WordPress.org, "
 "but this one could not be checked. Make sure it really comes from that "
@@ -192,37 +200,37 @@ msgstr ""
 "gecontroleerd, maar deze kon zelf niet gecontroleerd worden. Ga na of hij "
 "echt van die uitgever komt."
 
-#: admin/views/components.php:224
+#: admin/views/components.php:241
 msgid "Show findings"
 msgstr "Bevindingen tonen"
 
-#: admin/views/components.php:229
+#: admin/views/components.php:246
 msgid "Treat this component as compromised until you have checked it."
 msgstr "Behandel dit onderdeel als besmet totdat je het hebt gecontroleerd."
 
-#: admin/views/components.php:232
+#: admin/views/components.php:249
 msgid ""
 "If you do not know this plugin, move it to quarantine and change all "
 "passwords."
 msgstr ""
 "Ken je deze plugin niet? Zet hem in quarantaine en wijzig alle wachtwoorden."
 
-#: admin/views/components.php:235 admin/views/finding-detail.php:240
+#: admin/views/components.php:252 admin/views/finding-detail.php:249
 msgid "Move the whole theme to quarantine"
 msgstr "Hele thema in quarantaine zetten"
 
-#: admin/views/components.php:235 admin/views/finding-detail.php:240
+#: admin/views/components.php:252 admin/views/finding-detail.php:249
 msgid "Move the whole plugin to quarantine"
 msgstr "Hele plugin in quarantaine zetten"
 
-#: admin/views/components.php:235 admin/views/dashboard.php:95
-#: admin/views/dashboard.php:97 admin/views/finding-detail.php:187
-#: admin/views/finding-detail.php:240 admin/views/quarantine-bulk.php:217
+#: admin/views/components.php:252 admin/views/dashboard.php:95
+#: admin/views/dashboard.php:97 admin/views/finding-detail.php:193
+#: admin/views/finding-detail.php:249 admin/views/quarantine-bulk.php:217
 msgid "Yes, move to quarantine"
 msgstr "Ja, in quarantaine zetten"
 
 #. translators: %d: number of files.
-#: admin/views/components.php:248
+#: admin/views/components.php:265
 #, php-format
 msgid "Move the %d added file to quarantine…"
 msgid_plural "Move the %d added files to quarantine…"
@@ -230,7 +238,7 @@ msgstr[0] "Het %d toegevoegde bestand in quarantaine plaatsen…"
 msgstr[1] "De %d toegevoegde bestanden in quarantaine plaatsen…"
 
 #. translators: %s: version.
-#: admin/views/components.php:259
+#: admin/views/components.php:276
 #, php-format
 msgid ""
 "Reinstall a clean copy of version %s: delete the plugin under Plugins and "
@@ -239,14 +247,14 @@ msgstr ""
 "Installeer een schone kopie van versie %s: verwijder de plugin onder Plugins"
 " en installeer hem opnieuw, of gebruik het commando hieronder."
 
-#: admin/views/components.php:266
+#: admin/views/components.php:283
 msgid ""
 "Run a new scan. The verdict should then be \"Matches the official version\"."
 msgstr ""
 "Start een nieuwe scan. Het oordeel moet dan \"Gelijk aan de officiële "
 "versie\" zijn."
 
-#: admin/views/components.php:269
+#: admin/views/components.php:286
 msgid ""
 "Download a fresh copy of the same version from the vendor and replace the "
 "folder. Compare first with File history to see which files changed."
@@ -254,11 +262,11 @@ msgstr ""
 "Download een verse kopie van dezelfde versie bij de leverancier en vervang "
 "de map. Kijk eerst in Bestandshistorie welke bestanden veranderd zijn."
 
-#: admin/views/components.php:271
+#: admin/views/components.php:288
 msgid "No action needed."
 msgstr "Geen actie nodig."
 
-#: admin/views/components.php:273
+#: admin/views/components.php:290
 msgid ""
 "Must-use plugins run on every page. Check that you know every file in this "
 "folder."
@@ -266,12 +274,12 @@ msgstr ""
 "Must-use-plugins draaien op elke pagina. Controleer of je elk bestand in "
 "deze map kent."
 
-#: admin/views/components.php:275
+#: admin/views/components.php:292
 msgid "No open findings. Changes are tracked with the baseline."
 msgstr "Geen open bevindingen. Wijzigingen worden gevolgd met de baseline."
 
 #. translators: %s: date and time.
-#: admin/views/components.php:290
+#: admin/views/components.php:307
 #, php-format
 msgid "Based on the scan of %s."
 msgstr "Op basis van de scan van %s."
@@ -297,7 +305,7 @@ msgstr ""
 "veranderen nooit iets aan je site; alleen quarantaineacties die jij "
 "bevestigt doen dat."
 
-#: admin/views/dashboard.php:41 includes/admin/class-admin.php:134
+#: admin/views/dashboard.php:41 includes/admin/class-admin.php:135
 msgid "files"
 msgstr "bestanden"
 
@@ -370,7 +378,7 @@ msgstr "Plugin \"%s\""
 msgid "Clean up"
 msgstr "Opschonen"
 
-#: admin/views/dashboard.php:93 admin/views/finding-detail.php:172
+#: admin/views/dashboard.php:93 admin/views/finding-detail.php:178
 msgid "Yes, clean up"
 msgstr "Ja, opschonen"
 
@@ -383,7 +391,7 @@ msgstr "Deze in quarantaine zetten"
 msgid "Move to quarantine"
 msgstr "In quarantaine plaatsen"
 
-#: admin/views/dashboard.php:97 admin/views/finding-detail.php:187
+#: admin/views/dashboard.php:97 admin/views/finding-detail.php:193
 msgid "Move file to quarantine"
 msgstr "Bestand in quarantaine zetten"
 
@@ -523,7 +531,7 @@ msgstr[1] ""
 msgid "All findings have been reviewed."
 msgstr "Alle bevindingen zijn beoordeeld."
 
-#: admin/views/dashboard.php:268 admin/views/finding-detail.php:221
+#: admin/views/dashboard.php:268 admin/views/finding-detail.php:230
 #: admin/views/quarantine-bulk.php:282 admin/views/quarantine-confirm.php:82
 #: admin/views/repair-confirm.php:170 admin/views/repair.php:107
 msgid "Reason (optional, stored in the review log)"
@@ -689,43 +697,43 @@ msgstr "%d gebruikers in totaal; de eerste 10 worden getoond."
 msgid "Hide usernames from visitors…"
 msgstr "Gebruikersnamen verbergen voor bezoekers…"
 
-#: admin/views/finding-detail.php:92
+#: admin/views/finding-detail.php:98
 msgid "Exact code or text (shown as plain text, secrets hidden):"
 msgstr "Exacte code of tekst (getoond als platte tekst, geheimen verborgen):"
 
-#: admin/views/finding-detail.php:99
+#: admin/views/finding-detail.php:105
 msgid "Details:"
 msgstr "Details:"
 
-#: admin/views/finding-detail.php:103
+#: admin/views/finding-detail.php:109
 msgid "2. Where was it found?"
 msgstr "2. Waar is het gevonden?"
 
 #. translators: %s: line numbers.
-#: admin/views/finding-detail.php:111
+#: admin/views/finding-detail.php:117
 #, php-format
 msgid "Line %s"
 msgid_plural "Lines %s"
 msgstr[0] "Regel %s"
 msgstr[1] "Regels %s"
 
-#: admin/views/finding-detail.php:117
+#: admin/views/finding-detail.php:123
 msgid "3. Why is this suspicious?"
 msgstr "3. Waarom is dit verdacht?"
 
-#: admin/views/finding-detail.php:120
+#: admin/views/finding-detail.php:126
 msgid "4. What is the possible risk?"
 msgstr "4. Wat is het mogelijke risico?"
 
-#: admin/views/finding-detail.php:123
+#: admin/views/finding-detail.php:129
 msgid "5. How can you check this?"
 msgstr "5. Hoe kun je dit controleren?"
 
-#: admin/views/finding-detail.php:126
+#: admin/views/finding-detail.php:132
 msgid "6. What is the recommended action?"
 msgstr "6. Wat is de aanbevolen oplossing?"
 
-#: admin/views/finding-detail.php:131
+#: admin/views/finding-detail.php:137
 msgid ""
 "This check was done from your own server. A visitor from outside may see a "
 "different result, for example because of a firewall, CDN or a block on "
@@ -735,19 +743,19 @@ msgstr ""
 "een ander resultaat zien, bijvoorbeeld door een firewall, CDN of een "
 "blokkade op verzoeken van de site naar zichzelf."
 
-#: admin/views/finding-detail.php:136
+#: admin/views/finding-detail.php:142
 msgid "This is a confirmed weakness on your site: action is recommended."
 msgstr ""
 "Dit is een bevestigde zwakke plek op je website: actie wordt aanbevolen."
 
-#: admin/views/finding-detail.php:138
+#: admin/views/finding-detail.php:144
 msgid ""
 "This is for your information. No action is needed unless the details "
 "surprise you."
 msgstr ""
 "Dit is ter informatie. Actie is niet nodig, tenzij de details je verbazen."
 
-#: admin/views/finding-detail.php:140
+#: admin/views/finding-detail.php:146
 msgid ""
 "This is an indicator, not proof. Check it, then mark it as trusted or fix "
 "the cause."
@@ -755,11 +763,11 @@ msgstr ""
 "Dit is een aanwijzing, geen bewijs. Controleer het en markeer het daarna als"
 " vertrouwd of los de oorzaak op."
 
-#: admin/views/finding-detail.php:169
+#: admin/views/finding-detail.php:175 admin/views/partials/vuln-action.php:36
 msgid "What you can do"
 msgstr "Wat je kunt doen"
 
-#: admin/views/finding-detail.php:171
+#: admin/views/finding-detail.php:177
 msgid ""
 "The website needs this .htaccess, so it is not moved to quarantine. Clean it"
 " instead: the suspicious lines are removed, the standard WordPress rules and"
@@ -770,15 +778,15 @@ msgstr ""
 "standaardregels van WordPress en complete pluginblokken zonder bevinding "
 "blijven staan, en er wordt eerst een back-up gemaakt."
 
-#: admin/views/finding-detail.php:172
+#: admin/views/finding-detail.php:178
 msgid "Clean up this .htaccess"
 msgstr "Deze .htaccess opschonen"
 
-#: admin/views/finding-detail.php:173
+#: admin/views/finding-detail.php:179
 msgid "Show the changes first"
 msgstr "Eerst de wijzigingen bekijken"
 
-#: admin/views/finding-detail.php:175
+#: admin/views/finding-detail.php:181
 msgid ""
 "The website needs wp-config.php, so it is not moved to quarantine. Change "
 "the setting as described under 6. After a break-in, also make new salts: "
@@ -790,12 +798,12 @@ msgstr ""
 "salts: daarmee wordt elk gestolen inlogcookie waardeloos. Er wordt eerst een"
 " gecontroleerde back-up gemaakt."
 
-#: admin/views/finding-detail.php:176 admin/views/quarantine-bulk.php:157
+#: admin/views/finding-detail.php:182 admin/views/quarantine-bulk.php:157
 #: admin/views/quarantine-bulk.php:208 admin/views/repair.php:65
 msgid "New salts…"
 msgstr "Nieuwe salts…"
 
-#: admin/views/finding-detail.php:179
+#: admin/views/finding-detail.php:185
 msgid ""
 "Move this file to quarantine: the website no longer uses it, a checked copy "
 "is kept, and you can put it back with one click."
@@ -803,57 +811,57 @@ msgstr ""
 "Zet dit bestand in quarantaine: de website gebruikt het dan niet meer, er "
 "wordt een gecontroleerde kopie bewaard en je zet het met één klik terug."
 
-#: admin/views/finding-detail.php:185 admin/views/quarantine-bulk.php:215
+#: admin/views/finding-detail.php:191 admin/views/quarantine-bulk.php:215
 msgid "Check and quarantine…"
 msgstr "Bekijken en in quarantaine…"
 
-#: admin/views/finding-detail.php:191
+#: admin/views/finding-detail.php:197
 msgid "Checked it and it is fine? Mark it as trusted below."
 msgstr "Gecontroleerd en in orde? Markeer het hieronder als vertrouwd."
 
-#: admin/views/finding-detail.php:196
+#: admin/views/finding-detail.php:205
 msgid "Review"
 msgstr "Beoordeling"
 
 #. translators: %s: reason.
-#: admin/views/finding-detail.php:201 admin/views/quarantine.php:144
+#: admin/views/finding-detail.php:210 admin/views/quarantine.php:144
 #, php-format
 msgid "Reason: %s"
 msgstr "Reden: %s"
 
-#: admin/views/finding-detail.php:210 admin/views/findings.php:203
+#: admin/views/finding-detail.php:219 admin/views/findings.php:203
 msgid "Applies to"
 msgstr "Geldt voor"
 
-#: admin/views/finding-detail.php:211
+#: admin/views/finding-detail.php:220
 msgid "This finding"
 msgstr "Deze bevinding"
 
-#: admin/views/finding-detail.php:213
+#: admin/views/finding-detail.php:222
 msgid "All findings in this file"
 msgstr "Alle bevindingen in dit bestand"
 
-#: admin/views/finding-detail.php:215
+#: admin/views/finding-detail.php:224
 msgid "All findings in this folder:"
 msgstr "Alle bevindingen in deze map:"
 
-#: admin/views/finding-detail.php:225 admin/views/findings.php:41
+#: admin/views/finding-detail.php:234 admin/views/findings.php:41
 #: admin/views/findings.php:87 admin/views/findings.php:199
 #: includes/admin/class-ui.php:93
 msgid "Trusted"
 msgstr "Vertrouwd"
 
-#: admin/views/finding-detail.php:226 admin/views/findings.php:42
+#: admin/views/finding-detail.php:235 admin/views/findings.php:42
 #: admin/views/findings.php:88 admin/views/findings.php:200
 #: includes/admin/class-ui.php:94
 msgid "Ignored"
 msgstr "Genegeerd"
 
-#: admin/views/finding-detail.php:227 admin/views/findings.php:201
+#: admin/views/finding-detail.php:236 admin/views/findings.php:201
 msgid "Review again"
 msgstr "Opnieuw beoordelen"
 
-#: admin/views/finding-detail.php:230
+#: admin/views/finding-detail.php:239
 msgid ""
 "Trust applies to this exact file version. If the file changes later, it is "
 "reported again."
@@ -861,15 +869,15 @@ msgstr ""
 "Vertrouwen geldt voor precies deze versie van het bestand. Verandert het "
 "bestand later, dan wordt het opnieuw gemeld."
 
-#: admin/views/finding-detail.php:238
+#: admin/views/finding-detail.php:247
 msgid "Take this theme off the website"
 msgstr "Dit thema van de website halen"
 
-#: admin/views/finding-detail.php:238
+#: admin/views/finding-detail.php:247
 msgid "Take this plugin off the website"
 msgstr "Deze plugin van de website halen"
 
-#: admin/views/finding-detail.php:239
+#: admin/views/finding-detail.php:248
 msgid ""
 "Moves the whole folder to quarantine in one step. The website no longer uses"
 " it, and you can put it back with one click."
@@ -877,7 +885,7 @@ msgstr ""
 "Zet de hele map in één stap in quarantaine. De website gebruikt hem daarna "
 "niet meer, en je kunt hem met één klik terugzetten."
 
-#: admin/views/finding-detail.php:247
+#: admin/views/finding-detail.php:256
 msgid ""
 "See the verdict of this component, which files differ from the official "
 "version and the advice for a clean reinstall."
@@ -885,65 +893,65 @@ msgstr ""
 "Bekijk het oordeel over dit onderdeel, welke bestanden afwijken van de "
 "officiële versie en het advies voor een schone herinstallatie."
 
-#: admin/views/finding-detail.php:248 admin/views/quarantine-bulk.php:197
+#: admin/views/finding-detail.php:257 admin/views/quarantine-bulk.php:197
 msgid "Open Plugins and themes"
 msgstr "Plugins en thema's openen"
 
-#: admin/views/finding-detail.php:253 admin/views/history-detail.php:91
+#: admin/views/finding-detail.php:262 admin/views/history-detail.php:91
 msgid "Facts"
 msgstr "Gegevens"
 
-#: admin/views/finding-detail.php:255 admin/views/history-detail.php:102
+#: admin/views/finding-detail.php:264 admin/views/history-detail.php:102
 msgid "First seen"
 msgstr "Eerst gezien"
 
-#: admin/views/finding-detail.php:257
+#: admin/views/finding-detail.php:266
 msgid "Last confirmed"
 msgstr "Laatst bevestigd"
 
-#: admin/views/finding-detail.php:259 includes/admin/class-export.php:35
+#: admin/views/finding-detail.php:268 includes/admin/class-export.php:35
 msgid "Rule"
 msgstr "Regel"
 
-#: admin/views/finding-detail.php:262 admin/views/quarantine-confirm.php:39
+#: admin/views/finding-detail.php:271 admin/views/quarantine-confirm.php:39
 #: admin/views/repair-confirm.php:63
 msgid "File SHA-256"
 msgstr "SHA-256 van het bestand"
 
-#: admin/views/finding-detail.php:266 admin/views/findings.php:43
+#: admin/views/finding-detail.php:275 admin/views/findings.php:43
 #: admin/views/findings.php:90 includes/admin/class-ui.php:95
 msgid "Resolved"
 msgstr "Opgelost"
 
-#: admin/views/finding-detail.php:267
+#: admin/views/finding-detail.php:276
 msgid "No longer detected in a later scan."
 msgstr "Niet meer gevonden in een latere scan."
 
-#: admin/views/finding-detail.php:273
+#: admin/views/finding-detail.php:282
 msgid "Review log"
 msgstr "Beoordelingslog"
 
-#: admin/views/finding-detail.php:278
+#: admin/views/finding-detail.php:287
 msgid "No decisions yet."
 msgstr "Nog geen beslissingen."
 
-#: admin/views/finding-detail.php:283
+#: admin/views/finding-detail.php:292
 msgid "Marked as trusted"
 msgstr "Gemarkeerd als vertrouwd"
 
-#: admin/views/finding-detail.php:284
+#: admin/views/finding-detail.php:293
 msgid "Marked as ignored"
 msgstr "Gemarkeerd als genegeerd"
 
-#: admin/views/finding-detail.php:285
+#: admin/views/finding-detail.php:294
 msgid "Set to review again"
 msgstr "Teruggezet naar opnieuw beoordelen"
 
-#: admin/views/finding-detail.php:292
+#: admin/views/finding-detail.php:301
 msgid "unknown user"
 msgstr "onbekende gebruiker"
 
-#: admin/views/findings.php:35 includes/admin/class-admin.php:71
+#: admin/views/findings.php:35 includes/admin/class-admin.php:72
 msgid "Findings"
 msgstr "Bevindingen"
 
@@ -1285,7 +1293,7 @@ msgstr "Bevindingen voor dit bestand"
 msgid "Earlier changes"
 msgstr "Eerdere wijzigingen"
 
-#: admin/views/history.php:24 includes/admin/class-admin.php:73
+#: admin/views/history.php:24 includes/admin/class-admin.php:74
 msgid "File history"
 msgstr "Bestandshistorie"
 
@@ -1338,6 +1346,125 @@ msgstr ""
 msgid "File"
 msgstr "Bestand"
 
+#. translators: %s: version.
+#: admin/views/partials/vuln-action.php:32
+#, php-format
+msgid "Update to %s now"
+msgstr "Nu bijwerken naar %s"
+
+#: admin/views/partials/vuln-action.php:38
+msgid ""
+"Download the latest list of known vulnerabilities now. Only public data is "
+"downloaded; nothing about your site is sent."
+msgstr ""
+"Haal nu de nieuwste lijst met bekende lekken op. Alleen openbare gegevens "
+"worden gedownload; er wordt niets over je site verstuurd."
+
+#: admin/views/partials/vuln-action.php:39 admin/views/settings.php:69
+msgid "Update now"
+msgstr "Nu bijwerken"
+
+#: admin/views/partials/vuln-action.php:41
+msgid ""
+"PHP is installed by your host, so it cannot be updated from WordPress. "
+"Choose a newer PHP version in your hosting control panel, or ask your host. "
+"Check the site afterwards."
+msgstr ""
+"PHP wordt door je hoster geïnstalleerd en kan dus niet vanuit WordPress "
+"worden bijgewerkt. Kies een nieuwere PHP-versie in het controlepaneel van je"
+" hosting, of vraag het je hoster. Controleer daarna de site."
+
+#: admin/views/partials/vuln-action.php:42
+msgid "Server details in Site Health"
+msgstr "Servergegevens in Sitediagnose"
+
+#: admin/views/partials/vuln-action.php:45
+msgid ""
+"WordPress's own updater runs; make a backup first if you have no recent one."
+" The finding closes as soon as the new version is no longer affected."
+msgstr ""
+"De eigen updatefunctie van WordPress wordt gebruikt; maak eerst een back-up "
+"als je geen recente hebt. De bevinding sluit zodra de nieuwe versie niet "
+"meer geraakt is."
+
+#: admin/views/partials/vuln-action.php:50
+msgid "Deactivate this plugin"
+msgstr "Deze plugin deactiveren"
+
+#: admin/views/partials/vuln-action.php:52
+msgid "Open Dashboard > Updates"
+msgstr "Open Dashboard > Updates"
+
+#: admin/views/partials/vuln-action.php:54
+msgid "Open Plugins"
+msgstr "Open Plugins"
+
+#: admin/views/partials/vuln-action.php:56
+msgid "Open Themes"
+msgstr "Open Thema's"
+
+#. translators: 1: component name, 2: installed version, 3: number of
+#. vulnerabilities.
+#: admin/views/partials/vuln-table.php:23
+#, php-format
+msgid "%1$s %2$s is affected by %3$d published vulnerability."
+msgid_plural "%1$s %2$s is affected by %3$d published vulnerabilities."
+msgstr[0] "%1$s %2$s is geraakt door %3$d gepubliceerd lek."
+msgstr[1] "%1$s %2$s is geraakt door %3$d gepubliceerde lekken."
+
+#: admin/views/partials/vuln-table.php:30
+msgid ""
+"It is not active, so the risk is lower: the files are still on the server."
+msgstr ""
+"Hij is niet actief, dus het risico is lager: de bestanden staan wel nog op "
+"de server."
+
+#: admin/views/partials/vuln-table.php:39
+msgid "CVE"
+msgstr "CVE"
+
+#: admin/views/partials/vuln-table.php:40
+msgid "Severity"
+msgstr "Ernst"
+
+#: admin/views/partials/vuln-table.php:41
+msgid "Fixed in"
+msgstr "Opgelost in"
+
+#: admin/views/partials/vuln-table.php:42
+msgid "Description"
+msgstr "Omschrijving"
+
+#. translators: %s: version.
+#: admin/views/partials/vuln-table.php:73
+#, php-format
+msgid "after %s"
+msgstr "na %s"
+
+#: admin/views/partials/vuln-table.php:75
+msgid "not known yet"
+msgstr "nog niet bekend"
+
+#: admin/views/partials/vuln-table.php:78
+msgid "also in the offered update"
+msgstr "ook in de aangeboden update"
+
+#. translators: %d: number shown.
+#: admin/views/partials/vuln-table.php:92
+#, php-format
+msgid "The %d most serious are shown."
+msgstr "De %d ernstigste worden getoond."
+
+#: admin/views/partials/vuln-table.php:96
+msgid ""
+"Source: the public CVE records (cve.org) as published by OSV.dev, with the "
+"affected plugin and version ranges. The CVE number opens the official "
+"record."
+msgstr ""
+"Bron: de openbare CVE-registraties (cve.org) zoals OSV.dev ze publiceert, "
+"met de geraakte plugin en versies. Het CVE-nummer opent de officiële "
+"registratie."
+
 #: admin/views/quarantine-bulk.php:16 admin/views/quarantine-bulk.php:298
 msgid "Move files to quarantine"
 msgstr "Bestanden in quarantaine plaatsen"
@@ -1355,7 +1482,7 @@ msgstr ""
 msgid "← Back to the findings"
 msgstr "← Terug naar de bevindingen"
 
-#: admin/views/quarantine-bulk.php:23 includes/admin/class-admin.php:626
+#: admin/views/quarantine-bulk.php:23 includes/admin/class-admin.php:645
 msgid "This selection has expired. Select the findings again."
 msgstr "Deze selectie is verlopen. Selecteer de bevindingen opnieuw."
 
@@ -1729,7 +1856,7 @@ msgstr "Teruggezet"
 msgid "Deleted permanently"
 msgstr "Definitief verwijderd"
 
-#: admin/views/quarantine.php:21 includes/admin/class-admin.php:74
+#: admin/views/quarantine.php:21 includes/admin/class-admin.php:75
 msgid "Quarantine"
 msgstr "Quarantaine"
 
@@ -2016,7 +2143,7 @@ msgid "Put back"
 msgstr "Teruggezet"
 
 #: admin/views/repair.php:26 admin/views/repair.php:125
-#: includes/admin/class-admin.php:75
+#: includes/admin/class-admin.php:76
 msgid "Repair"
 msgstr "Herstel"
 
@@ -2120,7 +2247,7 @@ msgstr ""
 msgid "Put old version back"
 msgstr "Oude versie terugzetten"
 
-#: admin/views/settings.php:20 includes/admin/class-admin.php:76
+#: admin/views/settings.php:20 includes/admin/class-admin.php:77
 msgid "Settings"
 msgstr "Instellingen"
 
@@ -2207,11 +2334,39 @@ msgstr "Geïnstalleerde versie: %s."
 msgid "Check for updates now"
 msgstr "Nu controleren op updates"
 
-#: admin/views/settings.php:62
+#: admin/views/settings.php:62 includes/scanners/class-vulns-scanner.php:53
+msgid "Known vulnerabilities"
+msgstr "Bekende lekken"
+
+#: admin/views/settings.php:64
+msgid ""
+"Check plugins, themes, WordPress and PHP for published vulnerabilities (CVE)"
+msgstr ""
+"Plugins, thema's, WordPress en PHP controleren op gepubliceerde lekken (CVE)"
+
+#: admin/views/settings.php:65
+msgid ""
+"Twice a day the public CVE data for WordPress is downloaded from OSV.dev "
+"(osv-vulnerabilities.storage.googleapis.com; about 30 MB once a week, small "
+"updates in between) and compared with your installed versions on this "
+"server. The PHP version is checked with php.net (only the PHP branch, for "
+"example 8.3, is sent) and WordPress with WordPress.org. Nothing else about "
+"your site is sent. New serious vulnerabilities are e-mailed right away when "
+"e-mail is on."
+msgstr ""
+"Twee keer per dag worden de openbare CVE-gegevens voor WordPress van OSV.dev"
+" gehaald (osv-vulnerabilities.storage.googleapis.com; eens per week ongeveer"
+" 30 MB, daartussen kleine updates) en op deze server vergeleken met je "
+"geïnstalleerde versies. De PHP-versie wordt gecontroleerd bij php.net "
+"(alleen de PHP-reeks, bijvoorbeeld 8.3, wordt verstuurd) en WordPress bij "
+"WordPress.org. Verder wordt er niets over je site verstuurd. Nieuwe ernstige"
+" lekken worden meteen gemaild als e-mail aan staat."
+
+#: admin/views/settings.php:75
 msgid "Excluded folders"
 msgstr "Uitgesloten mappen"
 
-#: admin/views/settings.php:65
+#: admin/views/settings.php:78
 msgid ""
 "One path per line, relative to the WordPress folder (for example wp-"
 "content/cache). Wildcards * are allowed. Cache and backup folders are "
@@ -2221,15 +2376,15 @@ msgstr ""
 "content/cache). Jokertekens * zijn toegestaan. Cache- en back-upmappen zijn "
 "standaard uitgesloten."
 
-#: admin/views/settings.php:69
+#: admin/views/settings.php:82
 msgid "Maximum file size"
 msgstr "Maximale bestandsgrootte"
 
-#: admin/views/settings.php:71
+#: admin/views/settings.php:84
 msgid "MB"
 msgstr "MB"
 
-#: admin/views/settings.php:72
+#: admin/views/settings.php:85
 msgid ""
 "Larger files are hashed but not analysed, and the scan reports how many were"
 " skipped."
@@ -2237,19 +2392,19 @@ msgstr ""
 "Grotere bestanden krijgen wel een hash maar worden niet geanalyseerd; de "
 "scan meldt hoeveel er zijn overgeslagen."
 
-#: admin/views/settings.php:77
+#: admin/views/settings.php:90
 msgid "Notifications"
 msgstr "Meldingen"
 
-#: admin/views/settings.php:80
+#: admin/views/settings.php:93
 msgid "E-mail on critical findings"
 msgstr "E-mail bij kritieke bevindingen"
 
-#: admin/views/settings.php:82
+#: admin/views/settings.php:95
 msgid "Send an e-mail when a scan finds a new CRITICAL finding"
 msgstr "Stuur een e-mail wanneer een scan een nieuwe CRITICAL-bevinding vindt"
 
-#: admin/views/settings.php:83
+#: admin/views/settings.php:96
 msgid ""
 "At most one e-mail per scan, with a summary and a link only. No code or file"
 " contents."
@@ -2257,27 +2412,37 @@ msgstr ""
 "Maximaal één e-mail per scan, met alleen een samenvatting en een link. Geen "
 "code of bestandsinhoud."
 
-#: admin/views/settings.php:87
+#: admin/views/settings.php:97
+msgid ""
+"Also when new vulnerability data shows a HIGH or CRITICAL known "
+"vulnerability in an installed plugin, theme or WordPress (once per "
+"vulnerability, without waiting for a scan)."
+msgstr ""
+"Ook wanneer nieuwe lekgegevens een HOOG of KRITIEK bekend lek tonen in een "
+"geïnstalleerde plugin, thema of WordPress (één keer per lek, zonder op een "
+"scan te wachten)."
+
+#: admin/views/settings.php:101
 msgid "Recipient"
 msgstr "Ontvanger"
 
-#: admin/views/settings.php:90
+#: admin/views/settings.php:104
 msgid "Leave empty to use the administration e-mail address."
 msgstr "Laat leeg om het e-mailadres voor beheer te gebruiken."
 
-#: admin/views/settings.php:95
+#: admin/views/settings.php:109
 msgid "Data"
 msgstr "Gegevens"
 
-#: admin/views/settings.php:98
+#: admin/views/settings.php:112
 msgid "Keep scan history"
 msgstr "Scanhistorie bewaren"
 
-#: admin/views/settings.php:100
+#: admin/views/settings.php:114
 msgid "days"
 msgstr "dagen"
 
-#: admin/views/settings.php:101
+#: admin/views/settings.php:115
 msgid ""
 "Older scans are removed automatically. The baseline and the review log are "
 "always kept."
@@ -2285,16 +2450,16 @@ msgstr ""
 "Oudere scans worden automatisch verwijderd. De baseline en het "
 "beoordelingslog blijven altijd bewaard."
 
-#: admin/views/settings.php:105
+#: admin/views/settings.php:119
 msgid "When the plugin is deleted"
 msgstr "Bij het verwijderen van de plugin"
 
-#: admin/views/settings.php:107
+#: admin/views/settings.php:121
 msgid "Delete all data (tables, settings, history and the review log)"
 msgstr ""
 "Alle data wissen (tabellen, instellingen, historie en het beoordelingslog)"
 
-#: admin/views/settings.php:108
+#: admin/views/settings.php:122
 msgid ""
 "Off by default, so your history is kept if you reinstall. Deactivating never"
 " deletes data."
@@ -2302,27 +2467,27 @@ msgstr ""
 "Standaard uit, zodat je historie bewaard blijft als je opnieuw installeert. "
 "Deactiveren wist nooit data."
 
-#: admin/views/settings.php:112
+#: admin/views/settings.php:126
 msgid "Save settings"
 msgstr "Instellingen opslaan"
 
-#: includes/admin/class-admin.php:70 includes/admin/class-admin.php:86
+#: includes/admin/class-admin.php:71 includes/admin/class-admin.php:87
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: includes/admin/class-admin.php:130
+#: includes/admin/class-admin.php:131
 msgid "Starting scan…"
 msgstr "Scan wordt gestart…"
 
-#: includes/admin/class-admin.php:131
+#: includes/admin/class-admin.php:132
 msgid "Scan running"
 msgstr "Scan loopt"
 
-#: includes/admin/class-admin.php:132
+#: includes/admin/class-admin.php:133
 msgid "Scan finished. Reloading the results…"
 msgstr "Scan klaar. De resultaten worden geladen…"
 
-#: includes/admin/class-admin.php:133
+#: includes/admin/class-admin.php:134
 msgid ""
 "The scan could not continue. It will resume automatically via WP-Cron, or "
 "start it again."
@@ -2330,15 +2495,15 @@ msgstr ""
 "De scan kon niet verder. Hij wordt automatisch hervat via WP-Cron, of start "
 "hem opnieuw."
 
-#: includes/admin/class-admin.php:135
+#: includes/admin/class-admin.php:136
 msgid "Select at least one finding."
 msgstr "Selecteer minstens één bevinding."
 
-#: includes/admin/class-admin.php:156
+#: includes/admin/class-admin.php:157
 msgid "You are not allowed to do this."
 msgstr "Je hebt geen toestemming om dit te doen."
 
-#: includes/admin/class-admin.php:295
+#: includes/admin/class-admin.php:296
 msgid ""
 "The scan has started. It continues in the background; reload this page to "
 "see progress."
@@ -2346,20 +2511,20 @@ msgstr ""
 "De scan is gestart. Hij gaat op de achtergrond verder; vernieuw deze pagina "
 "om de voortgang te zien."
 
-#: includes/admin/class-admin.php:340
+#: includes/admin/class-admin.php:341
 msgid "Tick the confirmation box to lock the baseline."
 msgstr "Vink het bevestigingsvakje aan om de baseline vast te zetten."
 
-#: includes/admin/class-admin.php:365 includes/admin/class-admin.php:1096
+#: includes/admin/class-admin.php:366 includes/admin/class-admin.php:1115
 msgid "Finding not found."
 msgstr "Bevinding niet gevonden."
 
-#: includes/admin/class-admin.php:370
+#: includes/admin/class-admin.php:371
 msgid "Tick the confirmation box to move the file to quarantine."
 msgstr ""
 "Vink het bevestigingsvakje aan om het bestand in quarantaine te plaatsen."
 
-#: includes/admin/class-admin.php:376
+#: includes/admin/class-admin.php:377
 #: includes/admin/class-rest-controller.php:265
 msgid ""
 "The file changed after you opened the confirmation. Nothing was changed; "
@@ -2368,7 +2533,7 @@ msgstr ""
 "Het bestand is veranderd nadat je de bevestiging opende. Er is niets "
 "gewijzigd; controleer het opnieuw."
 
-#: includes/admin/class-admin.php:396
+#: includes/admin/class-admin.php:397
 msgid ""
 "This plugin has no files that differ from its official version (any more). "
 "Run a new scan."
@@ -2376,7 +2541,7 @@ msgstr ""
 "Deze plugin heeft (nu) geen bestanden die afwijken van de officiële versie. "
 "Start een nieuwe scan."
 
-#: includes/admin/class-admin.php:402
+#: includes/admin/class-admin.php:403
 msgid ""
 "This plugin has no added files. Modified files are best fixed with a clean "
 "reinstall."
@@ -2384,28 +2549,37 @@ msgstr ""
 "Deze plugin heeft geen toegevoegde bestanden. Gewijzigde bestanden herstel "
 "je het best met een schone herinstallatie."
 
-#: includes/admin/class-admin.php:416
+#: includes/admin/class-admin.php:417
 msgid "The update check is switched off in the settings."
 msgstr "De updatecontrole staat uit in de instellingen."
 
-#: includes/admin/class-admin.php:469
+#: includes/admin/class-admin.php:436
+msgid "The rest continues in the background; refresh this page in a minute."
+msgstr ""
+"De rest gaat op de achtergrond verder; ververs deze pagina over een minuut."
+
+#: includes/admin/class-admin.php:438
+msgid "Run a scan to update the findings."
+msgstr "Start een scan om de bevindingen bij te werken."
+
+#: includes/admin/class-admin.php:488
 msgid "None of the selected findings belongs to a file."
 msgstr "Geen van de geselecteerde bevindingen hoort bij een bestand."
 
-#: includes/admin/class-admin.php:631
+#: includes/admin/class-admin.php:650
 msgid "Tick the confirmation box to move the files to quarantine."
 msgstr ""
 "Vink het bevestigingsvakje aan om de bestanden in quarantaine te plaatsen."
 
 #. translators: 1: files moved, 2: files skipped, 3: files that failed.
-#: includes/admin/class-admin.php:684
+#: includes/admin/class-admin.php:703
 #, php-format
 msgid "%1$d files moved to quarantine, %2$d skipped, %3$d failed."
 msgstr ""
 "%1$d bestanden in quarantaine geplaatst, %2$d overgeslagen, %3$d mislukt."
 
 #. translators: %d: number of .htaccess files.
-#: includes/admin/class-admin.php:690
+#: includes/admin/class-admin.php:709
 #, php-format
 msgid "%d .htaccess was cleaned (backup made first)."
 msgid_plural "%d .htaccess files were cleaned (backups made first)."
@@ -2413,7 +2587,7 @@ msgstr[0] "%d .htaccess is opgeschoond (eerst een backup gemaakt)."
 msgstr[1] "%d .htaccess-bestanden zijn opgeschoond (eerst backups gemaakt)."
 
 #. translators: %d: number of plugins or themes.
-#: includes/admin/class-admin.php:694
+#: includes/admin/class-admin.php:713
 #, php-format
 msgid ""
 "%d plugin or theme was moved to quarantine as a whole and no longer runs on "
@@ -2428,28 +2602,28 @@ msgstr[1] ""
 "%d plugins of thema's zijn als geheel in quarantaine gezet en draaien niet "
 "meer op de website."
 
-#: includes/admin/class-admin.php:716
+#: includes/admin/class-admin.php:735
 msgid "Tick the confirmation box to delete the copies permanently."
 msgstr ""
 "Vink het bevestigingsvakje aan om de kopieën definitief te verwijderen."
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:732
+#: includes/admin/class-admin.php:751
 #, php-format
 msgid "%1$d copies deleted permanently, %2$d failed."
 msgstr "%1$d kopieën definitief verwijderd, %2$d mislukt."
 
 #. translators: 1: number done, 2: number failed.
-#: includes/admin/class-admin.php:735
+#: includes/admin/class-admin.php:754
 #, php-format
 msgid "%1$d files restored, %2$d failed."
 msgstr "%1$d bestanden teruggezet, %2$d mislukt."
 
-#: includes/admin/class-admin.php:770 includes/admin/class-admin.php:792
+#: includes/admin/class-admin.php:789 includes/admin/class-admin.php:811
 msgid "Tick the confirmation box to delete the copy permanently."
 msgstr "Vink het bevestigingsvakje aan om de kopie definitief te verwijderen."
 
-#: includes/admin/class-admin.php:860 includes/admin/class-admin.php:896
+#: includes/admin/class-admin.php:879 includes/admin/class-admin.php:915
 msgid "Tick the confirmation box first."
 msgstr "Vink eerst het bevestigingsvakje aan."
 
@@ -2875,8 +3049,35 @@ msgid "Security Score: %d / 100"
 msgstr "Security Score: %d / 100"
 
 #: includes/core/class-notifier.php:74
+#: includes/scanners/class-vulns-scanner.php:418
 msgid "Review the findings in the dashboard:"
 msgstr "Bekijk de bevindingen in het dashboard:"
+
+#. translators: 1: PHP version, 2: branch.
+#: includes/core/class-php-check.php:121
+#, php-format
+msgid ""
+"PHP %1$s is running. PHP %2$s no longer gets security fixes from the PHP "
+"project."
+msgstr ""
+"PHP %1$s draait. PHP %2$s krijgt geen beveiligingsupdates meer van het PHP-"
+"project."
+
+#. translators: 1: version, 2: date.
+#: includes/core/class-php-check.php:127
+#, php-format
+msgid "Last release of this branch: %1$s (%2$s)."
+msgstr "Laatste release van deze reeks: %1$s (%2$s)."
+
+#. translators: 1: running version, 2: newest version, 3: date.
+#: includes/core/class-php-check.php:149
+#, php-format
+msgid "PHP %1$s is running. The newest version in this branch is %2$s (%3$s)."
+msgstr "PHP %1$s draait. De nieuwste versie in deze reeks is %2$s (%3$s)."
+
+#: includes/core/class-php-check.php:155
+msgid "php.net marks that release as a security release."
+msgstr "php.net markeert die release als beveiligingsrelease."
 
 #: includes/core/class-quarantine.php:54
 msgid ""
@@ -3522,12 +3723,12 @@ msgstr "Score berekenen"
 msgid "Finished"
 msgstr "Klaar"
 
-#: includes/core/class-scan-runner.php:1248
+#: includes/core/class-scan-runner.php:1252
 #: includes/storage/class-component-report.php:133
 msgid "Official checksums are switched off in the settings."
 msgstr "Officiële checksums staan uit in de instellingen."
 
-#: includes/core/class-scan-runner.php:1250
+#: includes/core/class-scan-runner.php:1254
 msgid ""
 "The WordPress.org checksum service could not be reached; files were only "
 "compared with the baseline."
@@ -3536,7 +3737,7 @@ msgstr ""
 "alleen met de baseline vergeleken."
 
 #. translators: %d: number of plugins.
-#: includes/core/class-scan-runner.php:1253
+#: includes/core/class-scan-runner.php:1257
 #, php-format
 msgid "Checksums for %d plugin could not be fetched."
 msgid_plural "Checksums for %d plugins could not be fetched."
@@ -3544,7 +3745,7 @@ msgstr[0] "Checksums voor %d plugin konden niet worden opgehaald."
 msgstr[1] "Checksums voor %d plugins konden niet worden opgehaald."
 
 #. translators: %d: number of files.
-#: includes/core/class-scan-runner.php:1256
+#: includes/core/class-scan-runner.php:1260
 #, php-format
 msgid "%d file was skipped because it is larger than the size limit."
 msgid_plural ""
@@ -3555,7 +3756,7 @@ msgstr[1] ""
 "%d bestanden zijn overgeslagen omdat ze groter zijn dan de maximale grootte."
 
 #. translators: %d: number of files.
-#: includes/core/class-scan-runner.php:1259
+#: includes/core/class-scan-runner.php:1263
 #, php-format
 msgid ""
 "%d large file (image, video or archive) was checked for changes but its "
@@ -3571,14 +3772,14 @@ msgstr[1] ""
 "op wijzigingen, maar de inhoud is niet bekeken."
 
 #. translators: %d: number of files or folders.
-#: includes/core/class-scan-runner.php:1262
+#: includes/core/class-scan-runner.php:1266
 #, php-format
 msgid "%d file or folder could not be read."
 msgid_plural "%d files or folders could not be read."
 msgstr[0] "%d bestand of map kon niet worden gelezen."
 msgstr[1] "%d bestanden of mappen konden niet worden gelezen."
 
-#: includes/core/class-scan-runner.php:1264
+#: includes/core/class-scan-runner.php:1268
 msgid ""
 "Sentinel Watch was updated while this scan was running, so it was stopped. A"
 " new scan uses the new version from the start."
@@ -3587,7 +3788,7 @@ msgstr ""
 "Een nieuwe scan gebruikt vanaf het begin de nieuwe versie."
 
 #. translators: %s: module name.
-#: includes/core/class-scan-runner.php:1267
+#: includes/core/class-scan-runner.php:1271
 #, php-format
 msgid "The module \"%s\" failed during this scan."
 msgstr "De module \"%s\" is mislukt tijdens deze scan."
@@ -3707,6 +3908,74 @@ msgid ""
 msgstr ""
 "De gedownloade update komt niet overeen met de gepubliceerde checksum. Er is"
 " niets geïnstalleerd."
+
+#: includes/core/class-vuln-feed.php:125
+msgid "The vulnerability check is switched off in the settings."
+msgstr "De controle op bekende lekken staat uit in de instellingen."
+
+#: includes/core/class-vuln-feed.php:133
+msgid "An update of the vulnerability data is already running."
+msgstr "Er loopt al een update van de lekgegevens."
+
+#: includes/core/class-vuln-feed.php:245
+msgid ""
+"The PHP extension \"zip\" is missing on this server, so the vulnerability "
+"data cannot be read. Ask your host to enable it."
+msgstr ""
+"De PHP-extensie \"zip\" ontbreekt op deze server, dus de lekgegevens kunnen "
+"niet worden gelezen. Vraag je hoster om hem aan te zetten."
+
+#: includes/core/class-vuln-feed.php:255
+msgid "Downloading the vulnerability data (about 30 MB)…"
+msgstr "Lekgegevens downloaden (ongeveer 30 MB)…"
+
+#: includes/core/class-vuln-feed.php:269
+msgid "Vulnerability data downloaded; reading it continues in the background."
+msgstr "Lekgegevens gedownload; het inlezen gaat op de achtergrond verder."
+
+#: includes/core/class-vuln-feed.php:276
+msgid ""
+"The downloaded vulnerability data could not be opened. It is downloaded "
+"again at the next update."
+msgstr ""
+"De gedownloade lekgegevens konden niet worden geopend. Ze worden bij de "
+"volgende update opnieuw gedownload."
+
+#. translators: 1: entries read, 2: total entries.
+#: includes/core/class-vuln-feed.php:303 includes/core/class-vuln-feed.php:321
+#, php-format
+msgid "Reading vulnerability data: %1$d of %2$d"
+msgstr "Lekgegevens inlezen: %1$d van %2$d"
+
+#. translators: %d: number of entries.
+#: includes/core/class-vuln-feed.php:370
+#, php-format
+msgid "%d changed vulnerability entries still to fetch."
+msgstr "Nog %d gewijzigde lekken op te halen."
+
+#. translators: %s: error message.
+#: includes/core/class-vuln-feed.php:509
+#, php-format
+msgid "The vulnerability data could not be updated: %s"
+msgstr "De lekgegevens konden niet worden bijgewerkt: %s"
+
+#: includes/core/class-vuln-feed.php:552
+msgid "Switched off."
+msgstr "Uitgeschakeld."
+
+#: includes/core/class-vuln-feed.php:556
+msgid "The first download is in progress."
+msgstr "De eerste download is bezig."
+
+#: includes/core/class-vuln-feed.php:558
+msgid "Not downloaded yet."
+msgstr "Nog niet gedownload."
+
+#. translators: 1: number of vulnerabilities, 2: date and time.
+#: includes/core/class-vuln-feed.php:562
+#, php-format
+msgid "%1$s known vulnerabilities, updated %2$s."
+msgstr "%1$s bekende lekken, bijgewerkt %2$s."
 
 #: includes/detection/class-rules.php:112
 msgid ""
@@ -3885,7 +4154,7 @@ msgstr ""
 "onschuldig, maar goed om te weten."
 
 #: includes/detection/class-rules.php:164
-#: includes/detection/class-rules.php:749
+#: includes/detection/class-rules.php:798
 msgid "Low."
 msgstr "Laag."
 
@@ -5610,36 +5879,236 @@ msgstr ""
 "Controleer of de plugin dit bestand zelf aanmaakt (bijvoorbeeld een cache- "
 "of logbestand)."
 
-#: includes/detection/class-rules.php:686
+#: includes/detection/class-rules.php:687
+msgid "Plugin with a known vulnerability"
+msgstr "Plugin met een bekend lek"
+
+#: includes/detection/class-rules.php:688
+msgid ""
+"The installed version of this plugin is named in a published security "
+"advisory (CVE). The details list each CVE number, its severity score (CVSS) "
+"and the version that fixes it."
+msgstr ""
+"De geïnstalleerde versie van deze plugin staat in een gepubliceerde "
+"beveiligingsmelding (CVE). De details tonen per lek het CVE-nummer, de "
+"ernstscore (CVSS) en de versie die het oplost."
+
+#: includes/detection/class-rules.php:689
+msgid ""
+"Attackers scan websites for exactly these versions, often within days of "
+"publication. Depending on the flaw they can take over accounts, read data or"
+" run their own code."
+msgstr ""
+"Aanvallers zoeken websites af naar precies deze versies, vaak binnen enkele "
+"dagen na publicatie. Afhankelijk van het lek kunnen ze accounts overnemen, "
+"gegevens lezen of hun eigen code uitvoeren."
+
+#: includes/detection/class-rules.php:690
+msgid ""
+"Compare the installed version with the \"fixed in\" version in the details. "
+"The CVE number links to the full advisory."
+msgstr ""
+"Vergelijk de geïnstalleerde versie met de versie bij \"Opgelost in\" in de "
+"details. Het CVE-nummer linkt naar de volledige melding."
+
+#: includes/detection/class-rules.php:691
+msgid ""
+"Update the plugin. Without a fixed version: deactivate and delete it, or "
+"replace it with another plugin."
+msgstr ""
+"Werk de plugin bij. Is er geen versie met de oplossing: deactiveer en "
+"verwijder hem, of vervang hem door een andere plugin."
+
+#: includes/detection/class-rules.php:695
+msgid "Theme with a known vulnerability"
+msgstr "Thema met een bekend lek"
+
+#: includes/detection/class-rules.php:696
+msgid ""
+"The installed version of this theme is named in a published security "
+"advisory (CVE). The details list each CVE number, its severity score (CVSS) "
+"and the version that fixes it."
+msgstr ""
+"De geïnstalleerde versie van dit thema staat in een gepubliceerde "
+"beveiligingsmelding (CVE). De details tonen per lek het CVE-nummer, de "
+"ernstscore (CVSS) en de versie die het oplost."
+
+#: includes/detection/class-rules.php:697
+msgid ""
+"Also a theme that is not active can be reachable through its own files."
+msgstr ""
+"Ook een thema dat niet actief is, kan via zijn eigen bestanden bereikbaar "
+"zijn."
+
+#: includes/detection/class-rules.php:698
+msgid ""
+"Compare the installed version with the \"fixed in\" version in the details."
+msgstr ""
+"Vergelijk de geïnstalleerde versie met de versie bij \"Opgelost in\" in de "
+"details."
+
+#: includes/detection/class-rules.php:699
+msgid "Update the theme. Delete themes you do not use."
+msgstr "Werk het thema bij. Verwijder thema's die je niet gebruikt."
+
+#: includes/detection/class-rules.php:703
+msgid "WordPress version with known vulnerabilities"
+msgstr "WordPress-versie met bekende lekken"
+
+#: includes/detection/class-rules.php:704
+msgid ""
+"WordPress.org or the public CVE data lists this WordPress version as "
+"affected by security problems that a later release fixes."
+msgstr ""
+"WordPress.org of de openbare CVE-gegevens melden dat deze WordPress-versie "
+"beveiligingsproblemen heeft die een latere release oplost."
+
+#: includes/detection/class-rules.php:705
+msgid ""
+"Vulnerabilities in WordPress itself affect every site on that version and "
+"are widely known."
+msgstr ""
+"Lekken in WordPress zelf raken elke site met die versie en zijn breed "
+"bekend."
+
+#: includes/detection/class-rules.php:706
+#: includes/detection/class-rules.php:738
+msgid "Go to Dashboard > Updates."
+msgstr "Ga naar Dashboard > Updates."
+
+#: includes/detection/class-rules.php:707
+#: includes/detection/class-rules.php:739
+msgid "Make a backup and update WordPress."
+msgstr "Maak een back-up en werk WordPress bij."
+
+#: includes/detection/class-rules.php:711
+msgid "Vulnerability data not up to date"
+msgstr "Lekgegevens niet actueel"
+
+#: includes/detection/class-rules.php:712
+msgid ""
+"The list of known vulnerabilities has not been downloaded yet, or its last "
+"update is more than two days old. Plugins, themes and WordPress were only "
+"checked against the data that is present."
+msgstr ""
+"De lijst met bekende lekken is nog niet gedownload, of de laatste update is "
+"meer dan twee dagen oud. Plugins, thema's en WordPress zijn alleen "
+"vergeleken met de gegevens die er zijn."
+
+#: includes/detection/class-rules.php:713
+msgid "A vulnerability published recently may be missed."
+msgstr "Een recent gepubliceerd lek kan gemist worden."
+
+#: includes/detection/class-rules.php:714
+msgid "The details show the last update and, if it failed, why."
+msgstr "De details tonen de laatste update en, als die mislukte, waarom."
+
+#: includes/detection/class-rules.php:715
+msgid ""
+"Click \"Update now\". If it keeps failing, ask your host to allow outgoing "
+"connections to osv-vulnerabilities.storage.googleapis.com."
+msgstr ""
+"Klik op \"Nu bijwerken\". Blijft het mislukken, vraag je hoster dan om "
+"uitgaande verbindingen naar osv-vulnerabilities.storage.googleapis.com toe "
+"te staan."
+
+#: includes/detection/class-rules.php:719
+msgid "PHP version without security updates"
+msgstr "PHP-versie zonder beveiligingsupdates"
+
+#: includes/detection/class-rules.php:720
+msgid ""
+"The PHP version of the server belongs to a branch that the PHP project no "
+"longer supports. New vulnerabilities in PHP itself are not fixed for it any "
+"more."
+msgstr ""
+"De PHP-versie van de server hoort bij een reeks die het PHP-project niet "
+"meer ondersteunt. Nieuwe lekken in PHP zelf worden daarvoor niet meer "
+"gedicht."
+
+#: includes/detection/class-rules.php:721
+msgid ""
+"Known and future flaws in PHP stay open on your server. Some hosts patch old"
+" versions themselves; ask yours."
+msgstr ""
+"Bekende en toekomstige lekken in PHP blijven open op je server. Sommige "
+"hosters dichten oude versies zelf; vraag het na bij de jouwe."
+
+#: includes/detection/class-rules.php:722
+msgid ""
+"The PHP version is shown under Tools > Site Health > Info > Server, and in "
+"your hosting control panel."
+msgstr ""
+"De PHP-versie staat onder Gereedschap > Sitediagnose > Info > Server, en in "
+"het controlepaneel van je hosting."
+
+#: includes/detection/class-rules.php:723
+msgid ""
+"Choose a supported PHP version in your hosting control panel (test the site "
+"afterwards), or ask your host to do it. Sentinel Watch cannot change PHP "
+"itself."
+msgstr ""
+"Kies een ondersteunde PHP-versie in het controlepaneel van je hosting (test "
+"daarna de site), of vraag je hoster dat te doen. Sentinel Watch kan PHP zelf"
+" niet aanpassen."
+
+#: includes/detection/class-rules.php:727
+msgid "PHP update available"
+msgstr "PHP-update beschikbaar"
+
+#: includes/detection/class-rules.php:728
+msgid ""
+"The server runs an older release of a PHP branch that is still supported. A "
+"newer release of the same branch exists and php.net lists what it fixes."
+msgstr ""
+"De server draait een oudere release van een PHP-reeks die nog ondersteund "
+"wordt. Er is een nieuwere release van dezelfde reeks; php.net vermeldt wat "
+"die oplost."
+
+#: includes/detection/class-rules.php:729
+msgid ""
+"When the newer release is a security release, the server misses those fixes."
+" Some hosts (and Linux distributions) apply fixes without changing the "
+"version number."
+msgstr ""
+"Als de nieuwere release een beveiligingsrelease is, mist de server die "
+"oplossingen. Sommige hosters (en Linux-distributies) passen oplossingen toe "
+"zonder het versienummer te verhogen."
+
+#: includes/detection/class-rules.php:730
+msgid "Compare the running version with the newest one in the details."
+msgstr "Vergelijk de draaiende versie met de nieuwste in de details."
+
+#: includes/detection/class-rules.php:731
+msgid ""
+"Ask your host when the newer PHP release will be installed. This cannot be "
+"done from WordPress."
+msgstr ""
+"Vraag je hoster wanneer de nieuwere PHP-release wordt geïnstalleerd. Dat kan"
+" niet vanuit WordPress."
+
+#: includes/detection/class-rules.php:735
 msgid "WordPress update available"
 msgstr "WordPress-update beschikbaar"
 
-#: includes/detection/class-rules.php:687
+#: includes/detection/class-rules.php:736
 msgid ""
 "A newer WordPress version is available. Updates often fix security problems."
 msgstr ""
 "Er is een nieuwere WordPress-versie beschikbaar. Updates lossen vaak "
 "beveiligingsproblemen op."
 
-#: includes/detection/class-rules.php:688
-#: includes/detection/class-rules.php:696
-#: includes/detection/class-rules.php:704
+#: includes/detection/class-rules.php:737
+#: includes/detection/class-rules.php:745
+#: includes/detection/class-rules.php:753
 msgid "Known vulnerabilities in older versions can be abused."
 msgstr "Bekende kwetsbaarheden in oudere versies kunnen worden misbruikt."
 
-#: includes/detection/class-rules.php:689
-msgid "Go to Dashboard > Updates."
-msgstr "Ga naar Dashboard > Updates."
-
-#: includes/detection/class-rules.php:690
-msgid "Make a backup and update WordPress."
-msgstr "Maak een back-up en werk WordPress bij."
-
-#: includes/detection/class-rules.php:694
+#: includes/detection/class-rules.php:743
 msgid "Plugin update available"
 msgstr "Plugin-update beschikbaar"
 
-#: includes/detection/class-rules.php:695
+#: includes/detection/class-rules.php:744
 msgid ""
 "A newer version of this plugin is available. Plugin updates often fix "
 "security problems."
@@ -5647,35 +6116,35 @@ msgstr ""
 "Er is een nieuwere versie van deze plugin beschikbaar. Plugin-updates lossen"
 " vaak beveiligingsproblemen op."
 
-#: includes/detection/class-rules.php:697
+#: includes/detection/class-rules.php:746
 msgid "Go to Plugins and look for the update notice."
 msgstr "Ga naar Plugins en zoek de updatemelding."
 
-#: includes/detection/class-rules.php:698
+#: includes/detection/class-rules.php:747
 msgid "Update the plugin."
 msgstr "Werk de plugin bij."
 
-#: includes/detection/class-rules.php:702
+#: includes/detection/class-rules.php:751
 msgid "Theme update available"
 msgstr "Thema-update beschikbaar"
 
-#: includes/detection/class-rules.php:703
+#: includes/detection/class-rules.php:752
 msgid "A newer version of this theme is available."
 msgstr "Er is een nieuwere versie van dit thema beschikbaar."
 
-#: includes/detection/class-rules.php:705
+#: includes/detection/class-rules.php:754
 msgid "Go to Appearance > Themes."
 msgstr "Ga naar Weergave > Thema's."
 
-#: includes/detection/class-rules.php:706
+#: includes/detection/class-rules.php:755
 msgid "Update the theme."
 msgstr "Werk het thema bij."
 
-#: includes/detection/class-rules.php:712
+#: includes/detection/class-rules.php:761
 msgid "Critical file changed since the baseline"
 msgstr "Kritiek bestand gewijzigd sinds de baseline"
 
-#: includes/detection/class-rules.php:713
+#: includes/detection/class-rules.php:762
 msgid ""
 "A sensitive file (such as wp-config.php, .htaccess or the theme's "
 "functions.php) changed after you approved the baseline."
@@ -5683,18 +6152,18 @@ msgstr ""
 "Een gevoelig bestand (zoals wp-config.php, .htaccess of functions.php van "
 "het thema) is gewijzigd nadat je de baseline hebt goedgekeurd."
 
-#: includes/detection/class-rules.php:714
+#: includes/detection/class-rules.php:763
 msgid ""
 "Changes to these files affect the whole site; attackers target them first."
 msgstr ""
 "Wijzigingen in deze bestanden raken de hele website; aanvallers richten zich"
 " hier als eerste op."
 
-#: includes/detection/class-rules.php:715
+#: includes/detection/class-rules.php:764
 msgid "Open File history to see exactly which lines changed."
 msgstr "Open Bestandshistorie om precies te zien welke regels zijn veranderd."
 
-#: includes/detection/class-rules.php:716
+#: includes/detection/class-rules.php:765
 msgid ""
 "Mark the change as trusted if you made it; otherwise restore the previous "
 "version."
@@ -5702,11 +6171,11 @@ msgstr ""
 "Markeer de wijziging als vertrouwd als je die zelf hebt gedaan; zet anders "
 "de vorige versie terug."
 
-#: includes/detection/class-rules.php:719
+#: includes/detection/class-rules.php:768
 msgid "PHP file changed since the baseline"
 msgstr "PHP-bestand gewijzigd sinds de baseline"
 
-#: includes/detection/class-rules.php:720
+#: includes/detection/class-rules.php:769
 msgid ""
 "This PHP file changed after you approved the baseline and there is no "
 "official checksum that confirms the change."
@@ -5714,11 +6183,11 @@ msgstr ""
 "Dit PHP-bestand is gewijzigd nadat je de baseline hebt goedgekeurd en er is "
 "geen officiële checksum die de wijziging bevestigt."
 
-#: includes/detection/class-rules.php:721
+#: includes/detection/class-rules.php:770
 msgid "Unexpected code changes can be malware."
 msgstr "Onverwachte codewijzigingen kunnen malware zijn."
 
-#: includes/detection/class-rules.php:722
+#: includes/detection/class-rules.php:771
 msgid ""
 "Check whether you recently updated or edited the plugin or theme it belongs "
 "to."
@@ -5726,40 +6195,40 @@ msgstr ""
 "Controleer of je onlangs de plugin of het thema waar het bij hoort hebt "
 "bijgewerkt of aangepast."
 
-#: includes/detection/class-rules.php:723
+#: includes/detection/class-rules.php:772
 msgid "Mark as trusted if the change is expected; otherwise restore the file."
 msgstr ""
 "Markeer als vertrouwd als de wijziging verwacht is; zet anders het bestand "
 "terug."
 
-#: includes/detection/class-rules.php:726
+#: includes/detection/class-rules.php:775
 msgid "File changed since the baseline"
 msgstr "Bestand gewijzigd sinds de baseline"
 
-#: includes/detection/class-rules.php:727
+#: includes/detection/class-rules.php:776
 msgid "This file changed after you approved the baseline."
 msgstr "Dit bestand is gewijzigd nadat je de baseline hebt goedgekeurd."
 
-#: includes/detection/class-rules.php:728
+#: includes/detection/class-rules.php:777
 msgid "Low; JavaScript or HTML changes can still inject content."
 msgstr ""
 "Laag; wijzigingen in JavaScript of HTML kunnen toch inhoud injecteren."
 
-#: includes/detection/class-rules.php:729
+#: includes/detection/class-rules.php:778
 msgid "Check whether the change is expected."
 msgstr "Controleer of de wijziging verwacht is."
 
-#: includes/detection/class-rules.php:730
-#: includes/detection/class-rules.php:751
-#: includes/detection/class-rules.php:759
+#: includes/detection/class-rules.php:779
+#: includes/detection/class-rules.php:800
+#: includes/detection/class-rules.php:808
 msgid "Mark as trusted if expected."
 msgstr "Markeer als vertrouwd als het verwacht is."
 
-#: includes/detection/class-rules.php:733
+#: includes/detection/class-rules.php:782
 msgid "Changed during an update (not verified)"
 msgstr "Gewijzigd tijdens een update (niet geverifieerd)"
 
-#: includes/detection/class-rules.php:734
+#: includes/detection/class-rules.php:783
 msgid ""
 "This file changed around the time its plugin or theme was updated, but there"
 " is no official checksum to confirm the new content (for example a premium "
@@ -5769,25 +6238,25 @@ msgstr ""
 "bijgewerkt, maar er is geen officiële checksum om de nieuwe inhoud te "
 "bevestigen (bijvoorbeeld een premium plugin)."
 
-#: includes/detection/class-rules.php:735
+#: includes/detection/class-rules.php:784
 msgid "Probably the update itself; it cannot be verified automatically."
 msgstr ""
 "Waarschijnlijk de update zelf; dat is niet automatisch te controleren."
 
-#: includes/detection/class-rules.php:736
+#: includes/detection/class-rules.php:785
 msgid "Check that you installed the update from a trusted source."
 msgstr ""
 "Controleer of je de update uit een betrouwbare bron hebt geïnstalleerd."
 
-#: includes/detection/class-rules.php:737
+#: includes/detection/class-rules.php:786
 msgid "Mark as trusted to accept the new version into the baseline."
 msgstr "Markeer als vertrouwd om de nieuwe versie in de baseline op te nemen."
 
-#: includes/detection/class-rules.php:740
+#: includes/detection/class-rules.php:789
 msgid "New PHP file since the baseline"
 msgstr "Nieuw PHP-bestand sinds de baseline"
 
-#: includes/detection/class-rules.php:741
+#: includes/detection/class-rules.php:790
 msgid ""
 "A PHP file appeared after you approved the baseline and no official checksum"
 " confirms it."
@@ -5795,38 +6264,38 @@ msgstr ""
 "Er is een PHP-bestand verschenen nadat je de baseline hebt goedgekeurd, en "
 "geen officiële checksum bevestigt het."
 
-#: includes/detection/class-rules.php:743
+#: includes/detection/class-rules.php:792
 msgid ""
 "Check whether a plugin or theme update or a new plugin explains the file."
 msgstr ""
 "Controleer of een update van een plugin of thema, of een nieuwe plugin, het "
 "bestand verklaart."
 
-#: includes/detection/class-rules.php:744
+#: includes/detection/class-rules.php:793
 msgid "Mark as trusted if expected; otherwise remove it."
 msgstr "Markeer als vertrouwd als het verwacht is; verwijder het anders."
 
-#: includes/detection/class-rules.php:747
+#: includes/detection/class-rules.php:796
 msgid "New file since the baseline"
 msgstr "Nieuw bestand sinds de baseline"
 
-#: includes/detection/class-rules.php:748
+#: includes/detection/class-rules.php:797
 msgid "A file appeared after you approved the baseline."
 msgstr "Er is een bestand verschenen nadat je de baseline hebt goedgekeurd."
 
-#: includes/detection/class-rules.php:750
+#: includes/detection/class-rules.php:799
 msgid "Check whether it is expected."
 msgstr "Controleer of het verwacht is."
 
-#: includes/detection/class-rules.php:755
+#: includes/detection/class-rules.php:804
 msgid "File removed since the baseline"
 msgstr "Bestand verwijderd sinds de baseline"
 
-#: includes/detection/class-rules.php:756
+#: includes/detection/class-rules.php:805
 msgid "A file that was in the baseline no longer exists."
 msgstr "Een bestand dat in de baseline stond, bestaat niet meer."
 
-#: includes/detection/class-rules.php:757
+#: includes/detection/class-rules.php:806
 msgid ""
 "Usually an update or cleanup; occasionally an attacker removing security "
 "files."
@@ -5834,7 +6303,7 @@ msgstr ""
 "Meestal een update of opruimactie; soms verwijdert een aanvaller "
 "beveiligingsbestanden."
 
-#: includes/detection/class-rules.php:758
+#: includes/detection/class-rules.php:807
 msgid "Check whether you removed it or updated the component."
 msgstr ""
 "Controleer of je het zelf hebt verwijderd of het onderdeel hebt bijgewerkt."
@@ -6071,8 +6540,30 @@ msgstr ""
 "Openbare gebruikerslijsten en endpoints die iedereen zonder inloggen kan "
 "aanroepen."
 
+#. translators: 1: plugin version, 2: CVE numbers.
+#: includes/scanners/class-rest-api-scanner.php:186
+#, php-format
+msgid ""
+"Really Simple Security %1$s has known serious vulnerabilities (%2$s). Update"
+" the plugin now."
+msgstr ""
+"Really Simple Security %1$s heeft bekende ernstige lekken (%2$s). Werk de "
+"plugin nu bij."
+
 #. translators: %s: plugin version.
-#: includes/scanners/class-rest-api-scanner.php:175
+#: includes/scanners/class-rest-api-scanner.php:192
+#, php-format
+msgid ""
+"Two-step login of Really Simple Security %s: open on purpose, because you "
+"are not logged in yet at that step. The public CVE data lists no serious "
+"vulnerability for this version."
+msgstr ""
+"Tweestapsaanmelding van Really Simple Security %s: bewust open, omdat je bij"
+" die stap nog niet bent ingelogd. De openbare CVE-gegevens noemen geen "
+"ernstig lek voor deze versie."
+
+#. translators: %s: plugin version.
+#: includes/scanners/class-rest-api-scanner.php:201
 #, php-format
 msgid ""
 "Really Simple Security %s has a known login bypass in this route "
@@ -6083,7 +6574,7 @@ msgstr ""
 "nieuwer."
 
 #. translators: %s: plugin version.
-#: includes/scanners/class-rest-api-scanner.php:181
+#: includes/scanners/class-rest-api-scanner.php:207
 #, php-format
 msgid ""
 "Two-step login of Really Simple Security %s: open on purpose, because you "
@@ -6093,6 +6584,87 @@ msgstr ""
 "Tweestapsinlog van Really Simple Security %s: bewust open, omdat je bij die "
 "stap nog niet bent ingelogd. Deze versie is nieuwer dan de reparatie van "
 "CVE-2024-10924."
+
+#: includes/scanners/class-vulns-scanner.php:60
+msgid ""
+"Installed plugins, themes, WordPress and PHP compared with the public CVE "
+"data."
+msgstr ""
+"Geïnstalleerde plugins, thema's, WordPress en PHP vergeleken met de openbare"
+" CVE-gegevens."
+
+#. translators: %s: WordPress version.
+#: includes/scanners/class-vulns-scanner.php:208
+#, php-format
+msgid ""
+"WordPress.org lists WordPress %s as insecure: a later security release fixes"
+" known vulnerabilities."
+msgstr ""
+"WordPress.org noemt WordPress %s onveilig: een latere beveiligingsrelease "
+"dicht bekende lekken."
+
+#. translators: %s: version.
+#: includes/scanners/class-vulns-scanner.php:333
+#, php-format
+msgid "fixed in %s"
+msgstr "opgelost in %s"
+
+#. translators: %s: version.
+#: includes/scanners/class-vulns-scanner.php:337
+#, php-format
+msgid "affects up to and including %s"
+msgstr "geraakt tot en met %s"
+
+#. translators: 1: product name, 2: site name.
+#: includes/scanners/class-vulns-scanner.php:405
+#, php-format
+msgid ""
+"[%1$s] Known vulnerability in an installed plugin, theme or WordPress on "
+"%2$s"
+msgstr ""
+"[%1$s] Bekend lek in een geïnstalleerde plugin, thema of WordPress op %2$s"
+
+#. translators: %s: site URL.
+#: includes/scanners/class-vulns-scanner.php:410
+#, php-format
+msgid "New public vulnerability data affects what is installed on %s:"
+msgstr "Nieuwe openbare lekgegevens raken wat er op %s is geïnstalleerd:"
+
+#. translators: %s: version.
+#: includes/scanners/class-vulns-scanner.php:445
+#, php-format
+msgid "Update to %s: that version is outside every known vulnerability."
+msgstr "Werk bij naar %s: die versie valt buiten alle bekende lekken."
+
+#. translators: %s: version.
+#: includes/scanners/class-vulns-scanner.php:448
+#, php-format
+msgid ""
+"Update to %s fixes part of it; for the rest no fixed version is known yet."
+msgstr ""
+"Bijwerken naar %s lost een deel op; voor de rest is nog geen versie met "
+"oplossing bekend."
+
+#. translators: %s: version.
+#: includes/scanners/class-vulns-scanner.php:451
+#, php-format
+msgid "Fixed in %s, but WordPress offers no update: get it from the vendor."
+msgstr ""
+"Opgelost in %s, maar WordPress biedt geen update aan: haal hem bij de "
+"leverancier."
+
+#: includes/scanners/class-vulns-scanner.php:453
+msgid ""
+"No fixed version is known yet: deactivate and remove it if you can, or "
+"replace it."
+msgstr ""
+"Er is nog geen versie met oplossing bekend: deactiveer en verwijder hem als "
+"dat kan, of vervang hem."
+
+#: includes/scanners/class-vulns-scanner.php:471
+msgid "Updated: the new version is not affected by the known vulnerabilities."
+msgstr ""
+"Bijgewerkt: de nieuwe versie wordt niet geraakt door de bekende lekken."
 
 #: includes/storage/class-component-report.php:117
 msgid "Cannot be checked against an official version"

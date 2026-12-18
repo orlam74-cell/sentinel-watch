@@ -1094,6 +1094,10 @@ final class Scan_Runner {
 
 		if ( ! $failed ) {
 			Notifier::maybe_notify( $this->scan_id );
+			// Known vulnerabilities are mailed once per vulnerability, by their own alert.
+			if ( Vuln_Feed::enabled() && Vuln_Feed::generation() > 0 ) {
+				\NalO\SentinelWatch\Scanners\Vulns_Scanner::alert_new();
+			}
 		}
 		/**
 		 * Fires when a scan has finished.

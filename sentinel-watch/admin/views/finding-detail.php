@@ -34,7 +34,7 @@ $sntw_rule    = Rules::get( (string) $sntw_row->rule_id );
 $sntw_modules = Registry::labels();
 $sntw_context = json_decode( (string) $sntw_row->context, true );
 $sntw_context = is_array( $sntw_context ) ? $sntw_context : array();
-$sntw_is_file = Review_Service::is_file_path( (string) $sntw_row->path ) && 'component.cluster' !== (string) $sntw_row->rule_id;
+$sntw_is_file = Review_Service::is_file_path( (string) $sntw_row->path ) && 'component.cluster' !== (string) $sntw_row->rule_id && 'vulns' !== (string) $sntw_row->module;
 $sntw_dir     = $sntw_is_file ? dirname( (string) $sntw_row->path ) : '';
 $sntw_dir     = '.' === $sntw_dir ? '' : $sntw_dir;
 $sntw_kind    = (string) $sntw_row->kind;
@@ -88,6 +88,12 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 							</p>
 						<?php endif; ?>
 						<p><a class="button button-primary" href="<?php echo esc_url( Admin::url( Admin::PAGE_REPAIR ) . '#sntw-hide-users' ); ?>"><?php esc_html_e( 'Hide usernames from visitors…', 'sentinel-watch' ); ?></a></p>
+					<?php elseif ( 'vulns' === (string) $sntw_row->module && ! empty( $sntw_context['vulns'] ) ) : ?>
+						<?php require __DIR__ . '/partials/vuln-table.php'; ?>
+					<?php elseif ( 'vulns' === (string) $sntw_row->module && '' !== (string) $sntw_row->evidence ) : ?>
+						<?php foreach ( array_filter( explode( "\n", (string) $sntw_row->evidence ) ) as $sntw_line ) : ?>
+							<p><?php echo esc_html( $sntw_line ); ?></p>
+						<?php endforeach; ?>
 					<?php elseif ( '' !== (string) $sntw_row->evidence ) : ?>
 						<p class="sntw-code-label"><?php esc_html_e( 'Exact code or text (shown as plain text, secrets hidden):', 'sentinel-watch' ); ?></p>
 						<pre class="sntw-code" tabindex="0"><code><?php echo esc_html( Redactor::redact( (string) $sntw_row->evidence ) ); ?></code></pre>
@@ -191,6 +197,9 @@ Ui::out( Ui::header( $sntw_rule['title'], ( $sntw_modules[ $sntw_row->module ] ?
 					<p class="sntw-muted"><?php esc_html_e( 'Checked it and it is fine? Mark it as trusted below.', 'sentinel-watch' ); ?></p>
 				<?php endif; ?>
 			</section>
+		<?php endif; ?>
+		<?php if ( 'vulns' === (string) $sntw_row->module && null === $sntw_row->resolved_scan_id ) : ?>
+			<?php require __DIR__ . '/partials/vuln-action.php'; ?>
 		<?php endif; ?>
 		<section class="sntw-card">
 			<h2 class="sntw-card-title"><?php esc_html_e( 'Review', 'sentinel-watch' ); ?></h2>

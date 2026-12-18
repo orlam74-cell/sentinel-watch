@@ -23,6 +23,8 @@ final class Scheduler {
 	public const SCAN_EVENT     = 'sntw_scheduled_scan';
 	public const CONTINUE_EVENT = 'sntw_continue_scan';
 	public const CLEANUP_EVENT  = 'sntw_cleanup';
+	public const VULN_EVENT     = 'sntw_vuln_sync';
+	public const VULN_CONTINUE  = 'sntw_vuln_sync_continue';
 
 	/**
 	 * Hook handlers.
@@ -31,8 +33,47 @@ final class Scheduler {
 		add_action( self::SCAN_EVENT, array( self::class, 'run_scheduled_scan' ) );
 		add_action( self::CONTINUE_EVENT, array( self::class, 'continue_scan' ) );
 		add_action( self::CLEANUP_EVENT, array( self::class, 'cleanup' ) );
+		add_action( self::VULN_EVENT, array( self::class, 'vuln_sync' ) );
+		add_action( self::VULN_CONTINUE, array( self::class, 'vuln_sync' ) );
 		add_action( 'update_option_' . Settings::OPTION, array( self::class, 'reschedule' ) );
 		add_action( 'add_option_' . Settings::OPTION, array( self::class, 'reschedule' ) );
+		add_action( 'init', array( self::class, 'ensure_vuln_event' ) );
+	}
+
+	/**
+	 * Keep the twice-daily update of the vulnerability data scheduled (also after a plugin update).
+	 */
+	public static function ensure_vuln_event(): void {
+		if ( ! Vuln_Feed::enabled() ) {
+			if ( wp_next_scheduled( self::VULN_EVENT ) ) {
+				wp_clear_scheduled_hook( self::VULN_EVENT );
+				wp_clear_scheduled_hook( self::VULN_CONTINUE );
+			}
+			return;
+		}
+		if ( ! wp_next_scheduled( self::VULN_EVENT ) ) {
+			// First download a few minutes after activation or update, then twice a day.
+			wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'twicedaily', self::VULN_EVENT );
+		}
+	}
+
+	/**
+	 * Continue an unfinished update of the vulnerability data in half a minute.
+	 */
+	public static function vuln_continue_soon(): void {
+		if ( ! wp_next_scheduled( self::VULN_CONTINUE ) ) {
+			wp_schedule_single_event( time() + 30, self::VULN_CONTINUE );
+		}
+	}
+
+	/**
+	 * Cron: update the vulnerability data; continue in a moment when the time budget ran out.
+	 */
+	public static function vuln_sync(): void {
+		$result = Vuln_Feed::run( 20.0 );
+		if ( ! $result['done'] ) {
+			self::vuln_continue_soon();
+		}
 	}
 
 	/**
@@ -52,6 +93,7 @@ final class Scheduler {
 		if ( ! wp_next_scheduled( self::CLEANUP_EVENT ) ) {
 			wp_schedule_event( time() + 2 * HOUR_IN_SECONDS, 'daily', self::CLEANUP_EVENT );
 		}
+		self::ensure_vuln_event();
 	}
 
 	/**
@@ -61,6 +103,8 @@ final class Scheduler {
 		wp_clear_scheduled_hook( self::SCAN_EVENT );
 		wp_clear_scheduled_hook( self::CONTINUE_EVENT );
 		wp_clear_scheduled_hook( self::CLEANUP_EVENT );
+		wp_clear_scheduled_hook( self::VULN_EVENT );
+		wp_clear_scheduled_hook( self::VULN_CONTINUE );
 	}
 
 	/**
